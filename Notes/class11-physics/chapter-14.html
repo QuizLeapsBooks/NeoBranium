@@ -1,16 +1,703 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Class 11 Physics — Chapter 14 | NeoBranium</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 14: Oscillations | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 14 - Oscillations. Covers periodic motion, simple harmonic motion, spring-mass systems, simple pendulum, energy in SHM, damped and forced oscillations, and resonance.">
+  <meta name="keywords" content="class 11 physics chapter 14, oscillations, simple harmonic motion, shm, spring mass system, simple pendulum, energy in shm, damped oscillations, forced oscillations, resonance, JEE physics, school exam notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-14.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- External stylesheets -->
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; border-radius: 50%; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header { background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-main); cursor: pointer; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .header-search { display: flex; align-items: center; background: var(--bg-light); border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px; border: 1px solid var(--border-color); position: relative; }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input { border: none; background: transparent; outline: none; width: 100%; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; width: 250px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn { background: var(--primary); color: white !important; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content { position: sticky; top: 90px; background: var(--bg-light); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a { font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+    .notes-container { flex: 1; min-width: 0; }
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes */
+    .highlight-box { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); border-left: 5px solid #f59e0b; padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px; }
+    .repeated-tag { display: inline-block; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 30px; margin-left: 0.5rem; vertical-align: middle; }
+    .pyq-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0; }
+    .key-memorize { background: #fef3c7; padding: 1rem 1.3rem; border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0; }
+    .formula-box-custom { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 12px; font-family: monospace; text-align: center; margin: 1rem 0; overflow-x: auto; }
+    .badge-mostimp { background: #16a34a; color: white; font-size: 0.75rem; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .organ-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0; }
+    .organ-table th { background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    .process-card { background: #f8fafc; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6; }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram { background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .jee-level { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0; border-left: 4px solid #db2777; }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card { display: flex; align-items: center; gap: 1rem; background: #ffffff; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1rem; text-decoration: none; transition: all 0.2s ease; }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+    .footer-container { max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
 </head>
+
 <body>
-  <main>
-    <p><a href="../class11-physics-dir.html">← Back to Class 11 Physics chapters</a></p>
-    <h1>Class 11 Physics — Chapter 14</h1>
-    <p>Chapter notes will be added here soon.</p>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/favicon-192x192.png" alt="NeoBranium Logo" class="preloader-logo" />
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#periodic">Periodic & Oscillatory Motion <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#shm">Simple Harmonic Motion (SHM)</a></li>
+          <li><a href="#velocity-acceleration">Velocity & Acceleration in SHM <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#energy">Energy in SHM</a></li>
+          <li><a href="#spring-mass">Spring-Mass System <span class="repeated-tag" style="font-size:0.6rem;">School Exam Favourite</span></a></li>
+          <li><a href="#pendulum">Simple Pendulum</a></li>
+          <li><a href="#damped-forced">Damped & Forced Oscillations</a></li>
+          <li><a href="#jee-concepts">JEE-Level Advanced Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Exam Weightage:</strong> 8-10 marks (High weightage in JEE & School Exams)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 14: Oscillations
+      </nav>
+
+      <section id="intro">
+        <h1>Oscillations <span class="repeated-tag">High Weightage Chapter</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering periodic and oscillatory motion, Simple Harmonic Motion (SHM), velocity and acceleration in SHM, energy in SHM, spring-mass systems, the simple pendulum, damped and forced oscillations, and resonance. This chapter is the foundation for understanding waves and is heavily tested in JEE and school exams.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Every year 2-3 questions appear from this chapter in JEE Main and Advanced. School exams frequently ask numericals on time period, energy in SHM, and spring combinations. The concepts here are essential for understanding waves, sound, and even quantum mechanics.
+        </div>
+      </section>
+
+      <section id="periodic">
+        <h2>1. Periodic & Oscillatory Motion <span class="repeated-tag">HOT</span></h2>
+        <p><strong>Periodic Motion:</strong> Any motion that repeats itself at regular intervals of time is called periodic motion. Examples: Earth's rotation, motion of a pendulum [citation:1][citation:15].</p>
+        
+        <p><strong>Oscillatory Motion:</strong> A special type of periodic motion where the body moves to and fro (back and forth) about a fixed point (mean position). Examples: motion of a spring, vibration of a violin string [citation:2][citation:15].</p>
+
+        <h3>📊 Key Terms</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>Definition</th>
+              <th>Symbol / Formula</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Amplitude (A)</strong></td>
+              <td>Maximum displacement from the mean position [citation:15].</td>
+              <td>A</td>
+            </tr>
+            <tr>
+              <td><strong>Time Period (T)</strong></td>
+              <td>Time taken to complete one oscillation [citation:15].</td>
+              <td>T</td>
+            </tr>
+            <tr>
+              <td><strong>Frequency (f)</strong></td>
+              <td>Number of oscillations per unit time [citation:15].</td>
+              <td>f = 1/T</td>
+            </tr>
+            <tr>
+              <td><strong>Angular Frequency (ω)</strong></td>
+              <td>Rate of change of phase with time.</td>
+              <td>ω = 2π/T = 2πf</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> For a periodic motion to be oscillatory, the body must move back and forth about a fixed point. All oscillatory motions are periodic, but not all periodic motions are oscillatory (e.g., Earth's rotation is periodic but not oscillatory) [citation:13].
+        </div>
+      </section>
+
+      <section id="shm">
+        <h2>2. Simple Harmonic Motion (SHM)</h2>
+        <p><strong>Simple Harmonic Motion</strong> is a specific type of oscillatory motion where the restoring force is directly proportional to the displacement from the mean position and is always directed towards it [citation:3][citation:7].</p>
+
+        <div class="formula-box-custom">
+          <strong>F = -kx</strong><br><br>
+          where k is the force constant (or spring constant) and x is the displacement.
+        </div>
+
+        <p>Using Newton's Second Law (F = ma):</p>
+        <div class="formula-box-custom">
+          <strong>ma = -kx → a = -(k/m)x</strong><br><br>
+          <strong>a = -ω²x</strong> (where ω² = k/m)
+        </div>
+
+        <p>This is the <strong>differential equation of SHM</strong>:</p>
+        <div class="formula-box-custom">
+          <strong>d²x/dt² + ω²x = 0</strong>
+        </div>
+
+        <p>The general solution is:</p>
+        <div class="formula-box-custom">
+          <strong>x(t) = A sin(ωt + φ)</strong> or <strong>x(t) = A cos(ωt + φ)</strong><br><br>
+          where A = amplitude, ω = angular frequency, φ = initial phase [citation:5][citation:7].
+        </div>
+
+        <div class="badge-mostimp">⭐ For SHM, the acceleration is directly proportional to displacement and opposite in direction. This is the defining characteristic of SHM [citation:9].</div>
+      </section>
+
+      <section id="velocity-acceleration">
+        <h2>3. Velocity & Acceleration in SHM <span class="repeated-tag">Most Repeated</span></h2>
+        <p>For a particle executing SHM: x(t) = A sin(ωt + φ)</p>
+
+        <h3>📈 Velocity (v)</h3>
+        <div class="formula-box-custom">
+          <strong>v = dx/dt = Aω cos(ωt + φ)</strong><br><br>
+          <strong>v = ±ω√(A² - x²)</strong>
+        </div>
+        <ul>
+          <li>At mean position (x = 0): v<sub>max</sub> = Aω</li>
+          <li>At extreme position (x = A): v = 0</li>
+        </ul>
+
+        <h3>📉 Acceleration (a)</h3>
+        <div class="formula-box-custom">
+          <strong>a = dv/dt = -Aω² sin(ωt + φ) = -ω²x</strong>
+        </div>
+        <ul>
+          <li>At mean position (x = 0): a = 0</li>
+          <li>At extreme position (x = A): a<sub>max</sub> = ω²A (directed towards mean position)</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Phase Difference:</strong> Velocity leads displacement by π/2. Acceleration leads velocity by π/2. Acceleration is opposite to displacement (phase difference π) [citation:9].
+        </div>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="250" fill="#f8fafc" rx="12"/>
+            <text x="300" y="30" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">Velocity and Acceleration in SHM</text>
+            
+            <!-- Graph Axes -->
+            <line x1="80" y1="200" x2="550" y2="200" stroke="#64748b" stroke-width="2"/>
+            <line x1="80" y1="200" x2="80" y2="50" stroke="#64748b" stroke-width="2"/>
+            <text x="315" y="230" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Time / Phase</text>
+            <text x="40" y="125" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b" transform="rotate(-90, 40, 125)">Magnitude</text>
+            
+            <!-- Displacement (sin) -->
+            <path d="M 80 125 Q 140 60 200 125 Q 260 190 320 125 Q 380 60 440 125 Q 500 190 550 125" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+            <text x="450" y="80" font-family="Inter, sans-serif" font-size="10" fill="#3b82f6">x (Displacement)</text>
+            
+            <!-- Velocity (cos) -->
+            <path d="M 80 125 Q 140 190 200 125 Q 260 60 320 125 Q 380 190 440 125 Q 500 60 550 125" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <text x="450" y="150" font-family="Inter, sans-serif" font-size="10" fill="#16a34a">v (Velocity)</text>
+            
+            <!-- Acceleration (-sin) -->
+            <path d="M 80 125 Q 140 190 200 125 Q 260 60 320 125 Q 380 190 440 125 Q 500 60 550 125" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="2,2"/>
+            <text x="450" y="180" font-family="Inter, sans-serif" font-size="10" fill="#dc2626">a (Acceleration)</text>
+          </svg>
+          <div class="caption">Figure 1: Phase relationship between displacement, velocity, and acceleration in SHM.</div>
+        </div>
+      </section>
+
+      <section id="energy">
+        <h2>4. Energy in SHM</h2>
+        <p>For a particle of mass m executing SHM with amplitude A and angular frequency ω:</p>
+
+        <h3>🔥 Kinetic Energy (K)</h3>
+        <div class="formula-box-custom">
+          <strong>K = ½ mv² = ½ mω²(A² - x²)</strong>
+        </div>
+        <p>K is maximum at the mean position (x = 0) and zero at the extreme positions (x = ±A).</p>
+
+        <h3>🏔️ Potential Energy (U)</h3>
+        <div class="formula-box-custom">
+          <strong>U = ½ kx² = ½ mω²x²</strong>
+        </div>
+        <p>U is zero at the mean position and maximum at the extreme positions.</p>
+
+        <h3>⚡ Total Energy (E)</h3>
+        <div class="formula-box-custom">
+          <strong>E = K + U = ½ mω²A² = constant</strong>
+        </div>
+
+        <div class="badge-mostimp">⭐ Total mechanical energy in SHM is conserved (in the absence of damping) and is proportional to the square of the amplitude [citation:3].</div>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> At x = A/√2, K = U = E/2. This is a common numerical problem in exams [citation:9].
+        </div>
+      </section>
+
+      <section id="spring-mass">
+        <h2>5. Spring-Mass System <span class="repeated-tag">School Exam Favourite</span></h2>
+        <p>For a block of mass m attached to a spring of spring constant k, oscillating on a frictionless surface:</p>
+
+        <div class="formula-box-custom">
+          <strong>Restoring force: F = -kx</strong><br><br>
+          <strong>Angular frequency: ω = √(k/m)</strong><br><br>
+          <strong>Time period: T = 2π√(m/k)</strong>
+        </div>
+
+        <p><strong>Key Points:</strong></p>
+        <ul>
+          <li>Time period is independent of amplitude [citation:12].</li>
+          <li>For a vertical spring, gravity only shifts the equilibrium position; the time period remains the same: T = 2π√(m/k) [citation:12].</li>
+        </ul>
+
+        <h3>🔗 Combinations of Springs</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Combination</th>
+              <th>Equivalent Spring Constant (k<sub>eq</sub>)</th>
+              <th>Time Period</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Series</strong></td>
+              <td>1/k<sub>eq</sub> = 1/k₁ + 1/k₂</td>
+              <td>T = 2π√(m/k<sub>eq</sub>)</td>
+            </tr>
+            <tr>
+              <td><strong>Parallel</strong></td>
+              <td>k<sub>eq</sub> = k₁ + k₂</td>
+              <td>T = 2π√(m/k<sub>eq</sub>)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="key-memorize">
+          <strong>📌 Note:</strong> When a spring is cut into two equal halves, each half has double the spring constant (k' = 2k). In general, k ∝ 1/length [citation:12].
+        </div>
+      </section>
+
+      <section id="pendulum">
+        <h2>6. Simple Pendulum</h2>
+        <p>A simple pendulum consists of a point mass (bob) suspended by a massless, inextensible string of length L from a fixed support [citation:8].</p>
+
+        <p>For small angular displacements (θ < 10°), the motion is approximately SHM.</p>
+
+        <div class="formula-box-custom">
+          <strong>Restoring torque: τ = -mgL sin θ ≈ -mgL θ</strong><br><br>
+          <strong>Angular frequency: ω = √(g/L)</strong><br><br>
+          <strong>Time period: T = 2π√(L/g)</strong>
+        </div>
+
+        <p><strong>Key Points:</strong></p>
+        <ul>
+          <li>Time period is independent of the mass of the bob [citation:3].</li>
+          <li>Time period depends on the length of the pendulum and acceleration due to gravity.</li>
+          <li>For a pendulum in a lift accelerating upward with acceleration a: T = 2π√(L/(g+a)) [citation:7].</li>
+          <li>For a pendulum in a freely falling lift (a = g): T → ∞ (no oscillation).</li>
+        </ul>
+
+        <div class="badge-mostimp">⭐ The simple pendulum is a classic example of SHM for small oscillations. The approximation sin θ ≈ θ is valid only for small angles [citation:9].</div>
+      </section>
+
+      <section id="damped-forced">
+        <h2>7. Damped & Forced Oscillations</h2>
+
+        <h3>🌊 Damped Oscillations</h3>
+        <p>In real systems, resistive forces (friction, air resistance) cause the amplitude of oscillation to decrease over time. This is called damping [citation:2].</p>
+        <div class="formula-box-custom">
+          <strong>Damping force: F<sub>d</sub> = -bv</strong><br><br>
+          <strong>Equation of motion: m d²x/dt² + b dx/dt + kx = 0</strong>
+        </div>
+        <p>The amplitude decreases exponentially: A(t) = A₀ e<sup>-bt/2m</sup> [citation:3].</p>
+
+        <h3>🔄 Forced Oscillations</h3>
+        <p>When an external periodic force is applied to a system, it oscillates with the frequency of the external force (not its natural frequency) [citation:2].</p>
+
+        <h3>🎯 Resonance</h3>
+        <p><strong>Resonance</strong> occurs when the frequency of the external force matches the natural frequency of the system. At resonance, the amplitude of oscillation becomes maximum [citation:2].</p>
+
+        <div class="key-memorize">
+          <strong>📌 Examples:</strong> A swing pushed at the right frequency (resonance), a glass shattering when an opera singer hits the right note, tuning a guitar [citation:2].
+        </div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>8. JEE-Level Advanced Concepts</h2>
+
+        <div class="process-card">
+          <h4>⚡ Angular SHM</h4>
+          <p>For a body oscillating about a fixed axis, the restoring torque is proportional to angular displacement:</p>
+          <div class="formula-box-custom">
+            <strong>τ = -kθ → I α = -kθ</strong><br><br>
+            <strong>ω = √(k/I) and T = 2π√(I/k)</strong>
+          </div>
+        </div>
+
+        <div class="process-card">
+          <h4>🔗 Physical Pendulum</h4>
+          <p>A rigid body suspended from a pivot and oscillating under gravity:</p>
+          <div class="formula-box-custom">
+            <strong>T = 2π√(I / (mgd))</strong><br><br>
+            where I = moment of inertia about pivot, d = distance from pivot to center of mass [citation:3][citation:8].
+          </div>
+        </div>
+
+        <div class="process-card">
+          <h4>🌡️ Torsional Pendulum</h4>
+          <p>A disc suspended by a wire. When twisted by angle θ, the restoring torque is τ = -kθ:</p>
+          <div class="formula-box-custom">
+            <strong>T = 2π√(I/k)</strong><br><br>
+            where k = torsional constant of the wire [citation:8].
+          </div>
+        </div>
+
+        <div class="badge-mostimp">⭐ JEE Advanced frequently tests combinations of springs, SHM of floating bodies (buoyancy + SHM), and the superposition of two SHMs.</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>9. Previous Year Questions (2020-2026)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> School Exam & JEE Questions</h4>
+          <ol>
+            <li><strong>Define SHM. Write the differential equation of SHM.</strong><br>
+            <strong>Answer:</strong> SHM is a motion where restoring force is proportional to displacement and directed towards mean position. d²x/dt² + ω²x = 0.</li>
+
+            <li><strong>Derive the expression for the time period of a spring-mass system.</strong><br>
+            <strong>Answer:</strong> F = -kx → ma = -kx → a = -(k/m)x. Comparing with a = -ω²x, ω = √(k/m). T = 2π/ω = 2π√(m/k).</li>
+
+            <li><strong>What is the time period of a simple pendulum?</strong><br>
+            <strong>Answer:</strong> T = 2π√(L/g). It is independent of the mass of the bob.</li>
+
+            <li><strong>At what displacement is the kinetic energy equal to the potential energy in SHM?</strong><br>
+            <strong>Answer:</strong> At x = A/√2, K = U = E/2.</li>
+
+            <li><strong>What is resonance? Give an example.</strong><br>
+            <strong>Answer:</strong> Resonance occurs when the external frequency matches the natural frequency, causing maximum amplitude. Example: pushing a swing at its natural frequency.</li>
+
+            <li><strong>Two springs of spring constants k₁ and k₂ are connected in series. Find the equivalent spring constant.</strong><br>
+            <strong>Answer:</strong> 1/k<sub>eq</sub> = 1/k₁ + 1/k₂ → k<sub>eq</sub> = k₁k₂/(k₁ + k₂).</li>
+
+            <li><strong>A particle executes SHM with amplitude A. What is the distance traveled in one time period?</strong><br>
+            <strong>Answer:</strong> 4A (from mean to extreme, back to mean, to other extreme, back to mean) [citation:9].</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>10. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula / Value</th></tr></thead>
+            <tbody>
+              <tr><td>SHM Condition</td><td>Restoring force ∝ displacement</td><td>F = -kx</td></tr>
+              <tr><td>Differential Equation</td><td>Defines SHM</td><td>d²x/dt² + ω²x = 0</td></tr>
+              <tr><td>Displacement</td><td>General solution</td><td>x = A sin(ωt + φ)</td></tr>
+              <tr><td>Velocity</td><td>In terms of position</td><td>v = ±ω√(A² - x²)</td></tr>
+              <tr><td>Acceleration</td><td>Always towards mean</td><td>a = -ω²x</td></tr>
+              <tr><td>Kinetic Energy</td><td>Max at mean</td><td>K = ½mω²(A² - x²)</td></tr>
+              <tr><td>Potential Energy</td><td>Max at extreme</td><td>U = ½mω²x²</td></tr>
+              <tr><td>Total Energy</td><td>Constant</td><td>E = ½mω²A²</td></tr>
+              <tr><td>Spring-Mass Period</td><td>Depends on m and k</td><td>T = 2π√(m/k)</td></tr>
+              <tr><td>Springs in Series</td><td>Equivalent k</td><td>1/k<sub>eq</sub> = 1/k₁ + 1/k₂</td></tr>
+              <tr><td>Springs in Parallel</td><td>Equivalent k</td><td>k<sub>eq</sub> = k₁ + k₂</td></tr>
+              <tr><td>Simple Pendulum</td><td>Depends on L and g</td><td>T = 2π√(L/g)</td></tr>
+              <tr><td>Damped Amplitude</td><td>Exponential decay</td><td>A(t) = A₀ e<sup>-bt/2m</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • In SHM, velocity is maximum at mean, zero at extremes.<br>
+          • Acceleration is always directed towards mean position.<br>
+          • Total energy is conserved in ideal SHM.<br>
+          • Spring period is independent of gravity orientation.<br>
+          • Pendulum period is independent of mass.<br>
+          • Resonance occurs when external frequency = natural frequency.
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-wave-square" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master the Rhythm of the Universe</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">From pendulums to atoms, oscillations are everywhere. Understanding SHM is key to unlocking waves and modern physics.</p>
+      </div>
+    </div>
   </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | School Exam & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../class11-physics-dir.html">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
 </body>
 </html>
-

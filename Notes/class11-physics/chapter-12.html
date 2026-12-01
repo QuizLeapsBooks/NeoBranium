@@ -1,16 +1,688 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Class 11 Physics — Chapter 12 | NeoBranium</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 12: Thermodynamics | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 12 - Thermodynamics. Covers thermal equilibrium, zeroth law, first law, thermodynamic processes, PV diagrams, heat engines, Carnot cycle, second law, and entropy.">
+  <meta name="keywords" content="class 11 physics chapter 12, thermodynamics, first law of thermodynamics, thermodynamic processes, isothermal, adiabatic, carnot engine, entropy, heat engine, JEE physics, school exam notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-12.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- External stylesheets -->
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; border-radius: 50%; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header { background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-main); cursor: pointer; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .header-search { display: flex; align-items: center; background: var(--bg-light); border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px; border: 1px solid var(--border-color); position: relative; }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input { border: none; background: transparent; outline: none; width: 100%; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; width: 250px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn { background: var(--primary); color: white !important; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content { position: sticky; top: 90px; background: var(--bg-light); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a { font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+    .notes-container { flex: 1; min-width: 0; }
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes */
+    .highlight-box { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); border-left: 5px solid #f59e0b; padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px; }
+    .repeated-tag { display: inline-block; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 30px; margin-left: 0.5rem; vertical-align: middle; }
+    .pyq-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0; }
+    .key-memorize { background: #fef3c7; padding: 1rem 1.3rem; border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0; }
+    .formula-box-custom { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 12px; font-family: monospace; text-align: center; margin: 1rem 0; overflow-x: auto; }
+    .badge-mostimp { background: #16a34a; color: white; font-size: 0.75rem; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .organ-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0; }
+    .organ-table th { background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    .process-card { background: #f8fafc; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6; }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram { background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .jee-level { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0; border-left: 4px solid #db2777; }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card { display: flex; align-items: center; gap: 1rem; background: #ffffff; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1rem; text-decoration: none; transition: all 0.2s ease; }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+    .footer-container { max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
 </head>
+
 <body>
-  <main>
-    <p><a href="../class11-physics-dir.html">← Back to Class 11 Physics chapters</a></p>
-    <h1>Class 11 Physics — Chapter 12</h1>
-    <p>Chapter notes will be added here soon.</p>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/favicon-192x192.png" alt="NeoBranium Logo" class="preloader-logo" />
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#zeroth-law">Thermal Equilibrium & Zeroth Law <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#first-law">First Law of Thermodynamics</a></li>
+          <li><a href="#processes">Thermodynamic Processes <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#pv-diagram">PV Diagrams</a></li>
+          <li><a href="#heat-engines">Heat Engines & Refrigerators</a></li>
+          <li><a href="#carnot">Carnot Cycle <span class="repeated-tag" style="font-size:0.6rem;">School Exam Favourite</span></a></li>
+          <li><a href="#second-law">Second Law & Entropy</a></li>
+          <li><a href="#jee-concepts">JEE-Level Advanced Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Exam Weightage:</strong> 8-10 marks (High weightage in JEE & School Exams)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 12: Thermodynamics
+      </nav>
+
+      <section id="intro">
+        <h1>Thermodynamics <span class="repeated-tag">High Weightage Chapter</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering thermal equilibrium, the Zeroth and First Laws of Thermodynamics, thermodynamic processes (isothermal, adiabatic, isobaric, isochoric), PV diagrams, heat engines, the Carnot cycle, the Second Law, and entropy. This chapter explains how heat and work are related and is fundamental to understanding engines and energy transformations.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Every year 2-3 questions appear from this chapter in JEE Main and Advanced. School exams frequently ask numericals on work done in different processes, Carnot efficiency, and the First Law. The concepts here also form the foundation for chemistry thermodynamics and statistical mechanics.
+        </div>
+      </section>
+
+      <section id="zeroth-law">
+        <h2>1. Thermal Equilibrium & Zeroth Law <span class="repeated-tag">HOT</span></h2>
+        <p><strong>Thermodynamics</strong> is the branch of physics that deals with the relationships between heat, work, temperature, and energy.</p>
+
+        <p><strong>Thermal Equilibrium:</strong> Two systems are in thermal equilibrium when their temperatures are equal and no net heat flows between them.</p>
+
+        <p><strong>Zeroth Law of Thermodynamics:</strong> If two systems A and B are separately in thermal equilibrium with a third system C, then A and B are also in thermal equilibrium with each other.</p>
+
+        <div class="formula-box-custom">
+          <strong>If T<sub>A</sub> = T<sub>C</sub> and T<sub>B</sub> = T<sub>C</sub>, then T<sub>A</sub> = T<sub>B</sub></strong>
+        </div>
+
+        <p>This law provides the basis for temperature measurement — it allows us to use a thermometer (system C) to compare the temperatures of two other systems.</p>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> The Zeroth Law is called "zeroth" because it was formulated after the First and Second Laws, but it is logically more fundamental.
+        </div>
+      </section>
+
+      <section id="first-law">
+        <h2>2. First Law of Thermodynamics</h2>
+        <p>The First Law of Thermodynamics is the principle of conservation of energy applied to thermal systems. It states that the heat supplied to a system is used to change its internal energy and to do work.</p>
+
+        <div class="formula-box-custom">
+          <strong>ΔQ = ΔU + ΔW</strong><br><br>
+          where ΔQ = heat supplied, ΔU = change in internal energy, ΔW = work done by the system
+        </div>
+
+        <h3>📊 Sign Conventions</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Positive When</th>
+              <th>Negative When</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Heat (Q)</strong></td>
+              <td>Heat is supplied to the system</td>
+              <td>Heat is released by the system</td>
+            </tr>
+            <tr>
+              <td><strong>Work (W)</strong></td>
+              <td>Work is done by the system (expansion)</td>
+              <td>Work is done on the system (compression)</td>
+            </tr>
+            <tr>
+              <td><strong>Internal Energy (ΔU)</strong></td>
+              <td>Temperature increases</td>
+              <td>Temperature decreases</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>🔋 Internal Energy (U)</h3>
+        <p>Internal energy is the sum of the kinetic and potential energies of all molecules in the system. It is a <strong>state function</strong> — it depends only on the current state (temperature, pressure, volume), not on the path taken to reach that state.</p>
+
+        <div class="key-memorize">
+          <strong>📌 For an ideal gas:</strong> Internal energy depends only on temperature: U = (f/2) nRT, where f = degrees of freedom.
+        </div>
+      </section>
+
+      <section id="processes">
+        <h2>3. Thermodynamic Processes <span class="repeated-tag">Most Repeated</span></h2>
+        <p>A thermodynamic process is a change in the state of a system. The four main processes are:</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>Condition</th>
+              <th>Work Done</th>
+              <th>First Law</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Isothermal</strong></td>
+              <td>Constant temperature (ΔT = 0)</td>
+              <td>W = nRT ln(V₂/V₁)</td>
+              <td>ΔQ = ΔW (since ΔU = 0)</td>
+            </tr>
+            <tr>
+              <td><strong>Adiabatic</strong></td>
+              <td>No heat exchange (Q = 0)</td>
+              <td>W = (P₁V₁ - P₂V₂)/(γ - 1)</td>
+              <td>ΔU = -ΔW</td>
+            </tr>
+            <tr>
+              <td><strong>Isobaric</strong></td>
+              <td>Constant pressure (ΔP = 0)</td>
+              <td>W = PΔV = nRΔT</td>
+              <td>ΔQ = ΔU + PΔV</td>
+            </tr>
+            <tr>
+              <td><strong>Isochoric</strong></td>
+              <td>Constant volume (ΔV = 0)</td>
+              <td>W = 0</td>
+              <td>ΔQ = ΔU</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>🔥 Adiabatic Relations</h3>
+        <p>For an adiabatic process (no heat exchange), the following relations hold:</p>
+        <div class="formula-box-custom">
+          <strong>PV<sup>γ</sup> = constant</strong><br><br>
+          <strong>TV<sup>γ-1</sup> = constant</strong><br><br>
+          <strong>T<sup>γ</sup>P<sup>1-γ</sup> = constant</strong>
+        </div>
+        <p>where γ = C<sub>p</sub>/C<sub>v</sub> (ratio of specific heats).</p>
+
+        <div class="badge-mostimp">⭐ For a monatomic gas, γ = 5/3 ≈ 1.67. For a diatomic gas, γ = 7/5 = 1.4. For a polyatomic gas, γ ≈ 4/3.</div>
+
+        <div class="key-memorize">
+          <strong>📌 Mayer's Relation:</strong> C<sub>p</sub> - C<sub>v</sub> = R (for an ideal gas). Also, C<sub>v</sub> = R/(γ-1) and C<sub>p</sub> = γR/(γ-1).
+        </div>
+      </section>
+
+      <section id="pv-diagram">
+        <h2>4. PV Diagrams</h2>
+        <p>A pressure-volume (PV) diagram shows the states of a system and the work done during a process.</p>
+
+        <ul>
+          <li><strong>Work done</strong> = area under the PV curve.</li>
+          <li><strong>Expansion</strong> (volume increases) → work done by the system (positive).</li>
+          <li><strong>Compression</strong> (volume decreases) → work done on the system (negative).</li>
+          <li><strong>Cyclic process</strong> → net work = area enclosed by the cycle.</li>
+        </ul>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="300" fill="#f8fafc" rx="12"/>
+            <text x="300" y="30" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">PV Diagram: Isothermal vs Adiabatic</text>
+            
+            <!-- Axes -->
+            <line x1="80" y1="250" x2="550" y2="250" stroke="#64748b" stroke-width="2"/>
+            <line x1="80" y1="250" x2="80" y2="50" stroke="#64748b" stroke-width="2"/>
+            <text x="315" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b">Volume (V)</text>
+            <text x="40" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b" transform="rotate(-90, 40, 150)">Pressure (P)</text>
+            
+            <!-- Isothermal curve -->
+            <path d="M 120 80 Q 200 150 400 220" fill="none" stroke="#3b82f6" stroke-width="3"/>
+            <text x="410" y="215" font-family="Inter, sans-serif" font-size="11" fill="#3b82f6">Isothermal</text>
+            
+            <!-- Adiabatic curve -->
+            <path d="M 120 80 Q 170 170 350 230" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,4"/>
+            <text x="360" y="240" font-family="Inter, sans-serif" font-size="11" fill="#dc2626">Adiabatic</text>
+            
+            <!-- Note -->
+            <text x="300" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#475569">Adiabatic is steeper than isothermal</text>
+          </svg>
+          <div class="caption">Figure 1: On a PV diagram, the adiabatic curve is steeper than the isothermal curve.</div>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> In a cyclic process, the net work done equals the area enclosed by the cycle. If the cycle is clockwise, net work is positive; if counterclockwise, net work is negative.
+        </div>
+      </section>
+
+      <section id="heat-engines">
+        <h2>5. Heat Engines & Refrigerators</h2>
+
+        <h3>🔥 Heat Engine</h3>
+        <p>A heat engine is a device that converts heat into work. It absorbs heat Q₁ from a hot reservoir, does work W, and rejects heat Q₂ to a cold reservoir.</p>
+
+        <div class="formula-box-custom">
+          <strong>Efficiency: η = W / Q₁ = 1 - (Q₂ / Q₁)</strong>
+        </div>
+
+        <p>For a reversible engine (Carnot engine):</p>
+        <div class="formula-box-custom">
+          <strong>η<sub>Carnot</sub> = 1 - (T₂ / T₁)</strong><br>
+          (T₁ = source temperature, T₂ = sink temperature, in Kelvin)
+        </div>
+
+        <h3>❄️ Refrigerator</h3>
+        <p>A refrigerator is a heat engine operating in reverse. It absorbs heat Q₂ from a cold reservoir, uses work W, and rejects heat Q₁ to a hot reservoir.</p>
+
+        <div class="formula-box-custom">
+          <strong>Coefficient of Performance (COP): β = Q₂ / W = Q₂ / (Q₁ - Q₂)</strong>
+        </div>
+
+        <div class="badge-mostimp">⭐ No engine can be 100% efficient because Q₂ cannot be zero (Second Law). The Carnot engine is the most efficient engine possible between two temperatures.</div>
+      </section>
+
+      <section id="carnot">
+        <h2>6. Carnot Cycle <span class="repeated-tag">School Exam Favourite</span></h2>
+        <p>The Carnot cycle is a theoretical reversible cycle that represents the most efficient possible heat engine. It consists of four processes:</p>
+
+        <ol>
+          <li><strong>Isothermal Expansion:</strong> The gas absorbs heat Q₁ from the hot reservoir at T₁ and expands.</li>
+          <li><strong>Adiabatic Expansion:</strong> The gas continues to expand without heat exchange, and its temperature drops from T₁ to T₂.</li>
+          <li><strong>Isothermal Compression:</strong> The gas is compressed at T₂, rejecting heat Q₂ to the cold reservoir.</li>
+          <li><strong>Adiabatic Compression:</strong> The gas is compressed without heat exchange, and its temperature rises back to T₁.</li>
+        </ol>
+
+        <div class="formula-box-custom">
+          <strong>Efficiency of Carnot Engine: η = 1 - (T₂ / T₁)</strong>
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Carnot Theorem</h4>
+          <p>No heat engine operating between two given temperatures can be more efficient than a reversible Carnot engine operating between the same two temperatures. The efficiency depends only on the temperatures of the reservoirs, not on the working substance.</p>
+        </div>
+      </section>
+
+      <section id="second-law">
+        <h2>7. Second Law of Thermodynamics & Entropy</h2>
+
+        <h3>📜 Statements of the Second Law</h3>
+        <ul>
+          <li><strong>Kelvin-Planck Statement:</strong> No process is possible whose sole result is the absorption of heat from a reservoir and the complete conversion of this heat into work.</li>
+          <li><strong>Clausius Statement:</strong> No process is possible whose sole result is the transfer of heat from a colder body to a hotter body.</li>
+        </ul>
+
+        <h3>🔀 Entropy (S)</h3>
+        <p>Entropy is a measure of the disorder or randomness of a system. It is a state function.</p>
+
+        <div class="formula-box-custom">
+          <strong>ΔS = ΔQ<sub>rev</sub> / T</strong><br>
+          (for a reversible process)
+        </div>
+
+        <p><strong>Second Law in terms of entropy:</strong> The entropy of an isolated system never decreases. For a spontaneous process, ΔS<sub>total</sub> > 0.</p>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> Entropy is zero for a perfectly ordered crystal at absolute zero (Third Law of Thermodynamics). The universe tends toward maximum entropy.
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: T-S Diagrams</h4>
+          <p>On a Temperature-Entropy (T-S) diagram, the area under the curve represents heat transfer. The Carnot cycle appears as a rectangle on a T-S diagram. Isothermal processes are horizontal lines, and adiabatic (reversible) processes are vertical lines.</p>
+        </div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>8. JEE-Level Advanced Concepts</h2>
+
+        <div class="process-card">
+          <h4>⚡ Free Expansion</h4>
+          <p>When a gas expands into a vacuum (no external pressure), no work is done (W = 0) and no heat is exchanged (Q = 0). Therefore, ΔU = 0 (for an ideal gas), and the temperature remains constant. This is an irreversible process.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>🔗 Polytropic Process</h4>
+          <p>A process where PV<sup>n</sup> = constant. For n = 0, isobaric; n = 1, isothermal; n = γ, adiabatic; n → ∞, isochoric. The molar heat capacity is C = C<sub>v</sub> + R/(1-n).</p>
+        </div>
+
+        <div class="process-card">
+          <h4>🌡️ Entropy Change for Ideal Gas</h4>
+          <div class="formula-box-custom">
+            <strong>ΔS = nC<sub>v</sub> ln(T₂/T₁) + nR ln(V₂/V₁)</strong>
+          </div>
+          <p>This is a key formula for JEE Advanced problems involving entropy changes in various processes.</p>
+        </div>
+
+        <div class="badge-mostimp">⭐ JEE Advanced frequently tests the combined first and second laws, entropy changes in irreversible processes, and efficiency of real vs ideal engines.</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>9. Previous Year Questions (2020-2026)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> School Exam & JEE Questions</h4>
+          <ol>
+            <li><strong>State the First Law of Thermodynamics. Write its mathematical form.</strong><br>
+            <strong>Answer:</strong> ΔQ = ΔU + ΔW. Heat supplied to a system is used to change its internal energy and do work.</li>
+
+            <li><strong>What is the work done in an isochoric process?</strong><br>
+            <strong>Answer:</strong> Zero, because there is no change in volume (ΔV = 0).</li>
+
+            <li><strong>Write the relation between Cp and Cv for an ideal gas.</strong><br>
+            <strong>Answer:</strong> Mayer's relation: C<sub>p</sub> - C<sub>v</sub> = R.</li>
+
+            <li><strong>What is the efficiency of a Carnot engine operating between 500 K and 300 K?</strong><br>
+            <strong>Answer:</strong> η = 1 - (T₂/T₁) = 1 - (300/500) = 1 - 0.6 = 0.4 = 40%.</li>
+
+            <li><strong>State the Second Law of Thermodynamics (Kelvin-Planck statement).</strong><br>
+            <strong>Answer:</strong> No process is possible whose sole result is the complete conversion of heat from a reservoir into work.</li>
+
+            <li><strong>Define entropy. What happens to entropy in a spontaneous process?</strong><br>
+            <strong>Answer:</strong> Entropy is a measure of disorder. In a spontaneous process, the total entropy of the universe increases (ΔS > 0).</li>
+
+            <li><strong>For an adiabatic process, prove that PV<sup>γ</sup> = constant.</strong><br>
+            <strong>Answer:</strong> From First Law: dQ = dU + dW. For adiabatic, dQ = 0, so dU = -dW. Using dU = nC<sub>v</sub>dT and dW = PdV, and the ideal gas equation, we get PV<sup>γ</sup> = constant.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>10. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula / Value</th></tr></thead>
+            <tbody>
+              <tr><td>Zeroth Law</td><td>Thermal equilibrium</td><td>T<sub>A</sub> = T<sub>B</sub> if both = T<sub>C</sub></td></tr>
+              <tr><td>First Law</td><td>Energy conservation</td><td>ΔQ = ΔU + ΔW</td></tr>
+              <tr><td>Isothermal Work</td><td>Constant T</td><td>W = nRT ln(V₂/V₁)</td></tr>
+              <tr><td>Adiabatic Relation</td><td>No heat exchange</td><td>PV<sup>γ</sup> = constant</td></tr>
+              <tr><td>Isobaric Work</td><td>Constant P</td><td>W = PΔV</td></tr>
+              <tr><td>Isochoric Work</td><td>Constant V</td><td>W = 0</td></tr>
+              <tr><td>Mayer's Relation</td><td>Cp and Cv</td><td>C<sub>p</sub> - C<sub>v</sub> = R</td></tr>
+              <tr><td>γ (Monatomic)</td><td>Ratio of specific heats</td><td>5/3 ≈ 1.67</td></tr>
+              <tr><td>γ (Diatomic)</td><td>Ratio of specific heats</td><td>7/5 = 1.4</td></tr>
+              <tr><td>Heat Engine Efficiency</td><td>Useful work / heat input</td><td>η = 1 - Q₂/Q₁</td></tr>
+              <tr><td>Carnot Efficiency</td><td>Maximum possible</td><td>η = 1 - T₂/T₁</td></tr>
+              <tr><td>Entropy Change</td><td>Reversible process</td><td>ΔS = ΔQ<sub>rev</sub>/T</td></tr>
+              <tr><td>Second Law</td><td>Entropy increases</td><td>ΔS<sub>universe</sub> > 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • Work is positive when the gas expands, negative when it compresses.<br>
+          • Internal energy is a state function; heat and work are path functions.<br>
+          • Adiabatic curves are steeper than isothermal curves on a PV diagram.<br>
+          • Carnot efficiency depends only on reservoir temperatures (in Kelvin).<br>
+          • No real engine can achieve Carnot efficiency (Second Law).<br>
+          • Entropy of an isolated system never decreases.
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-thermometer-half" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master Thermodynamics</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">From engines to refrigerators to the fate of the universe, thermodynamics governs energy transformations.</p>
+      </div>
+    </div>
   </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | School Exam & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../class11-physics-dir.html">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
 </body>
 </html>
-
