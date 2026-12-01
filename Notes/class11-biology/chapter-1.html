@@ -1,16 +1,846 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Class 11 Biology — Chapter 1 | NeoBranium</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Biology Chapter 1: The Living World | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Biology Chapter 1 - The Living World. Covers characteristics of living organisms, biodiversity, taxonomy, taxonomic hierarchy, binomial nomenclature, and taxonomical aids. Includes diagrams, NEET-style previous year questions, and quick revision tables.">
+  <meta name="keywords" content="class 11 biology chapter 1, the living world, characteristics of living organisms, biodiversity, taxonomy, taxonomic hierarchy, binomial nomenclature, taxonomical aids, NEET biology, CBSE notes, the living world notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-biology/chapter-1.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    /* =========================================
+       GLOBAL & RESET
+    ========================================= */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Outfit', sans-serif;
+      color: #0f172a;
+    }
+
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header {
+      background: white; border-bottom: 1px solid var(--border-color);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .header-container {
+      max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800;
+      color: var(--text-main); cursor: pointer;
+    }
+    .logo img { width: 36px; height: 36px; }
+    .header-search {
+      display: flex; align-items: center; background: var(--bg-light);
+      border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px;
+      border: 1px solid var(--border-color); position: relative;
+    }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input {
+      border: none; background: transparent; outline: none; width: 100%;
+      font-family: 'Inter', sans-serif; font-size: 0.9rem;
+    }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu {
+      display: none; position: absolute; top: 100%; left: 0;
+      background: white; border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 1rem; width: 250px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001;
+    }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn {
+      background: var(--primary); color: white !important;
+      padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600;
+    }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page {
+      display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem;
+    }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content {
+      position: sticky; top: 90px; background: var(--bg-light);
+      border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color);
+    }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a {
+      font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+
+    .notes-container { flex: 1; min-width: 0; }
+    
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes from Sample */
+    .highlight-box {
+      background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+      border-left: 5px solid #f59e0b;
+      padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px;
+    }
+    .repeated-tag {
+      display: inline-block; background: #dc2626; color: white;
+      font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem;
+      border-radius: 30px; margin-left: 0.5rem; vertical-align: middle;
+    }
+    .pyq-box {
+      background: #f0f9ff; border: 1px solid #bae6fd;
+      border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0;
+    }
+    .key-memorize {
+      background: #fef3c7; padding: 1rem 1.3rem;
+      border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0;
+    }
+    .formula-box-custom {
+      background: #1e293b; color: #e2e8f0; padding: 1rem;
+      border-radius: 12px; font-family: monospace; text-align: center;
+      margin: 1rem 0; overflow-x: auto;
+    }
+    .badge-mostimp {
+      background: #16a34a; color: white; font-size: 0.75rem;
+      padding: 0.2rem 0.7rem; border-radius: 20px;
+      display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem;
+    }
+    .organ-table {
+      width: 100%; border-collapse: collapse; background: white;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0;
+    }
+    .organ-table th {
+      background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600;
+    }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    
+    .process-card {
+      background: #f8fafc; border-radius: 12px;
+      padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6;
+    }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram {
+      background: #ffffff; border: 2px solid var(--border-color);
+      border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center;
+    }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .scope-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem; margin: 1.5rem 0;
+    }
+    .scope-item {
+      background: #f0f9ff; border-radius: 12px; padding: 1.2rem;
+      border: 1px solid #bae6fd;
+    }
+    .scope-item h4 { margin: 0 0 0.5rem; color: #0369a1; font-size: 1rem; }
+    .scope-item p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+    
+    .jee-level {
+      background: #fdf2f8; border: 1px solid #fbcfe8;
+      border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0;
+      border-left: 4px solid #db2777;
+    }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card {
+      display: flex; align-items: center; gap: 1rem; background: #ffffff;
+      border: 1px solid var(--border-color); border-radius: 1rem;
+      padding: 1rem; text-decoration: none; transition: all 0.2s ease;
+    }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+
+    .footer-container {
+      max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color);
+      padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
+
+  <!-- Structured Data: BreadcrumbList -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://neobranium.web.app/" },
+    { "@type": "ListItem", "position": 2, "name": "Notes", "item": "https://neobranium.web.app/Notes/detailed-notes.html" },
+    { "@type": "ListItem", "position": 3, "name": "Class 11 Biology", "item": "https://neobranium.web.app/Notes/class11-biology-dir.html" },
+    { "@type": "ListItem", "position": 4, "name": "Class 11 Biology Chapter 1: The Living World", "item": "https://neobranium.web.app/Notes/class11-biology/chapter-1.html" }
+  ]
+}
+  </script>
 </head>
+
 <body>
-  <main>
-    <p><a href="../class11-biology-dir.html">← Back to Class 11 Biology chapters</a></p>
-    <h1>Class 11 Biology — Chapter 1</h1>
-    <p>Chapter notes will be added here soon.</p>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo">
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <svg viewBox="0 0 100 100" style="width:36px;height:36px;" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,10 90,90 10,90" fill="#2563eb" />
+          <polygon points="50,30 75,80 25,80" fill="#ffffff" />
+          <polygon points="50,50 60,75 40,75" fill="#06b6d4" />
+        </svg>
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#what-is-living">What is Living? <span class="repeated-tag" style="font-size:0.6rem;">High Yield</span></a></li>
+          <li><a href="#biodiversity">Biodiversity & Classification</a></li>
+          <li><a href="#taxonomy">Taxonomy & Systematics</a></li>
+          <li><a href="#nomenclature">Binomial Nomenclature <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#hierarchy">Taxonomic Hierarchy <span class="repeated-tag" style="font-size:0.6rem;">NEET Favourite</span></a></li>
+          <li><a href="#aids">Taxonomical Aids</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>NEET Weightage:</strong> 1-2 questions every year (~2% of Biology)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-biology-dir.html">Biology</a> / Chapter 1: The Living World
+      </nav>
+
+      <section id="intro">
+        <h1>The Living World <span class="repeated-tag">Foundation Chapter</span></h1>
+        <p class="chapter-summary">Complete NCERT line-by-line notes covering the characteristics of living organisms, biodiversity, taxonomy, binomial nomenclature, taxonomic hierarchy, and taxonomical aids. This chapter builds the foundation for all of Class 11 and 12 Biology and is high-yield for NEET. Includes NEET-style previous year questions.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Though short, it introduces the core vocabulary of biology — taxonomy, nomenclature, and classification. NEET consistently asks 1-2 questions from this chapter, especially from binomial nomenclature and taxonomic hierarchy. Every mark counts.
+        </div>
+      </section>
+
+      <section id="what-is-living">
+        <h2>1. What is Living? <span class="repeated-tag">High Yield</span></h2>
+        <p>The defining features of living organisms are often misunderstood. Growth and reproduction are <strong>not</strong> exclusive to living things. The truly defining properties are <strong>metabolism</strong>, <strong>cellular organisation</strong>, and <strong>consciousness</strong>.</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Characteristic</th>
+              <th>Living Organisms</th>
+              <th>Non-Living Objects</th>
+              <th>Key Point</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Growth</strong></td>
+              <td>Intrinsic (from inside by cell division)</td>
+              <td>Extrinsic (from outside by accumulation)</td>
+              <td>Growth is NOT a defining property of life</td>
+            </tr>
+            <tr>
+              <td><strong>Reproduction</strong></td>
+              <td>Sexual or asexual</td>
+              <td>Does not occur</td>
+              <td>Mules, sterile humans do not reproduce but are living</td>
+            </tr>
+            <tr>
+              <td><strong>Metabolism</strong></td>
+              <td>Sum of all chemical reactions (anabolism + catabolism)</td>
+              <td>Absent</td>
+              <td><strong>Universal defining feature</strong> — no exception</td>
+            </tr>
+            <tr>
+              <td><strong>Consciousness</strong></td>
+              <td>Ability to sense and respond to stimuli</td>
+              <td>Absent</td>
+              <td><strong>Defining property</strong> — separates living from non-living</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="key-memorize">
+          <strong>📌 Critical Distinctions:</strong><br>
+          • <strong>Growth in non-living:</strong> A snowball grows by external accumulation, a mountain grows by soil deposition — this is extrinsic growth, not life.<br>
+          • <strong>Growth in living:</strong> Cell division and biosynthesis from inside — intrinsic growth. In unicellular organisms (Amoeba), growth and reproduction overlap.<br>
+          • <strong>Metabolism is the only universal feature:</strong> Isolated metabolic reactions in vitro are "living reactions" but not living organisms.<br>
+          • <strong>Consciousness is the ultimate defining property:</strong> A person in a coma is still living because metabolism continues.
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> NEET Trap Alert</h4>
+          <p><strong>Common NEET question:</strong> "Which is the exclusive characteristic of living things?"</p>
+          <p><strong>Answer:</strong> Consciousness (perception of events and memory). Growth and reproduction are NOT exclusive to living things. NEET has asked this multiple times (Mains 2011).</p>
+        </div>
+      </section>
+
+      <section id="biodiversity">
+        <h2>2. Biodiversity & Classification</h2>
+        <p><strong>Biodiversity</strong> refers to the number and types of organisms present on Earth. Approximately <strong>1.7–1.8 million species</strong> are currently known and described [citation:1][citation:3].</p>
+
+        <h3>🌍 Why Classification is Necessary</h3>
+        <ul>
+          <li>Millions of organisms exist — studying each individually is impossible</li>
+          <li>Classification helps identify organisms from groups</li>
+          <li>It reveals similarities and differences between groups</li>
+          <li>It helps study fossils and evolutionary relationships [citation:2]</li>
+        </ul>
+
+        <div class="scope-grid">
+          <div class="scope-item">
+            <h4>📊 Known Species</h4>
+            <p>~1.7–1.8 million species taxonomically recorded (IUCN records)</p>
+          </div>
+          <div class="scope-item">
+            <h4>🇮🇳 India's Diversity</h4>
+            <p>~45,000 plant species documented in India</p>
+          </div>
+          <div class="scope-item">
+            <h4>🔄 Changing Systems</h4>
+            <p>New species are discovered regularly, requiring revision of classification systems</p>
+          </div>
+        </div>
+
+        <div class="process-card">
+          <h4>🌿 Historical Context</h4>
+          <p>Early classifications were based on <strong>uses</strong> of organisms (food, clothing, shelter). Later, humans became interested in <strong>relationships</strong> among organisms, leading to modern taxonomy. A common feature of early human perception was a sense of awe or fear evoked by animate and inanimate objects alike [citation:9].</p>
+        </div>
+      </section>
+
+      <section id="taxonomy">
+        <h2>3. Taxonomy & Systematics</h2>
+        
+        <div class="process-card">
+          <h4>📖 Definitions You Must Know</h4>
+          <ul>
+            <li><strong>Taxonomy:</strong> The science of classification — includes characterisation, identification, nomenclature, and classification.</li>
+            <li><strong>Systematics:</strong> A broader term that includes taxonomy PLUS the study of evolutionary relationships (phylogeny). Linnaeus used the title <em>Systema Naturae</em> for his work [citation:3][citation:14].</li>
+            <li><strong>Classification:</strong> The process of grouping organisms into categories (taxa) based on shared characters.</li>
+          </ul>
+        </div>
+
+        <h3>🔬 The Three Domains of Taxonomic Study</h3>
+        <ul>
+          <li><strong>Characterisation:</strong> Recording all features of an organism</li>
+          <li><strong>Identification:</strong> Comparing features with known groups</li>
+          <li><strong>Nomenclature:</strong> Assigning a scientific name according to international rules</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Taxonomy vs Systematics:</strong> Taxonomy is the science of <em>classification</em>. Systematics is <em>classification + evolutionary relationships</em>. Systematics is the wider term. NEET frequently tests this distinction.
+        </div>
+      </section>
+
+      <section id="nomenclature">
+        <h2>4. Binomial Nomenclature <span class="repeated-tag">Most Repeated</span></h2>
+        <p><strong>Binomial nomenclature</strong> was formalised by <strong>Carolus Linnaeus</strong>. Each organism has a two-part scientific name: <strong>Genus</strong> + <strong>specific epithet</strong> [citation:1][citation:10].</p>
+
+        <h3>📋 Rules for Writing Scientific Names</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Example</th>
+              <th>Common Mistake</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Names are in <strong>Latin</strong></td>
+              <td><em>Mangifera indica</em></td>
+              <td>Writing in English</td>
+            </tr>
+            <tr>
+              <td>Printed: <strong>Italics</strong></td>
+              <td><em>Homo sapiens</em></td>
+              <td>Not italicising</td>
+            </tr>
+            <tr>
+              <td>Handwritten: <strong>Underlined separately</strong></td>
+              <td><u>Mangifera</u> <u>indica</u></td>
+              <td>Underlining the whole name</td>
+            </tr>
+            <tr>
+              <td>Genus starts with <strong>capital</strong></td>
+              <td><em>Mangifera</em> indica</td>
+              <td>Writing <em>mangifera</em></td>
+            </tr>
+            <tr>
+              <td>Specific epithet starts with <strong>small letter</strong></td>
+              <td>Mangifera <em>indica</em></td>
+              <td>Writing Indica (WRONG)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="badge-mostimp">⭐ NEET 2016 asked: "Biological names can be written in any language" — this is CONTRARY to the rules. Names must be Latin/Latinised.</div>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="220" fill="#f8fafc" rx="12"/>
+            <text x="300" y="30" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">Binomial Nomenclature — Anatomy of a Scientific Name</text>
+            
+            <text x="300" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" fill="#1e293b">
+              <tspan font-style="italic" font-weight="700">Mangifera</tspan>
+              <tspan font-style="italic" font-weight="400"> indica</tspan>
+            </text>
+            
+            <line x1="180" y1="85" x2="270" y2="85" stroke="#2563eb" stroke-width="2"/>
+            <text x="225" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#2563eb" font-weight="600">Genus (Capital)</text>
+            
+            <line x1="330" y1="85" x2="430" y2="85" stroke="#16a34a" stroke-width="2"/>
+            <text x="380" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#16a34a" font-weight="600">Specific Epithet (small)</text>
+            
+            <text x="300" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b">Both words in italics (printed) or underlined separately (handwritten)</text>
+            <text x="300" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b">Author name: <tspan font-style="italic">Mangifera indica</tspan> Linn.</text>
+          </svg>
+          <div class="caption">Figure 1: Structure of a binomial scientific name</div>
+        </div>
+
+        <h3>📜 Nomenclature Codes</h3>
+        <ul>
+          <li><strong>ICBN:</strong> International Code for Botanical Nomenclature — for plants</li>
+          <li><strong>ICZN:</strong> International Code of Zoological Nomenclature — for animals</li>
+        </ul>
+      </section>
+
+      <section id="hierarchy">
+        <h2>5. Taxonomic Hierarchy <span class="repeated-tag">NEET Favourite</span></h2>
+        <p>The taxonomic hierarchy arranges categories from <strong>broadest (Kingdom)</strong> to <strong>most specific (Species)</strong>. As you move up, the number of common characters decreases [citation:14].</p>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="380" fill="#f8fafc" rx="12"/>
+            <text x="300" y="28" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">Taxonomic Hierarchy — Broadest to Most Specific</text>
+            
+            <!-- Kingdom -->
+            <rect x="100" y="50" width="400" height="35" rx="6" fill="#dc2626" opacity="0.9"/>
+            <text x="300" y="73" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="white" font-weight="600">KINGDOM (Most inclusive, fewest common characters)</text>
+            
+            <!-- Phylum/Division -->
+            <rect x="130" y="95" width="340" height="35" rx="6" fill="#ea580c" opacity="0.9"/>
+            <text x="300" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="white" font-weight="600">PHYLUM / DIVISION</text>
+            
+            <!-- Class -->
+            <rect x="160" y="140" width="280" height="35" rx="6" fill="#f59e0b" opacity="0.9"/>
+            <text x="300" y="163" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="white" font-weight="600">CLASS</text>
+            
+            <!-- Order -->
+            <rect x="190" y="185" width="220" height="35" rx="6" fill="#16a34a" opacity="0.9"/>
+            <text x="300" y="208" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="white" font-weight="600">ORDER</text>
+            
+            <!-- Family -->
+            <rect x="220" y="230" width="160" height="35" rx="6" fill="#2563eb" opacity="0.9"/>
+            <text x="300" y="253" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="white" font-weight="600">FAMILY</text>
+            
+            <!-- Genus -->
+            <rect x="250" y="275" width="100" height="35" rx="6" fill="#7c3aed" opacity="0.9"/>
+            <text x="300" y="298" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="white" font-weight="600">GENUS</text>
+            
+            <!-- Species -->
+            <rect x="280" y="320" width="40" height="35" rx="6" fill="#db2777" opacity="0.9"/>
+            <text x="300" y="343" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="white" font-weight="600">SPECIES</text>
+            
+            <text x="300" y="370" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Most specific, most common characters →</text>
+          </svg>
+          <div class="caption">Figure 2: Taxonomic hierarchy from Kingdom to Species</div>
+        </div>
+
+        <h3>📊 Example: Wheat vs Human</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Wheat</th>
+              <th>Human</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Kingdom</strong></td><td>Plantae</td><td>Animalia</td></tr>
+            <tr><td><strong>Phylum/Division</strong></td><td>Angiospermae</td><td>Chordata</td></tr>
+            <tr><td><strong>Class</strong></td><td>Monocotyledonae</td><td>Mammalia</td></tr>
+            <tr><td><strong>Order</strong></td><td>Poales</td><td>Primata</td></tr>
+            <tr><td><strong>Family</strong></td><td>Poaceae</td><td>Hominidae</td></tr>
+            <tr><td><strong>Genus</strong></td><td><em>Triticum</em></td><td><em>Homo</em></td></tr>
+            <tr><td><strong>Species</strong></td><td><em>aestivum</em></td><td><em>sapiens</em></td></tr>
+          </tbody>
+        </table>
+
+        <div class="key-memorize">
+          <strong>📌 Hierarchy Rule:</strong> Kingdom → Phylum/Division → Class → Order → Family → Genus → Species.<br>
+          <strong>Mnemonic:</strong> <strong>K</strong>ing <strong>P</strong>hilip <strong>C</strong>ame <strong>O</strong>ver <strong>F</strong>or <strong>G</strong>ood <strong>S</strong>oup.
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> NEET 2026 PYQ</h4>
+          <p><strong>Q:</strong> Arrange in ascending order: Genus, Class, Order, Phylum, Family, Kingdom, Species.</p>
+          <p><strong>Answer:</strong> Species → Genus → Family → Order → Class → Phylum → Kingdom [citation:7].</p>
+        </div>
+      </section>
+
+      <section id="aids">
+        <h2>6. Taxonomical Aids</h2>
+        <p>Taxonomical aids are tools and procedures for identification and classification of organisms.</p>
+
+        <div class="scope-grid">
+          <div class="scope-item">
+            <h4>🌿 Herbarium</h4>
+            <p>Storehouse of dried, pressed, preserved plant specimens on sheets. Label contains: scientific name, date, place of collection, collector's name, family [citation:10].</p>
+          </div>
+          <div class="scope-item">
+            <h4>🏛️ Botanical Garden</h4>
+            <p>Collection of living plants for reference. Kew Garden, London is famous [citation:4].</p>
+          </div>
+          <div class="scope-item">
+            <h4>🦁 Museum</h4>
+            <p>Preserved specimens of animals (skeletons, stuffed specimens, photographs).</p>
+          </div>
+          <div class="scope-item">
+            <h4>🐘 Zoological Park</h4>
+            <p>Live animals in enclosures for public viewing and study.</p>
+          </div>
+          <div class="scope-item">
+            <h4>🔑 Key</h4>
+            <p>Uses contrasting characters (couplets) to identify unknown organisms. Each step offers two opposite choices [citation:6].</p>
+          </div>
+          <div class="scope-item">
+            <h4>📖 Flora, Manuals, Monographs</h4>
+            <p>Flora: plants of a region. Manual: identification info. Monograph: complete info on one taxon.</p>
+          </div>
+        </div>
+
+        <div class="badge-mostimp">⭐ NEET 2016 asked: "Label of a herbarium sheet does NOT carry information on" — Answer: Height of the plant. The label carries name, collector, local names, and date [citation:4].</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>7. Previous Year Questions (NEET)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> NEET PYQs with Answers</h4>
+          <ol>
+            <li><strong>Nomenclature is governed by certain universal rules. Which one is contrary to the rules? (NEET-I 2016)</strong><br>
+            <strong>Answer:</strong> "Biological names can be written in any language" — Names must be in Latin/Latinised [citation:4].</li>
+
+            <li><strong>Match housefly classification: Family (a), Order (b), Class (c), Phylum (d) with Muscidae (i), Diptera (ii), Insecta (iii), Arthropoda (iv). (NEET-II 2016)</strong><br>
+            <strong>Answer:</strong> a-iii (Muscidae is Family), b-i (Diptera is Order), c-iv (Insecta is Class), d-ii (Arthropoda is Phylum). Correct option: a-iii, b-i, c-iv, d-ii [citation:4].</li>
+
+            <li><strong>Which is an incorrect statement? (NEET 2013)</strong><br>
+            <strong>Answer:</strong> "A museum has collection of photographs of animals and plants" — Museum has preserved specimens, not just photographs [citation:4].</li>
+
+            <li><strong>Common characteristics between potato and tomato are maximum at the level of their: (NEET 2013)</strong><br>
+            <strong>Answer:</strong> Family — Both belong to Solanaceae [citation:4].</li>
+
+            <li><strong>Exclusive characteristic of living things: (Mains 2011)</strong><br>
+            <strong>Answer:</strong> Perception of events happening in the environment and their memory (consciousness) [citation:4].</li>
+
+            <li><strong>Species are considered as: (2003)</strong><br>
+            <strong>Answer:</strong> Real basic units of classification [citation:4].</li>
+
+            <li><strong>Label of a herbarium sheet does NOT carry information on: (NEET-II 2016)</strong><br>
+            <strong>Answer:</strong> Height of the plant [citation:4].</li>
+
+            <li><strong>Which is correctly matched? (2011)</strong><br>
+            <strong>Answer:</strong> Tiger — <em>Tigris</em>, species (Tiger's scientific name is <em>Panthera tigris</em>; <em>tigris</em> is the species epithet) [citation:4].</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>8. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Example/Value</th></tr></thead>
+            <tbody>
+              <tr><td>Biodiversity</td><td>Number and types of organisms</td><td>~1.7–1.8 million species known</td></tr>
+              <tr><td>Taxonomy</td><td>Science of classification</td><td>Characterisation, identification, nomenclature, classification</td></tr>
+              <tr><td>Systematics</td><td>Taxonomy + evolutionary relationships</td><td>Broader than taxonomy</td></tr>
+              <tr><td>Binomial Nomenclature</td><td>Two-part naming system</td><td><em>Mangifera indica</em> (Genus + specific epithet)</td></tr>
+              <tr><td>ICBN / ICZN</td><td>Naming codes</td><td>ICBN = plants, ICZN = animals</td></tr>
+              <tr><td>Taxonomic Hierarchy</td><td>Kingdom → Species</td><td>Species is basic unit</td></tr>
+              <tr><td>Defining Feature of Life</td><td>Metabolism (universal)</td><td>Consciousness = ultimate defining property</td></tr>
+              <tr><td>Herbarium Label</td><td>Does NOT include height</td><td>Includes name, date, collector, local names</td></tr>
+              <tr><td>Key</td><td>Uses contrasting characters</td><td>Couplet = pair of opposite statements</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick NEET Tips:</strong><br>
+          • Growth is NOT exclusive to living — snowball grows, but is non-living<br>
+          • Metabolism is the ONLY universal defining feature of life<br>
+          • Species epithet starts with small letter — <em>Mangifera indica</em> (not Indica)<br>
+          • Order of hierarchy: Kingdom → Phylum → Class → Order → Family → Genus → Species<br>
+          • Herbarium label does NOT have plant height<br>
+          • Beta decay analogy: Mule is living but sterile — reproduction not a defining feature
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-dna" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master the Language of Biology</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">Taxonomy and nomenclature are the foundation for every chapter ahead — from Plant Kingdom to Human Physiology</p>
+      </div>
+    </div>
   </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Biology
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | CBSE Board & NEET Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-dna"></i> Biology</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: The Living World</h4><p>Characteristics of life, taxonomy, binomial nomenclature, hierarchy, taxonomical aids</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">👑</div><div class="card-info"><h4>Ch 2: Biological Classification</h4><p>Five kingdom system, Monera, Protista, Fungi, Plantae, Animalia, viruses, lichens</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🌿</div><div class="card-info"><h4>Ch 3: Plant Kingdom</h4><p>Algae, Bryophytes, Pteridophytes, Gymnosperms, Angiosperms, plant life cycles</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🐾</div><div class="card-info"><h4>Ch 4: Animal Kingdom</h4><p>Phyla characteristics, classification, symmetry, coelom, segmentation, notochord</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">🌸</div><div class="card-info"><h4>Ch 5: Morphology of Flowering Plants</h4><p>Root, stem, leaf, inflorescence, flower, fruit, seed, floral formula</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔬</div><div class="card-info"><h4>Ch 6: Anatomy of Flowering Plants</h4><p>Tissues, tissue systems, root, stem, leaf anatomy, secondary growth</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🧬</div><div class="card-info"><h4>Ch 7: Structural Organisation in Animals</h4><p>Animal tissues, organs, organ systems, frog, cockroach anatomy</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">⚗️</div><div class="card-info"><h4>Ch 8: Cell – The Unit of Life</h4><p>Cell theory, prokaryotic and eukaryotic cells, organelles, cell membrane</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🧪</div><div class="card-info"><h4>Ch 9: Biomolecules</h4><p>Carbohydrates, proteins, lipids, nucleic acids, enzymes, metabolism</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 10: Cell Cycle and Cell Division</h4><p>Cell cycle phases, mitosis, meiosis, significance</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌱</div><div class="card-info"><h4>Ch 11: Transport in Plants</h4><p>Diffusion, osmosis, water potential, transpiration, phloem transport</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 12: Mineral Nutrition</h4><p>Macro and micronutrients, deficiency symptoms, nitrogen fixation</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">☀️</div><div class="card-info"><h4>Ch 13: Photosynthesis in Higher Plants</h4><p>Light reactions, Calvin cycle, C3 and C4 pathways, photorespiration</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🫁</div><div class="card-info"><h4>Ch 14: Respiration in Plants</h4><p>Glycolysis, Krebs cycle, electron transport chain, fermentation</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🌻</div><div class="card-info"><h4>Ch 15: Plant Growth and Development</h4><p>Growth phases, plant hormones, photoperiodism, vernalisation</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-16.html" class="chapter-jump-card"><div class="card-icon">🍽️</div><div class="card-info"><h4>Ch 16: Digestion and Absorption</h4><p>Alimentary canal, digestive glands, enzymes, absorption, disorders</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-17.html" class="chapter-jump-card"><div class="card-icon">🫁</div><div class="card-info"><h4>Ch 17: Breathing and Exchange of Gases</h4><p>Respiratory organs, mechanism of breathing, gas exchange, transport</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-18.html" class="chapter-jump-card"><div class="card-icon">❤️</div><div class="card-info"><h4>Ch 18: Body Fluids and Circulation</h4><p>Blood, lymph, heart, cardiac cycle, ECG, circulatory disorders</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-19.html" class="chapter-jump-card"><div class="card-icon">🚽</div><div class="card-info"><h4>Ch 19: Excretory Products and their Elimination</h4><p>Nephron, urine formation, osmoregulation, dialysis</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-20.html" class="chapter-jump-card"><div class="card-icon">🦴</div><div class="card-info"><h4>Ch 20: Locomotion and Movement</h4><p>Muscle contraction, skeleton, joints, disorders</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-21.html" class="chapter-jump-card"><div class="card-icon">🧠</div><div class="card-info"><h4>Ch 21: Neural Control and Coordination</h4><p>Neuron, nerve impulse, brain, spinal cord, reflex action</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-22.html" class="chapter-jump-card"><div class="card-icon">⚗️</div><div class="card-info"><h4>Ch 22: Chemical Coordination and Integration</h4><p>Endocrine glands, hormones, mechanism of hormone action</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 NEET Weightage: Diversity (~15%) | Plant Physiology (~20%) | Human Physiology (~25%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <svg viewBox="0 0 100 100" style="width:30px;height:30px;" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,10 90,90 10,90" fill="#2563eb" />
+            <polygon points="50,30 75,80 25,80" fill="#ffffff" />
+            <polygon points="50,50 60,75 40,75" fill="#06b6d4" />
+          </svg>
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
 </body>
 </html>
-
