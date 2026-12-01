@@ -98,7 +98,13 @@ test('Firestore client rules no longer mention retired sessions and remain defau
   assert.match(rules, /match \/ai_quotas\/\{uid\}[\s\S]*?allow read, write: if false/);
 });
 
-test('dashboard stays listed as a non-indexable personal route', () => {
-  assert.match(read('robots.txt'), /Disallow: \/htmls\/ai-usage\.html/);
-  assert.match(read('scripts/seo-audit.py'), /"htmls\/ai-usage\.html"/);
+test('private routes use crawlable page-level noindex and are excluded from the sitemap', () => {
+  const robots = read('robots.txt');
+  const sitemap = read('sitemap.xml');
+  const audit = read('scripts/seo-audit.mjs');
+  assert.doesNotMatch(robots, /Disallow: \/htmls\/ai-usage\.html/);
+  assert.match(read('htmls/ai-usage.html'), /name="robots" content="noindex, nofollow"/);
+  assert.match(read('htmls/my-learning.html'), /name="robots" content="noindex, nofollow"/);
+  assert.doesNotMatch(sitemap, /htmls\/my-learning\.html/);
+  assert.match(audit, /noindex page is in sitemap/);
 });

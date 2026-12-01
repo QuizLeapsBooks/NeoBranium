@@ -180,7 +180,10 @@ app.use(helmet({
     }
 }));
 
-// Prevent search engine crawlers from indexing API backend routes and the Render domain
+// Render is the API/backend origin.  It must be crawlable so crawlers can see the
+// permanent redirects to the Firebase frontend and this noindex response header.
+// `robots.txt` is not an access-control mechanism; blocking this host prevented
+// Google from recrawling legacy Render URLs and left them "indexed, though blocked".
 app.use((req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     next();
@@ -188,7 +191,14 @@ app.use((req, res, next) => {
 
 app.get('/robots.txt', (req, res) => {
     res.type('text/plain');
-    res.send('User-agent: *\nDisallow: /\n');
+    res.send([
+        'User-agent: *',
+        'Allow: /',
+        '',
+        '# This backend sends X-Robots-Tag: noindex, nofollow on every response.',
+        '# Public UI URLs permanently redirect to https://neobranium.web.app/.',
+        ''
+    ].join('\n'));
 });
 
 const allowedOrigins = [
