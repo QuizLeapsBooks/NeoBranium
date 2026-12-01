@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 1: Physical World | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 1 - Physical World. Covers scope of physics, fundamental forces, nature of physical laws, conservation laws, and JEE-level concepts. Includes diagrams, previous year questions, and quick revision tables.">
+  <meta name="keywords" content="class 11 physics chapter 1, physical world, fundamental forces, gravitational force, electromagnetic force, strong nuclear force, weak nuclear force, conservation laws, JEE physics, CBSE notes, physical world notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-1.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    /* =========================================
+       GLOBAL & RESET
+    ========================================= */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Outfit', sans-serif;
+      color: #0f172a;
+    }
+
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header {
+      background: white; border-bottom: 1px solid var(--border-color);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .header-container {
+      max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800;
+      color: var(--text-main); cursor: pointer;
+    }
+    .logo img { width: 36px; height: 36px; }
+    .header-search {
+      display: flex; align-items: center; background: var(--bg-light);
+      border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px;
+      border: 1px solid var(--border-color); position: relative;
+    }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input {
+      border: none; background: transparent; outline: none; width: 100%;
+      font-family: 'Inter', sans-serif; font-size: 0.9rem;
+    }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu {
+      display: none; position: absolute; top: 100%; left: 0;
+      background: white; border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 1rem; width: 250px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001;
+    }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn {
+      background: var(--primary); color: white !important;
+      padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600;
+    }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page {
+      display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem;
+    }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content {
+      position: sticky; top: 90px; background: var(--bg-light);
+      border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color);
+    }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a {
+      font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+
+    .notes-container { flex: 1; min-width: 0; }
+    
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes from Sample */
+    .highlight-box {
+      background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+      border-left: 5px solid #f59e0b;
+      padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px;
+    }
+    .repeated-tag {
+      display: inline-block; background: #dc2626; color: white;
+      font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem;
+      border-radius: 30px; margin-left: 0.5rem; vertical-align: middle;
+    }
+    .pyq-box {
+      background: #f0f9ff; border: 1px solid #bae6fd;
+      border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0;
+    }
+    .key-memorize {
+      background: #fef3c7; padding: 1rem 1.3rem;
+      border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0;
+    }
+    .formula-box-custom {
+      background: #1e293b; color: #e2e8f0; padding: 1rem;
+      border-radius: 12px; font-family: monospace; text-align: center;
+      margin: 1rem 0; overflow-x: auto;
+    }
+    .badge-mostimp {
+      background: #16a34a; color: white; font-size: 0.75rem;
+      padding: 0.2rem 0.7rem; border-radius: 20px;
+      display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem;
+    }
+    .organ-table {
+      width: 100%; border-collapse: collapse; background: white;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0;
+    }
+    .organ-table th {
+      background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600;
+    }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    
+    .process-card {
+      background: #f8fafc; border-radius: 12px;
+      padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6;
+    }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram {
+      background: #ffffff; border: 2px solid var(--border-color);
+      border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center;
+    }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .scope-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem; margin: 1.5rem 0;
+    }
+    .scope-item {
+      background: #f0f9ff; border-radius: 12px; padding: 1.2rem;
+      border: 1px solid #bae6fd;
+    }
+    .scope-item h4 { margin: 0 0 0.5rem; color: #0369a1; font-size: 1rem; }
+    .scope-item p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+    
+    .jee-level {
+      background: #fdf2f8; border: 1px solid #fbcfe8;
+      border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0;
+      border-left: 4px solid #db2777;
+    }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card {
+      display: flex; align-items: center; gap: 1rem; background: #ffffff;
+      border: 1px solid var(--border-color); border-radius: 1rem;
+      padding: 1rem; text-decoration: none; transition: all 0.2s ease;
+    }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+
+    .footer-container {
+      max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color);
+      padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
+
+  <!-- Structured Data: BreadcrumbList -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://neobranium.web.app/" },
+    { "@type": "ListItem", "position": 2, "name": "Notes", "item": "https://neobranium.web.app/Notes/detailed-notes.html" },
+    { "@type": "ListItem", "position": 3, "name": "Class 11 Physics", "item": "https://neobranium.web.app/Notes/class11-physics-dir.html" },
+    { "@type": "ListItem", "position": 4, "name": "Class 11 Physics Chapter 1: Physical World", "item": "https://neobranium.web.app/Notes/11-PH1.html" }
+  ]
+}
+  </script>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <svg class="preloader-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,10 90,90 10,90" fill="#2563eb" />
+      <polygon points="50,30 75,80 25,80" fill="#ffffff" />
+      <polygon points="50,50 60,75 40,75" fill="#06b6d4" />
+    </svg>
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <svg viewBox="0 0 100 100" style="width:36px;height:36px;" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,10 90,90 10,90" fill="#2563eb" />
+          <polygon points="50,30 75,80 25,80" fill="#ffffff" />
+          <polygon points="50,50 60,75 40,75" fill="#06b6d4" />
+        </svg>
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#scope">Scope of Physics <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#fundamental-forces">Fundamental Forces <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#nature-laws">Nature of Physical Laws</a></li>
+          <li><a href="#conservation-laws">Conservation Laws <span class="repeated-tag" style="font-size:0.6rem;">Board Favourite</span></a></li>
+          <li><a href="#jee-concepts">JEE-Level Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Board Weightage:</strong> 2-3 marks (mostly short answer / MCQ)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 1: Physical World
+      </nav>
+
+      <section id="intro">
+        <h1>Physical World <span class="repeated-tag">Foundation Chapter</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering the scope of physics, fundamental forces of nature, nature of physical laws, and conservation laws. This chapter builds the philosophical and conceptual foundation for all of Class 11 and 12 Physics. Includes JEE-level insights.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Though short and mostly conceptual, it introduces the four fundamental forces, conservation laws, and the scientific method — concepts that recur throughout JEE and board exams. Every year 1-2 questions appear from this chapter.
+        </div>
+      </section>
+
+      <section id="scope">
+        <h2>1. Scope of Physics</h2>
+        <p><strong>Physics</strong> is the study of nature and natural phenomena — matter, energy, and their interactions. It is the most fundamental of all sciences.</p>
+
+        <h3>📐 Branches of Physics</h3>
+        <div class="scope-grid">
+          <div class="scope-item">
+            <h4>🔭 Classical Physics</h4>
+            <p>Mechanics, Thermodynamics, Optics, Electromagnetism, Acoustics — valid at macroscopic scales and low speeds.</p>
+          </div>
+          <div class="scope-item">
+            <h4>⚛️ Modern Physics</h4>
+            <p>Quantum Mechanics, Relativity, Nuclear Physics, Particle Physics — valid at atomic scales and high speeds.</p>
+          </div>
+          <div class="scope-item">
+            <h4>🌍 Interdisciplinary</h4>
+            <p>Astrophysics, Biophysics, Geophysics, Chemical Physics — physics applied to other sciences.</p>
+          </div>
+        </div>
+
+        <h3>📏 Range of Magnitudes</h3>
+        <table class="organ-table">
+          <thead><tr><th>Quantity</th><th>Smallest Value</th><th>Largest Value</th></tr></thead>
+          <tbody>
+            <tr><td>Length</td><td>~10<sup>-15</sup> m (proton)</td><td>~10<sup>26</sup> m (observable universe)</td></tr>
+            <tr><td>Mass</td><td>~10<sup>-30</sup> kg (electron)</td><td>~10<sup>55</sup> kg (galaxy)</td></tr>
+            <tr><td>Time</td><td>~10<sup>-22</sup> s (nuclear)</td><td>~10<sup>17</sup> s (age of universe)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="key-memorize">
+          <strong>📌 Remember:</strong> The range of length scales in physics spans over 41 orders of magnitude — from 10<sup>-15</sup> m to 10<sup>26</sup> m.
+        </div>
+
+        <h3>🔬 Scientific Method</h3>
+        <ol>
+          <li><strong>Observation:</strong> Systematic study of a phenomenon</li>
+          <li><strong>Hypothesis:</strong> A tentative explanation</li>
+          <li><strong>Experiment:</strong> Controlled testing</li>
+          <li><strong>Theory:</strong> A well-tested explanation</li>
+          <li><strong>Law:</strong> A statement valid under given conditions</li>
+        </ol>
+      </section>
+
+      <section id="fundamental-forces">
+        <h2>2. Fundamental Forces of Nature <span class="repeated-tag">Most Repeated</span></h2>
+        <p>All forces in nature can be reduced to four fundamental forces:</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Force</th>
+              <th>Relative Strength</th>
+              <th>Range</th>
+              <th>Acts On</th>
+              <th>Exchange Particle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Strong Nuclear</strong></td>
+              <td>1</td>
+              <td>~10<sup>-15</sup> m (short)</td>
+              <td>Nucleons (protons, neutrons)</td>
+              <td>Gluons (π-mesons)</td>
+            </tr>
+            <tr>
+              <td><strong>Electromagnetic</strong></td>
+              <td>~10<sup>-2</sup></td>
+              <td>Infinite (1/r²)</td>
+              <td>Charged particles</td>
+              <td>Photons</td>
+            </tr>
+            <tr>
+              <td><strong>Weak Nuclear</strong></td>
+              <td>~10<sup>-13</sup></td>
+              <td>~10<sup>-18</sup> m (very short)</td>
+              <td>Quarks, leptons</td>
+              <td>W and Z bosons</td>
+            </tr>
+            <tr>
+              <td><strong>Gravitational</strong></td>
+              <td>~10<sup>-38</sup></td>
+              <td>Infinite (1/r²)</td>
+              <td>All masses</td>
+              <td>Graviton (hypothetical)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background -->
+            <rect width="600" height="300" fill="#f8fafc" rx="12"/>
+            <!-- Title -->
+            <text x="300" y="30" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">Four Fundamental Forces — Strength Comparison</text>
+
+            <!-- Strong Nuclear -->
+            <rect x="40" y="60" width="500" height="30" rx="6" fill="#dc2626" opacity="0.9"/>
+            <text x="50" y="80" font-family="Inter, sans-serif" font-size="12" fill="white" font-weight="600">Strong Nuclear (1)</text>
+
+            <!-- Electromagnetic -->
+            <rect x="40" y="105" width="200" height="30" rx="6" fill="#3b82f6" opacity="0.9"/>
+            <text x="50" y="125" font-family="Inter, sans-serif" font-size="12" fill="white" font-weight="600">Electromagnetic (~10⁻²)</text>
+
+            <!-- Weak Nuclear -->
+            <rect x="40" y="150" width="100" height="30" rx="6" fill="#f59e0b" opacity="0.9"/>
+            <text x="50" y="170" font-family="Inter, sans-serif" font-size="12" fill="white" font-weight="600">Weak Nuclear (~10⁻¹³)</text>
+
+            <!-- Gravitational -->
+            <rect x="40" y="195" width="40" height="30" rx="6" fill="#16a34a" opacity="0.9"/>
+            <text x="50" y="215" font-family="Inter, sans-serif" font-size="12" fill="white" font-weight="600">Gravitational (~10⁻³⁸)</text>
+
+            <!-- Note -->
+            <text x="300" y="260" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Relative strengths (Strong force = 1)</text>
+            <text x="300" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Gravity is weakest but dominates at large scales due to infinite range</text>
+          </svg>
+          <div class="caption">Figure 1: Relative strengths of the four fundamental forces</div>
+        </div>
+
+        <div class="badge-mostimp">⭐ Strong nuclear force is the strongest force in nature, but acts only at nuclear distances (~10<sup>-15</sup> m).</div>
+
+        <div class="key-memorize">
+          <strong>📌 Key Points:</strong><br>
+          • <strong>Strong force</strong> holds protons and neutrons together in the nucleus — overcomes electrostatic repulsion.<br>
+          • <strong>Electromagnetic force</strong> governs all chemical and biological phenomena, friction, tension, normal reaction.<br>
+          • <strong>Weak force</strong> is responsible for radioactive decay (beta decay) and nuclear reactions in the sun.<br>
+          • <strong>Gravitational force</strong> is the weakest but dominates the universe on a large scale — holds planets, stars, and galaxies together.
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Unification of Forces</h4>
+          <p>Physicists have unified some forces at high energies:</p>
+          <ul>
+            <li><strong>Electroweak Theory:</strong> Electromagnetic + Weak nuclear forces unified by Glashow, Salam, and Weinberg (Nobel Prize 1979).</li>
+            <li><strong>Grand Unified Theory (GUT):</strong> Attempts to unify strong + electroweak forces — not yet confirmed.</li>
+            <li><strong>Theory of Everything (TOE):</strong> String theory attempts to unify all four forces including gravity.</li>
+          </ul>
+          <p><strong>JEE Tip:</strong> Questions often ask to compare the relative strengths and ranges of these forces, or to identify which force is responsible for a given phenomenon (e.g., beta decay → weak force).</p>
+        </div>
+      </section>
+
+      <section id="nature-laws">
+        <h2>3. Nature of Physical Laws</h2>
+        <p>A <strong>physical law</strong> is a concise statement of a fundamental relationship that governs natural phenomena. It is usually expressed mathematically.</p>
+
+        <h3>🔍 Characteristics of Physical Laws</h3>
+        <ul>
+          <li><strong>Universal:</strong> Valid everywhere in the universe (e.g., law of gravitation)</li>
+          <li><strong>Empirical:</strong> Based on observation and experimentation</li>
+          <li><strong>Falsifiable:</strong> Can be tested and potentially disproven</li>
+          <li><strong>Mathematical:</strong> Expressed in quantitative form</li>
+          <li><strong>Conditional:</strong> Valid only under certain conditions (e.g., Ohm's law valid for certain materials only)</li>
+        </ul>
+
+        <h3>⚡ Examples of Physical Laws</h3>
+        <div class="process-card">
+          <h4>🌍 Newton's Law of Gravitation</h4>
+          <div class="formula-box-custom">
+            <strong>F = G·m₁·m₂ / r²</strong><br>
+            where G = 6.674 × 10<sup>-11</sup> N·m²/kg²
+          </div>
+          <p style="margin: 0.5rem 0 0; font-size: 0.9rem;">Universal force of attraction between any two masses.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>⚡ Coulomb's Law</h4>
+          <div class="formula-box-custom">
+            <strong>F = k·q₁·q₂ / r²</strong><br>
+            where k = 9 × 10<sup>9</sup> N·m²/C²
+          </div>
+          <p style="margin: 0.5rem 0 0; font-size: 0.9rem;">Electrostatic force between two point charges.</p>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Important Distinction:</strong> A <strong>law</strong> tells us <em>what</em> happens (e.g., F = ma). A <strong>theory</strong> explains <em>why</em> it happens (e.g., Newton's theory of gravitation explains Kepler's laws).
+        </div>
+      </section>
+
+      <section id="conservation-laws">
+        <h2>4. Conservation Laws <span class="repeated-tag">Board Favourite</span></h2>
+        <p>Conservation laws are among the most fundamental principles in physics. They state that a certain physical quantity remains constant in an isolated system.</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Conservation Law</th>
+              <th>Quantity Conserved</th>
+              <th>Symmetry Principle</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Conservation of Energy</strong></td>
+              <td>Total energy</td>
+              <td>Time translation symmetry</td>
+              <td>Pendulum: KE ↔ PE</td>
+            </tr>
+            <tr>
+              <td><strong>Conservation of Linear Momentum</strong></td>
+              <td>Total linear momentum</td>
+              <td>Space translation symmetry</td>
+              <td>Collision of two bodies</td>
+            </tr>
+            <tr>
+              <td><strong>Conservation of Angular Momentum</strong></td>
+              <td>Total angular momentum</td>
+              <td>Rotational symmetry</td>
+              <td>Ice skater spinning faster when arms pulled in</td>
+            </tr>
+            <tr>
+              <td><strong>Conservation of Charge</strong></td>
+              <td>Net electric charge</td>
+              <td>Gauge symmetry (U(1))</td>
+              <td>Beta decay: n → p + e⁻ + ν̄ (charge conserved)</td>
+            </tr>
+            <tr>
+              <td><strong>Conservation of Mass-Energy</strong></td>
+              <td>Total mass-energy</td>
+              <td>—</td>
+              <td>Nuclear reactions: E = mc²</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Noether's Theorem</h4>
+          <p><strong>Emmy Noether (1918)</strong> proved that every conservation law arises from a fundamental symmetry of nature:</p>
+          <ul>
+            <li><strong>Energy conservation</strong> ← laws of physics do not change with time (time translation symmetry)</li>
+            <li><strong>Linear momentum conservation</strong> ← laws of physics are the same everywhere (space translation symmetry)</li>
+            <li><strong>Angular momentum conservation</strong> ← laws of physics are the same in all directions (rotational symmetry)</li>
+          </ul>
+          <p>This is one of the deepest insights in physics and is often tested in JEE Advanced conceptual questions.</p>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Exam Tip:</strong> Remember that conservation laws are not just empirical observations — they arise from fundamental symmetries of space and time. This is a common conceptual question in JEE.
+        </div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>5. JEE-Level Concepts & Advanced Insights</h2>
+
+        <div class="process-card">
+          <h4>⚛️ Quantum Mechanics vs Classical Mechanics</h4>
+          <p><strong>Classical mechanics</strong> (Newtonian) works for macroscopic objects at low speeds. <strong>Quantum mechanics</strong> is required for atomic/subatomic scales where wave-particle duality and uncertainty dominate.</p>
+          <p><strong>Key difference:</strong> Classical physics is deterministic (future is predictable from initial conditions), while quantum mechanics is probabilistic (we can only predict probabilities).</p>
+        </div>
+
+        <div class="process-card">
+          <h4>🌌 Special Relativity & Speed Limit</h4>
+          <p>Einstein's special relativity (1905) showed that:</p>
+          <ul>
+            <li>Nothing can travel faster than the speed of light (<em>c</em> ≈ 3 × 10<sup>8</sup> m/s)</li>
+            <li>Mass increases with speed: m = m₀ / √(1 - v²/c²)</li>
+            <li>Time dilates and length contracts at speeds close to c</li>
+          </ul>
+          <p><strong>JEE relevance:</strong> Relativistic mass and energy concepts appear in modern physics sections.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>🔬 The Scientific Method & Falsifiability</h4>
+          <p>Karl Popper emphasized that a scientific theory must be <strong>falsifiable</strong> — there must be some observation that could prove it wrong. This is what distinguishes science from pseudoscience.</p>
+          <p><strong>JEE relevance:</strong> Questions on the nature of scientific laws and the scientific method occasionally appear in JEE Main.</p>
+        </div>
+
+        <div class="badge-mostimp">⭐ JEE Advanced often tests the conceptual understanding of conservation laws and fundamental forces in the context of nuclear physics and particle physics.</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>6. Previous Year Questions (2020-2025)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> Board & JEE Questions</h4>
+          <ol>
+            <li><strong>Name the four fundamental forces in nature and arrange them in order of their relative strengths.</strong><br>
+            <strong>Answer:</strong> Strong nuclear (strongest) > Electromagnetic > Weak nuclear > Gravitational (weakest).</li>
+
+            <li><strong>Which fundamental force is responsible for beta decay?</strong><br>
+            <strong>Answer:</strong> Weak nuclear force.</li>
+
+            <li><strong>State the law of conservation of energy. Give one example.</strong><br>
+            <strong>Answer:</strong> Energy can neither be created nor destroyed; it can only change forms. Example: A falling object converts potential energy to kinetic energy.</li>
+
+            <li><strong>What is the range of the strong nuclear force? Why is it short-ranged?</strong><br>
+            <strong>Answer:</strong> ~10<sup>-15</sup> m (size of a nucleus). It is short-ranged because it is mediated by massive mesons (Yukawa theory), which cannot travel far before decaying.</li>
+
+            <li><strong>Explain why gravity is the weakest force but dominates on a cosmic scale.</strong><br>
+            <strong>Answer:</strong> Gravity has infinite range and is always attractive, so it accumulates over large masses. Other forces are either short-ranged (strong, weak) or cancel out (electromagnetic) on large scales.</li>
+
+            <li><strong>What is the significance of Noether's theorem in physics?</strong><br>
+            <strong>Answer:</strong> It connects conservation laws to fundamental symmetries: energy ↔ time symmetry, momentum ↔ space symmetry, angular momentum ↔ rotational symmetry.</li>
+
+            <li><strong>Define a physical law and state its characteristics.</strong><br>
+            <strong>Answer:</strong> A physical law is a concise statement of a fundamental relationship in nature. It is universal, empirical, falsifiable, mathematical, and conditional.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>7. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula/Value</th></tr></thead>
+            <tbody>
+              <tr><td>Strong Nuclear Force</td><td>Strongest, short range</td><td>Relative strength = 1; range ~10<sup>-15</sup> m</td></tr>
+              <tr><td>Electromagnetic Force</td><td>Acts on charges, infinite range</td><td>F = kq₁q₂/r²; k = 9×10<sup>9</sup></td></tr>
+              <tr><td>Weak Nuclear Force</td><td>Responsible for beta decay</td><td>Range ~10<sup>-18</sup> m; strength ~10<sup>-13</sup></td></tr>
+              <tr><td>Gravitational Force</td><td>Weakest, infinite range</td><td>F = Gm₁m₂/r²; G = 6.67×10<sup>-11</sup></td></tr>
+              <tr><td>Conservation of Energy</td><td>From time symmetry</td><td>Total energy = constant</td></tr>
+              <tr><td>Conservation of Momentum</td><td>From space symmetry</td><td>Σp = constant (isolated system)</td></tr>
+              <tr><td>Conservation of Charge</td><td>From gauge symmetry</td><td>Net charge = constant</td></tr>
+              <tr><td>Noether's Theorem</td><td>Symmetry ↔ Conservation</td><td>Time↔Energy, Space↔Momentum, Rotation↔Ang. Momentum</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • Remember: Strong > EM > Weak > Gravity (in strength)<br>
+          • Gravity is weakest but has infinite range — dominates cosmos<br>
+          • Beta decay → weak force; nuclear binding → strong force<br>
+          • Conservation laws arise from symmetries (Noether's theorem)<br>
+          • Range of length scales in physics: 10<sup>-15</sup> m to 10<sup>26</sup> m
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-atom" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master the Fundamentals of Physics</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">The concepts in this chapter form the foundation for all of mechanics, electromagnetism, and modern physics ahead</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | CBSE Board & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="/Notes/11-PH1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="/Notes/11-PH15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Board Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <svg viewBox="0 0 100 100" style="width:30px;height:30px;" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,10 90,90 10,90" fill="#2563eb" />
+            <polygon points="50,30 75,80 25,80" fill="#ffffff" />
+            <polygon points="50,50 60,75 40,75" fill="#06b6d4" />
+          </svg>
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
+</body>
+</html>

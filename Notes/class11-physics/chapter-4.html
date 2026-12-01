@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 4: Motion in a Plane | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 4 - Motion in a Plane. Covers vectors, projectile motion, circular motion, relative velocity in 2D, and JEE-level concepts. Includes formulas, previous year questions, and quick revision tables.">
+  <meta name="keywords" content="class 11 physics chapter 4, motion in a plane, vectors, projectile motion, circular motion, relative velocity, river boat problems, JEE physics, school exam notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-4.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- External stylesheets -->
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; border-radius: 50%; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header { background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-main); cursor: pointer; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .header-search { display: flex; align-items: center; background: var(--bg-light); border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px; border: 1px solid var(--border-color); position: relative; }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input { border: none; background: transparent; outline: none; width: 100%; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; width: 250px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn { background: var(--primary); color: white !important; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content { position: sticky; top: 90px; background: var(--bg-light); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a { font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+    .notes-container { flex: 1; min-width: 0; }
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes */
+    .highlight-box { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); border-left: 5px solid #f59e0b; padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px; }
+    .repeated-tag { display: inline-block; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 30px; margin-left: 0.5rem; vertical-align: middle; }
+    .pyq-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0; }
+    .key-memorize { background: #fef3c7; padding: 1rem 1.3rem; border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0; }
+    .formula-box-custom { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 12px; font-family: monospace; text-align: center; margin: 1rem 0; overflow-x: auto; }
+    .badge-mostimp { background: #16a34a; color: white; font-size: 0.75rem; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .organ-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0; }
+    .organ-table th { background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    .process-card { background: #f8fafc; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6; }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram { background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .jee-level { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0; border-left: 4px solid #db2777; }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card { display: flex; align-items: center; gap: 1rem; background: #ffffff; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1rem; text-decoration: none; transition: all 0.2s ease; }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+    .footer-container { max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/favicon-192x192.png" alt="NeoBranium Logo" class="preloader-logo" />
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#vectors">Scalars & Vectors <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#projectile">Projectile Motion <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#circular">Uniform Circular Motion</a></li>
+          <li><a href="#relative-velocity">Relative Velocity in 2D <span class="repeated-tag" style="font-size:0.6rem;">School Exam Favourite</span></a></li>
+          <li><a href="#jee-concepts">JEE-Level Advanced Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Exam Weightage:</strong> 8-10 marks (Vectors + Projectile + Circular Motion)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 4: Motion in a Plane
+      </nav>
+
+      <section id="intro">
+        <h1>Motion in a Plane <span class="repeated-tag">2D Kinematics</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering vectors, projectile motion, uniform circular motion, and relative velocity in two dimensions. This chapter extends 1D kinematics to real-world 2D motion and is a crucial foundation for JEE and school exams.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Projectile motion and river-boat problems are staple questions in school exams and JEE. Understanding vectors here is essential for mastering later chapters like Laws of Motion and Electromagnetism.
+        </div>
+      </section>
+
+      <section id="vectors">
+        <h2>1. Scalars & Vectors <span class="repeated-tag">HOT</span></h2>
+        <p><strong>Scalars</strong> have magnitude only (e.g., mass, speed). <strong>Vectors</strong> have both magnitude and direction (e.g., displacement, velocity).</p>
+
+        <h3>🔧 Vector Addition</h3>
+        <ul>
+          <li><strong>Triangle Law:</strong> If two vectors are represented by two sides of a triangle taken in order, the resultant is the third side taken in reverse order.</li>
+          <li><strong>Parallelogram Law:</strong> If two vectors are adjacent sides of a parallelogram, the resultant is the diagonal passing through the common point.</li>
+        </ul>
+
+        <div class="process-card">
+          <h4>📐 Resolution of Vectors</h4>
+          <p>Splitting a vector into perpendicular components:</p>
+          <div class="formula-box-custom">
+            <strong>A<sub>x</sub> = A cos θ</strong><br>
+            <strong>A<sub>y</sub> = A sin θ</strong><br>
+            <strong>Magnitude: A = √(A<sub>x</sub>² + A<sub>y</sub>²)</strong>
+          </div>
+        </div>
+
+        <h3>✖️ Dot and Cross Product</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Formula</th>
+              <th>Result</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dot Product (Scalar)</strong></td>
+              <td>A · B = AB cos θ</td>
+              <td>Scalar</td>
+              <td>Work (F · d)</td>
+            </tr>
+            <tr>
+              <td><strong>Cross Product (Vector)</strong></td>
+              <td>|A × B| = AB sin θ</td>
+              <td>Vector (⊥ to plane)</td>
+              <td>Torque (r × F)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="key-memorize">
+          <strong>📌 Key Point:</strong> Dot product is zero for perpendicular vectors. Cross product is zero for parallel/antiparallel vectors.
+        </div>
+      </section>
+
+      <section id="projectile">
+        <h2>2. Projectile Motion <span class="repeated-tag">Most Repeated</span></h2>
+        <p>A projectile is an object thrown with an initial velocity at an angle, moving under gravity alone (neglecting air resistance).</p>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="300" fill="#f8fafc" rx="12"/>
+            <text x="300" y="30" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">Projectile Motion Trajectory (Parabola)</text>
+            
+            <!-- Ground -->
+            <line x1="50" y1="250" x2="550" y2="250" stroke="#64748b" stroke-width="2"/>
+            
+            <!-- Projectile Path -->
+            <path d="M 80 250 Q 300 50 520 250" fill="none" stroke="#3b82f6" stroke-width="3"/>
+            
+            <!-- Initial Velocity Vector -->
+            <line x1="80" y1="250" x2="160" y2="180" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowhead)"/>
+            <text x="130" y="200" font-family="Inter, sans-serif" font-size="12" fill="#dc2626">u (initial velocity)</text>
+            <text x="110" y="235" font-family="Inter, sans-serif" font-size="12" fill="#dc2626">θ</text>
+            
+            <!-- Max Height -->
+            <line x1="300" y1="250" x2="300" y2="120" stroke="#16a34a" stroke-width="1" stroke-dasharray="4,4"/>
+            <text x="310" y="170" font-family="Inter, sans-serif" font-size="12" fill="#16a34a">Max Height (H)</text>
+            
+            <!-- Range -->
+            <text x="280" y="270" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#475569">Range (R)</text>
+            
+            <!-- Labels -->
+            <text x="50" y="60" font-family="Inter, sans-serif" font-size="11" fill="#475569">Vertical: uniform acceleration (g)</text>
+            <text x="50" y="80" font-family="Inter, sans-serif" font-size="11" fill="#475569">Horizontal: uniform velocity (u cos θ)</text>
+          </svg>
+          <div class="caption">Figure 1: The parabolic path of a projectile</div>
+        </div>
+
+        <h3>📐 Key Formulas</h3>
+        <div class="formula-box-custom">
+          <strong>Time of Flight (T): T = 2u sin θ / g</strong><br><br>
+          <strong>Maximum Height (H): H = u² sin² θ / 2g</strong><br><br>
+          <strong>Horizontal Range (R): R = u² sin 2θ / g</strong><br><br>
+          <strong>Trajectory Equation: y = x tan θ - (gx²) / (2u² cos² θ)</strong>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> Range is maximum at θ = 45°. For a given speed, there are two angles (θ and 90° - θ) that give the same range.
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Projectile on an Inclined Plane</h4>
+          <p>When a projectile is fired on an inclined plane (angle β), the formulas change:</p>
+          <ul>
+            <li><strong>Range on incline (up):</strong> R = [u² sin(2θ - β) - sin β] / [g cos² β]</li>
+            <li><strong>Maximum range up incline:</strong> At θ = (π/4 + β/2), R<sub>max</sub> = u² / [g(1 + sin β)]</li>
+            <li><strong>Time of flight on incline:</strong> T = 2u sin(θ - β) / (g cos β)</li>
+          </ul>
+          <p>This is a favourite in JEE Advanced. Practice resolving components along and perpendicular to the incline.</p>
+        </div>
+      </section>
+
+      <section id="circular">
+        <h2>3. Uniform Circular Motion</h2>
+        <p>Motion of an object in a circle with constant speed. The <strong>direction</strong> of velocity changes continuously, so there is an acceleration.</p>
+
+        <h3>📐 Key Formulas</h3>
+        <div class="formula-box-custom">
+          <strong>Angular Velocity: ω = Δθ / Δt = 2π / T</strong><br><br>
+          <strong>Linear Speed: v = ωr</strong><br><br>
+          <strong>Centripetal Acceleration: a<sub>c</sub> = v² / r = ω²r</strong><br><br>
+          <strong>Centripetal Force: F<sub>c</sub> = mv² / r</strong>
+        </div>
+
+        <ul>
+          <li><strong>Centripetal acceleration</strong> is always directed towards the center of the circle.</li>
+          <li><strong>Angular velocity (ω)</strong> is a vector perpendicular to the plane of motion.</li>
+          <li><strong>Time period (T)</strong> is the time for one complete revolution.</li>
+        </ul>
+
+        <div class="badge-mostimp">⭐ Centripetal force is not a new force — it is the <em>net</em> force required to keep an object in circular motion (could be tension, gravity, friction, etc.).</div>
+      </section>
+
+      <section id="relative-velocity">
+        <h2>4. Relative Velocity in 2D <span class="repeated-tag">School Exam Favourite</span></h2>
+        <p>The velocity of an object A relative to B is:</p>
+        <div class="formula-box-custom">
+          <strong>v<sub>AB</sub> = v<sub>A</sub> - v<sub>B</sub></strong>
+        </div>
+
+        <h3>🚣 River-Boat Problems</h3>
+        <p>This is the most common application of 2D relative velocity.</p>
+
+        <div class="process-card">
+          <h4>Case 1: Shortest Time (Head Straight Across)</h4>
+          <p>Boat heads perpendicular to the bank. The boat will drift downstream.</p>
+          <div class="formula-box-custom">
+            <strong>Time = Width / v<sub>b</sub></strong><br>
+            <strong>Drift = v<sub>r</sub> × Time</strong>
+          </div>
+        </div>
+
+        <div class="process-card">
+          <h4>Case 2: Shortest Path (No Drift)</h4>
+          <p>Boat heads upstream at an angle such that the downstream drift is zero.</p>
+          <div class="formula-box-custom">
+            <strong>Angle θ with upstream: sin θ = v<sub>r</sub> / v<sub>b</sub></strong><br>
+            <strong>Time = Width / √(v<sub>b</sub>² - v<sub>r</sub>²)</strong>
+          </div>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Example:</strong> A boat can travel at 5 m/s in still water. River flows at 3 m/s. Width = 100 m.<br>
+          Shortest time = 100/5 = 20 s. Drift = 3 × 20 = 60 m.<br>
+          Shortest path: sin θ = 3/5 → θ = 37°. Time = 100/√(25-9) = 100/4 = 25 s.
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Rain-Man Problems</h4>
+          <p>When rain falls vertically and you walk/run, the rain appears to come at an angle.</p>
+          <p><strong>Apparent velocity of rain relative to man:</strong> v<sub>rm</sub> = v<sub>r</sub> - v<sub>m</sub></p>
+          <p>If rain falls vertically at v<sub>r</sub> and man moves horizontally at v<sub>m</sub>:</p>
+          <div class="formula-box-custom">
+            <strong>tan θ = v<sub>m</sub> / v<sub>r</sub></strong> (angle from vertical)
+          </div>
+          <p>The man should hold his umbrella at this angle θ to protect himself.</p>
+        </div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>5. JEE-Level Advanced Concepts</h2>
+
+        <div class="process-card">
+          <h4>🎯 Trajectory and Collision Problems</h4>
+          <p>JEE Advanced 2026 asked: A particle is thrown with speed v at angle θ and passes through (5 m, 1 m). Find the correct statements.</p>
+          <p><strong>Solution approach:</strong> Use the trajectory equation y = x tan θ - gx²/(2v² cos²θ). Substitute (5,1) and solve for v in terms of θ. Then check when the maximum height occurs (at x = R/2).</p>
+          <p>From the solution, when θ = 45°, v = 5√g/2 and the peak is at x = 3.125 m (before P). When θ = 30°, the peak is also before P.[citation:2][citation:15]</p>
+        </div>
+
+        <div class="process-card">
+          <h4>⚡ Variable Acceleration in 2D</h4>
+          <p>If acceleration is not constant, use calculus:</p>
+          <ul>
+            <li><strong>v<sub>x</sub> = dx/dt, a<sub>x</sub> = dv<sub>x</sub>/dt</strong></li>
+            <li><strong>v<sub>y</sub> = dy/dt, a<sub>y</sub> = dv<sub>y</sub>/dt</strong></li>
+          </ul>
+          <p>JEE 2020 asked: A particle follows y = x²/2 with initial speed 1 m/s. Find conditions on a<sub>x</sub> and a<sub>y</sub>.</p>
+          <p><strong>Solution:</strong> Differentiate y = x²/2 to get v<sub>y</sub> = x v<sub>x</sub>. Then differentiate again: a<sub>y</sub> = v<sub>x</sub>² + x a<sub>x</sub>. This shows if a<sub>x</sub> = 0, then a<sub>y</sub> = v<sub>x</sub>² = constant.[citation:14]</p>
+        </div>
+      </section>
+
+      <section id="pyqs">
+        <h2>6. Previous Year Questions (2020-2026)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> School Exam & JEE Questions</h4>
+          <ol>
+            <li><strong>A projectile is fired at an angle θ with the horizontal. Derive expressions for time of flight, maximum height, and range.</strong><br>
+            <strong>Answer:</strong> Use equations of motion in x and y directions. T = 2u sin θ/g, H = u² sin²θ/2g, R = u² sin 2θ/g.</li>
+
+            <li><strong>What is the angle of projection for maximum range? What is the maximum range?</strong><br>
+            <strong>Answer:</strong> θ = 45°. R<sub>max</sub> = u²/g.</li>
+
+            <li><strong>A boat is moving at 10 km/h in still water. The river flows at 5 km/h. If the width is 1 km, find the minimum time to cross and the drift.</strong><br>
+            <strong>Answer:</strong> Minimum time = width/v<sub>b</sub> = 1/10 h = 6 min. Drift = v<sub>r</sub> × time = 5 × (1/10) = 0.5 km.</li>
+
+            <li><strong>Define centripetal acceleration. Derive a<sub>c</sub> = v²/r.</strong><br>
+            <strong>Answer:</strong> The acceleration directed towards the center of a circular path. Derivation uses similar triangles and limits.</li>
+
+            <li><strong>(JEE Advanced 2026) A particle is thrown with speed v at angle θ and passes through (5 m, 1 m). Which statements are correct?</strong><br>
+            <strong>Answer:</strong> For θ = 45°, v = 5√g/2 and the particle reaches maximum height before P. Options A and B are correct.[citation:2][citation:6]</li>
+
+            <li><strong>Rain is falling vertically at 10 m/s. A man runs at 5 m/s. At what angle from the vertical should he hold his umbrella?</strong><br>
+            <strong>Answer:</strong> tan θ = v<sub>m</sub>/v<sub>r</sub> = 5/10 = 0.5. θ = tan⁻¹(0.5) ≈ 26.5°.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>7. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula / Value</th></tr></thead>
+            <tbody>
+              <tr><td>Dot Product</td><td>Scalar result</td><td>A·B = AB cos θ</td></tr>
+              <tr><td>Cross Product</td><td>Vector result</td><td>|A×B| = AB sin θ</td></tr>
+              <tr><td>Time of Flight</td><td>Projectile</td><td>T = 2u sin θ / g</td></tr>
+              <tr><td>Maximum Height</td><td>Projectile</td><td>H = u² sin²θ / 2g</td></tr>
+              <tr><td>Range</td><td>Projectile</td><td>R = u² sin 2θ / g</td></tr>
+              <tr><td>Max Range Angle</td><td>Projectile</td><td>θ = 45°</td></tr>
+              <tr><td>Trajectory Equation</td><td>Path</td><td>y = x tan θ - gx²/(2u² cos²θ)</td></tr>
+              <tr><td>Centripetal Acceleration</td><td>Circular motion</td><td>a<sub>c</sub> = v²/r = ω²r</td></tr>
+              <tr><td>Angular Velocity</td><td>Circular motion</td><td>ω = 2π/T</td></tr>
+              <tr><td>River Shortest Time</td><td>Head straight</td><td>t = W/v<sub>b</sub></td></tr>
+              <tr><td>River Shortest Path</td><td>No drift</td><td>sin θ = v<sub>r</sub>/v<sub>b</sub></td></tr>
+              <tr><td>Rain-Man Angle</td><td>Umbrella angle</td><td>tan θ = v<sub>m</sub>/v<sub>r</sub></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • Always resolve vectors into x and y components before adding.<br>
+          • For projectile motion, treat horizontal and vertical motions independently.<br>
+          • Maximum range on horizontal ground occurs at 45°.<br>
+          • In river-boat problems, "shortest time" and "shortest path" are different.<br>
+          • For rain problems, use vector subtraction: v<sub>rain/man</sub> = v<sub>rain</sub> - v<sub>man</sub>.
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-plane" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master 2D Motion for JEE & School Exams</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">Projectile motion and relative velocity are the most frequently tested topics in this chapter.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | CBSE School & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../class11-physics-dir.html">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 8: Gravitation | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 8 - Gravitation. Covers Newton's law of gravitation, acceleration due to gravity, variation of g, gravitational field and potential, escape velocity, orbital velocity, and Kepler's laws.">
+  <meta name="keywords" content="class 11 physics chapter 8, gravitation, newton law of gravitation, acceleration due to gravity, variation of g, gravitational potential, escape velocity, orbital velocity, kepler laws, JEE physics, school exam notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-8.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- External stylesheets -->
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; border-radius: 50%; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header { background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-main); cursor: pointer; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .header-search { display: flex; align-items: center; background: var(--bg-light); border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px; border: 1px solid var(--border-color); position: relative; }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input { border: none; background: transparent; outline: none; width: 100%; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; width: 250px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn { background: var(--primary); color: white !important; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content { position: sticky; top: 90px; background: var(--bg-light); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a { font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+    .notes-container { flex: 1; min-width: 0; }
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes */
+    .highlight-box { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); border-left: 5px solid #f59e0b; padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px; }
+    .repeated-tag { display: inline-block; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 30px; margin-left: 0.5rem; vertical-align: middle; }
+    .pyq-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0; }
+    .key-memorize { background: #fef3c7; padding: 1rem 1.3rem; border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0; }
+    .formula-box-custom { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 12px; font-family: monospace; text-align: center; margin: 1rem 0; overflow-x: auto; }
+    .badge-mostimp { background: #16a34a; color: white; font-size: 0.75rem; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .organ-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0; }
+    .organ-table th { background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    .process-card { background: #f8fafc; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6; }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram { background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .jee-level { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0; border-left: 4px solid #db2777; }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card { display: flex; align-items: center; gap: 1rem; background: #ffffff; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1rem; text-decoration: none; transition: all 0.2s ease; }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+    .footer-container { max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/favicon-192x192.png" alt="NeoBranium Logo" class="preloader-logo" />
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#newton-law">Newton's Law of Gravitation <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#acceleration-g">Acceleration Due to Gravity</a></li>
+          <li><a href="#variation-g">Variation of g <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#field-potential">Gravitational Field & Potential</a></li>
+          <li><a href="#escape-velocity">Escape Velocity <span class="repeated-tag" style="font-size:0.6rem;">School Exam Favourite</span></a></li>
+          <li><a href="#satellites">Satellites & Orbital Velocity</a></li>
+          <li><a href="#kepler">Kepler's Laws</a></li>
+          <li><a href="#jee-concepts">JEE-Level Advanced Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Exam Weightage:</strong> 8-10 marks (High weightage in JEE & School Exams)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 8: Gravitation
+      </nav>
+
+      <section id="intro">
+        <h1>Gravitation <span class="repeated-tag">High Weightage Chapter</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering Newton's universal law of gravitation, acceleration due to gravity, variation of g with altitude/depth/latitude, gravitational field and potential, escape velocity, orbital velocity of satellites, and Kepler's laws of planetary motion. This chapter is crucial for understanding celestial mechanics and is heavily tested in JEE and school exams.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Every year 2-3 questions appear from this chapter in JEE Main and Advanced. School exams frequently ask numericals on escape velocity, orbital velocity, and variation of g. Kepler's laws and satellite motion are also frequently tested.
+        </div>
+      </section>
+
+      <section id="newton-law">
+        <h2>1. Newton's Law of Gravitation <span class="repeated-tag">HOT</span></h2>
+        <p>Every particle in the universe attracts every other particle with a force that is directly proportional to the product of their masses and inversely proportional to the square of the distance between them.</p>
+
+        <div class="formula-box-custom">
+          <strong>F = G · m₁ · m₂ / r²</strong><br><br>
+          where G = 6.67 × 10⁻¹¹ N·m²/kg²
+        </div>
+
+        <p><strong>Vector Form:</strong> The force is attractive and acts along the line joining the two particles.</p>
+        <div class="formula-box-custom">
+          <strong>F₁₂ = -G (m₁m₂/r²) r̂₁₂</strong><br>
+          (the negative sign indicates attraction)
+        </div>
+
+        <h3>🔍 Key Characteristics of Gravitational Force</h3>
+        <ul>
+          <li><strong>Always attractive:</strong> Gravitational force never repels.</li>
+          <li><strong>Central force:</strong> Acts along the line joining the centres of two bodies.</li>
+          <li><strong>Conservative force:</strong> Work done is independent of path.</li>
+          <li><strong>Independent of medium:</strong> Does not depend on the material between the bodies.</li>
+          <li><strong>Action-reaction pair:</strong> Follows Newton's third law.</li>
+          <li><strong>Weakest fundamental force:</strong> About 10³⁶ times weaker than electrostatic force.</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> The value of G is universal — it is the same everywhere in the universe. The law is valid for point masses and for spherically symmetric bodies (where r is the distance between centres).
+        </div>
+      </section>
+
+      <section id="acceleration-g">
+        <h2>2. Acceleration Due to Gravity (g)</h2>
+        <p>The acceleration produced in a body due to the gravitational force of the Earth is called acceleration due to gravity.</p>
+
+        <div class="formula-box-custom">
+          <strong>g = GM / R²</strong><br><br>
+          where M = mass of Earth, R = radius of Earth
+        </div>
+
+        <ul>
+          <li><strong>Value on Earth's surface:</strong> g ≈ 9.8 m/s² (average).</li>
+          <li><strong>Unit:</strong> m/s² (SI).</li>
+          <li><strong>Dimensional formula:</strong> [M⁰ L¹ T⁻²].</li>
+          <li>g is independent of the mass, shape, and size of the falling body.</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Relation between g and G:</strong> g = GM/R². This shows that g depends on the mass and radius of the planet, while G is a universal constant.
+        </div>
+      </section>
+
+      <section id="variation-g">
+        <h2>3. Variation of g <span class="repeated-tag">Most Repeated</span></h2>
+        <p>The value of g is not constant everywhere. It varies with altitude, depth, latitude, and the shape of the Earth.</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Variation</th>
+              <th>Formula</th>
+              <th>Effect on g</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>With Altitude (height h)</strong></td>
+              <td>g<sub>h</sub> = g (R/(R+h))²</td>
+              <td>g decreases as h increases</td>
+            </tr>
+            <tr>
+              <td><strong>With Altitude (h << R)</strong></td>
+              <td>g<sub>h</sub> ≈ g (1 - 2h/R)</td>
+              <td>Approximate formula for small heights</td>
+            </tr>
+            <tr>
+              <td><strong>With Depth (d)</strong></td>
+              <td>g<sub>d</sub> = g (1 - d/R)</td>
+              <td>g decreases linearly with depth</td>
+            </tr>
+            <tr>
+              <td><strong>At Centre of Earth</strong></td>
+              <td>g = 0</td>
+              <td>g becomes zero at the centre</td>
+            </tr>
+            <tr>
+              <td><strong>With Latitude (λ)</strong></td>
+              <td>g' = g - Rω² cos²λ</td>
+              <td>g is minimum at equator, maximum at poles</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="badge-mostimp">⭐ At the equator, g is minimum (~9.78 m/s²). At the poles, g is maximum (~9.83 m/s²). This is due to Earth's rotation and its oblate shape.</div>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> The decrease in g with altitude is proportional to 1/(R+h)², while the decrease with depth is linear. At a depth equal to half the radius, g becomes half its surface value.
+        </div>
+      </section>
+
+      <section id="field-potential">
+        <h2>4. Gravitational Field & Potential</h2>
+
+        <h3>📡 Gravitational Field Intensity (E)</h3>
+        <p>The gravitational field intensity at a point is the force experienced by a unit mass placed at that point.</p>
+        <div class="formula-box-custom">
+          <strong>E = F/m = GM/r²</strong><br>
+          Direction: Towards the mass producing the field
+        </div>
+
+        <h3>⚡ Gravitational Potential (V)</h3>
+        <p>The gravitational potential at a point is the work done in bringing a unit mass from infinity to that point without acceleration.</p>
+        <div class="formula-box-custom">
+          <strong>V = -GM/r</strong><br>
+          Unit: J/kg
+        </div>
+
+        <p><strong>Relation between E and V:</strong></p>
+        <div class="formula-box-custom">
+          <strong>E = -dV/dr</strong>
+        </div>
+
+        <h3>🔋 Gravitational Potential Energy (U)</h3>
+        <div class="formula-box-custom">
+          <strong>U = -GMm/r</strong>
+        </div>
+        <p>The negative sign indicates that the potential energy is zero at infinity and decreases (becomes more negative) as the body comes closer to the Earth.</p>
+
+        <div class="key-memorize">
+          <strong>📌 For small heights (h << R):</strong> U = mgh (the familiar formula from earlier chapters).
+        </div>
+      </section>
+
+      <section id="escape-velocity">
+        <h2>5. Escape Velocity <span class="repeated-tag">School Exam Favourite</span></h2>
+        <p>The escape velocity is the minimum velocity with which a body must be projected from the Earth's surface so that it escapes the Earth's gravitational field and never returns.</p>
+
+        <div class="formula-box-custom">
+          <strong>v<sub>e</sub> = √(2GM/R) = √(2gR)</strong>
+        </div>
+
+        <ul>
+          <li><strong>Value on Earth:</strong> v<sub>e</sub> ≈ 11.2 km/s.</li>
+          <li>Escape velocity is independent of the mass of the body.</li>
+          <li>It depends on the mass and radius of the planet.</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Derivation:</strong> For escape, total energy ≥ 0.<br>
+          ½mv<sub>e</sub>² - GMm/R = 0 → v<sub>e</sub> = √(2GM/R).
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Escape Velocity for Different Planets</h4>
+          <p>If a planet has the same density but different radius, escape velocity varies as:</p>
+          <div class="formula-box-custom">
+            <strong>v<sub>e</sub> ∝ R (for same density)</strong>
+          </div>
+          <p>This is because M = (4/3)πR³ρ, so v<sub>e</sub> = √(2G(4/3)πR³ρ/R) = √(8/3 πGρR²) ∝ R.</p>
+        </div>
+      </section>
+
+      <section id="satellites">
+        <h2>6. Satellites & Orbital Velocity</h2>
+        <p>A satellite is a body that revolves around a planet in a circular or elliptical orbit.</p>
+
+        <h3>🛰️ Orbital Velocity (v<sub>o</sub>)</h3>
+        <p>The velocity required to keep a satellite in a circular orbit at height h above the Earth's surface:</p>
+        <div class="formula-box-custom">
+          <strong>v<sub>o</sub> = √(GM/(R+h))</strong>
+        </div>
+
+        <p>For a satellite very close to the Earth's surface (h ≈ 0):</p>
+        <div class="formula-box-custom">
+          <strong>v<sub>o</sub> = √(gR) ≈ 7.9 km/s</strong>
+        </div>
+
+        <p><strong>Relation between escape and orbital velocity:</strong></p>
+        <div class="formula-box-custom">
+          <strong>v<sub>e</sub> = √2 · v<sub>o</sub></strong>
+        </div>
+
+        <h3>⏱️ Time Period of Satellite</h3>
+        <div class="formula-box-custom">
+          <strong>T = 2π√((R+h)³/GM)</strong>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> Orbital velocity is independent of the mass of the satellite. A heavier satellite needs the same orbital velocity as a lighter one at the same height.
+        </div>
+      </section>
+
+      <section id="kepler">
+        <h2>7. Kepler's Laws of Planetary Motion</h2>
+
+        <h3>🌍 First Law (Law of Orbits)</h3>
+        <p>All planets move in elliptical orbits with the Sun at one of the foci.</p>
+
+        <h3>📐 Second Law (Law of Areas)</h3>
+        <p>The line joining the planet to the Sun sweeps out equal areas in equal intervals of time.</p>
+        <p>This implies that the planet moves faster when closer to the Sun (perihelion) and slower when farther away (aphelion).</p>
+        <div class="formula-box-custom">
+          <strong>dA/dt = L/2m = constant</strong><br>
+          (L = angular momentum)
+        </div>
+
+        <h3>⏰ Third Law (Law of Periods)</h3>
+        <p>The square of the orbital period is proportional to the cube of the semi-major axis of the orbit.</p>
+        <div class="formula-box-custom">
+          <strong>T² ∝ a³</strong><br><br>
+          <strong>T² = (4π²/GM) a³</strong>
+        </div>
+
+        <div class="badge-mostimp">⭐ Kepler's laws are a consequence of Newton's law of gravitation. The second law is equivalent to conservation of angular momentum, and the third law follows from equating gravitational force to centripetal force.</div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>8. JEE-Level Advanced Concepts</h2>
+
+        <div class="process-card">
+          <h4>🌑 Gravitational Field Inside a Spherical Shell</h4>
+          <p>The gravitational field inside a uniform spherical shell is zero. This is a consequence of the shell theorem.</p>
+          <p><strong>Implication:</strong> A point mass inside a spherical shell experiences no net gravitational force from the shell.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>🌕 Gravitational Field Inside a Solid Sphere</h4>
+          <p>For a point at distance r from the centre (r < R):</p>
+          <div class="formula-box-custom">
+            <strong>E = (GM/R³) · r</strong>
+          </div>
+          <p>The field is directly proportional to the distance from the centre. It is zero at the centre and maximum at the surface.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>⚫ Black Holes and Escape Velocity</h4>
+          <p>A black hole is a region of space where the escape velocity exceeds the speed of light. This occurs when the mass is compressed into a very small radius (Schwarzschild radius).</p>
+          <div class="formula-box-custom">
+            <strong>R<sub>s</sub> = 2GM/c²</strong>
+          </div>
+        </div>
+
+        <div class="badge-mostimp">⭐ JEE Advanced frequently tests Gauss's law for gravitation, gravitational field of non-uniform bodies, and satellite motion with energy considerations.</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>9. Previous Year Questions (2020-2026)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> School Exam & JEE Questions</h4>
+          <ol>
+            <li><strong>State Newton's universal law of gravitation and write its mathematical expression.</strong><br>
+            <strong>Answer:</strong> F = G m₁m₂/r². Every particle attracts every other particle with a force proportional to the product of their masses and inversely proportional to the square of the distance between them.</li>
+
+            <li><strong>Derive the expression for acceleration due to gravity at the surface of the Earth.</strong><br>
+            <strong>Answer:</strong> mg = GMm/R² → g = GM/R².</li>
+
+            <li><strong>What is the value of g at the centre of the Earth?</strong><br>
+            <strong>Answer:</strong> Zero. At the centre, the mass of the Earth above cancels out the gravitational pull from all directions.</li>
+
+            <li><strong>Define escape velocity. Derive its expression.</strong><br>
+            <strong>Answer:</strong> v<sub>e</sub> = √(2GM/R) = √(2gR). Minimum velocity to escape Earth's gravitational field. For Earth, v<sub>e</sub> ≈ 11.2 km/s.</li>
+
+            <li><strong>State Kepler's three laws of planetary motion.</strong><br>
+            <strong>Answer:</strong> (1) Elliptical orbits with Sun at focus. (2) Equal areas in equal times. (3) T² ∝ a³.</li>
+
+            <li><strong>A satellite is orbiting close to the Earth's surface. Find its orbital velocity and time period (R = 6400 km, g = 9.8 m/s²).</strong><br>
+            <strong>Answer:</strong> v<sub>o</sub> = √(gR) = √(9.8 × 6400 × 10³) ≈ 7.9 km/s. T = 2πR/v<sub>o</sub> ≈ 84.6 minutes.</li>
+
+            <li><strong>Explain why an astronaut feels weightless in an orbiting satellite.</strong><br>
+            <strong>Answer:</strong> In orbit, the satellite and astronaut are in free fall towards Earth. The normal reaction becomes zero, so the astronaut experiences weightlessness (apparent weight = 0).</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>10. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula / Value</th></tr></thead>
+            <tbody>
+              <tr><td>Newton's Law</td><td>Universal attraction</td><td>F = G m₁m₂ / r²</td></tr>
+              <tr><td>Value of G</td><td>Universal constant</td><td>6.67 × 10⁻¹¹ N·m²/kg²</td></tr>
+              <tr><td>g at Surface</td><td>Acceleration due to gravity</td><td>g = GM/R² ≈ 9.8 m/s²</td></tr>
+              <tr><td>g at Height h</td><td>Altitude variation</td><td>g<sub>h</sub> = g(R/(R+h))²</td></tr>
+              <tr><td>g at Depth d</td><td>Depth variation</td><td>g<sub>d</sub> = g(1 - d/R)</td></tr>
+              <tr><td>g at Centre</td><td>Zero</td><td>g = 0</td></tr>
+              <tr><td>Gravitational Field</td><td>Force per unit mass</td><td>E = GM/r²</td></tr>
+              <tr><td>Gravitational Potential</td><td>Work per unit mass</td><td>V = -GM/r</td></tr>
+              <tr><td>Gravitational PE</td><td>Energy of position</td><td>U = -GMm/r</td></tr>
+              <tr><td>Escape Velocity</td><td>To escape Earth</td><td>v<sub>e</sub> = √(2gR) ≈ 11.2 km/s</td></tr>
+              <tr><td>Orbital Velocity</td><td>For circular orbit</td><td>v<sub>o</sub> = √(GM/(R+h)) ≈ 7.9 km/s</td></tr>
+              <tr><td>Relation</td><td>Escape vs orbital</td><td>v<sub>e</sub> = √2 v<sub>o</sub></td></tr>
+              <tr><td>Kepler's Third Law</td><td>Orbital period</td><td>T² ∝ a³</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • G is universal and constant; g varies with location.<br>
+          • Escape velocity is independent of the mass of the body.<br>
+          • Orbital velocity is independent of the mass of the satellite.<br>
+          • At the centre of Earth, g = 0 but G is still the same.<br>
+          • Kepler's second law is a consequence of conservation of angular momentum.<br>
+          • Weightlessness in orbit is due to free fall, not zero gravity.
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-globe" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master Gravitation for JEE & School Exams</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">From falling apples to orbiting satellites, gravity governs the universe. Master the formulas and concepts for success.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | School Exam & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../class11-physics-dir.html">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
+</body>
+</html>

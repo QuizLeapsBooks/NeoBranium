@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 6: Work, Energy and Power | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 6 - Work, Energy and Power. Covers work done by constant & variable forces, kinetic energy, potential energy, work-energy theorem, conservation of energy, power, and collisions.">
+  <meta name="keywords" content="class 11 physics chapter 6, work energy power, work energy theorem, kinetic energy, potential energy, conservation of energy, collisions, JEE physics, school exam notes">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-6.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- External stylesheets -->
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; border-radius: 50%; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header { background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-main); cursor: pointer; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .header-search { display: flex; align-items: center; background: var(--bg-light); border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px; border: 1px solid var(--border-color); position: relative; }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input { border: none; background: transparent; outline: none; width: 100%; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; width: 250px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn { background: var(--primary); color: white !important; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content { position: sticky; top: 90px; background: var(--bg-light); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a { font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+    .notes-container { flex: 1; min-width: 0; }
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes */
+    .highlight-box { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); border-left: 5px solid #f59e0b; padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px; }
+    .repeated-tag { display: inline-block; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 30px; margin-left: 0.5rem; vertical-align: middle; }
+    .pyq-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0; }
+    .key-memorize { background: #fef3c7; padding: 1rem 1.3rem; border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0; }
+    .formula-box-custom { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 12px; font-family: monospace; text-align: center; margin: 1rem 0; overflow-x: auto; }
+    .badge-mostimp { background: #16a34a; color: white; font-size: 0.75rem; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .organ-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0; }
+    .organ-table th { background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    .process-card { background: #f8fafc; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6; }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram { background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .jee-level { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0; border-left: 4px solid #db2777; }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card { display: flex; align-items: center; gap: 1rem; background: #ffffff; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1rem; text-decoration: none; transition: all 0.2s ease; }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+    .footer-container { max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/favicon-192x192.png" alt="NeoBranium Logo" class="preloader-logo" />
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#work">Work & Its Nature <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#energy">Kinetic & Potential Energy</a></li>
+          <li><a href="#work-energy-theorem">Work-Energy Theorem <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#conservation">Conservation of Energy</a></li>
+          <li><a href="#power">Power <span class="repeated-tag" style="font-size:0.6rem;">School Exam Favourite</span></a></li>
+          <li><a href="#collisions">Collisions</a></li>
+          <li><a href="#jee-concepts">JEE-Level Advanced Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Exam Weightage:</strong> 8-10 marks (High weightage in JEE & School Exams)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 6: Work, Energy and Power
+      </nav>
+
+      <section id="intro">
+        <h1>Work, Energy and Power <span class="repeated-tag">High Scoring Chapter</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering work done by constant and variable forces, kinetic and potential energy, the work-energy theorem, conservation of mechanical energy, power, and elastic/inelastic collisions. This chapter is crucial for understanding mechanics and is a high-weightage topic for JEE and school exams.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> The Work-Energy Theorem is a powerful shortcut for solving complex mechanics problems without dealing with forces and acceleration. Collisions and conservation of energy are frequently tested in JEE Advanced and school exams.
+        </div>
+      </section>
+
+      <section id="work">
+        <h2>1. Work & Its Nature <span class="repeated-tag">HOT</span></h2>
+        <p><strong>Work</strong> is said to be done when a force acting on a body displaces it in the direction of the force (or a component of it).</p>
+
+        <div class="formula-box-custom">
+          <strong>W = F · s = F s cos θ</strong><br>
+          where θ is the angle between force F and displacement s.
+        </div>
+
+        <ul>
+          <li><strong>Work is a scalar quantity</strong> (it has magnitude but no direction).</li>
+          <li><strong>SI Unit:</strong> Joule (J). 1 J = 1 N·m.</li>
+          <li><strong>CGS Unit:</strong> Erg. 1 J = 10⁷ erg.</li>
+          <li><strong>Dimensional Formula:</strong> [M¹ L² T⁻²] [citation:1][citation:2].</li>
+        </ul>
+
+        <h3>📊 Nature of Work Done</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Condition</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Positive Work</strong></td>
+              <td>θ is acute (θ < 90°), cos θ > 0</td>
+              <td>Work done by gravity on a falling object [citation:2].</td>
+            </tr>
+            <tr>
+              <td><strong>Negative Work</strong></td>
+              <td>θ is obtuse (θ > 90°), cos θ < 0</td>
+              <td>Work done by friction (opposes motion) [citation:2].</td>
+            </tr>
+            <tr>
+              <td><strong>Zero Work</strong></td>
+              <td>θ = 90° OR displacement = 0 OR force = 0</td>
+              <td>Carrying a load horizontally (force vertical, displacement horizontal) [citation:1][citation:3].</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>🔧 Work Done by a Variable Force</h3>
+        <p>If the force varies with position, we cannot use W = F·s directly. We integrate:</p>
+        <div class="formula-box-custom">
+          <strong>W = ∫ F · dx</strong><br>
+          (This is the area under the Force-Displacement graph)
+        </div>
+        <p><strong>Graphical Method:</strong> The work done is equal to the area under the F-s curve. Area above the x-axis is positive work; area below is negative work [citation:2][citation:12].</p>
+      </section>
+
+      <section id="energy">
+        <h2>2. Kinetic & Potential Energy</h2>
+        <p><strong>Energy</strong> is the capacity of a body to do work. It is a scalar quantity with the same unit as work (Joule).</p>
+
+        <h3>🏃 Kinetic Energy (K)</h3>
+        <p>The energy possessed by a body by virtue of its motion.</p>
+        <div class="formula-box-custom">
+          <strong>K = ½ mv² = p² / 2m</strong><br>
+          (where p = mv is momentum)
+        </div>
+        <ul>
+          <li>Kinetic energy is always positive (or zero).</li>
+          <li>It is a scalar quantity (direction of motion does not matter).</li>
+        </ul>
+
+        <h3>🏔️ Potential Energy (U)</h3>
+        <p>The energy possessed by a body by virtue of its position or configuration.</p>
+        <ul>
+          <li><strong>Gravitational Potential Energy:</strong> U = mgh (for height h near Earth's surface).</li>
+          <li><strong>Elastic Potential Energy:</strong> U = ½ kx² (for a spring stretched/compressed by x).</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Important:</strong> Potential energy is defined only for <strong>conservative forces</strong>. It does not exist for non-conservative forces like friction [citation:1].
+        </div>
+      </section>
+
+      <section id="work-energy-theorem">
+        <h2>3. Work-Energy Theorem <span class="repeated-tag">Most Repeated</span></h2>
+        <p>This theorem connects work and kinetic energy and is one of the most powerful tools in mechanics.</p>
+
+        <div class="formula-box-custom">
+          <strong>W<sub>net</sub> = ΔK = K<sub>final</sub> - K<sub>initial</sub></strong>
+        </div>
+
+        <p><strong>Statement:</strong> The net work done by all forces acting on a body is equal to the change in its kinetic energy.</p>
+
+        <div class="process-card">
+          <h4>💡 Why is this theorem useful?</h4>
+          <p>It allows you to calculate the change in speed without knowing the time of motion or the acceleration. You only need the initial and final speeds and the net work done.</p>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Example:</strong> A block of mass 2 kg is pushed by a force of 10 N over 5 m. Initial speed is 2 m/s. Find final speed.<br>
+          W = 10 × 5 = 50 J. ΔK = 50 J. ½(2)v² - ½(2)(2²) = 50 → v² - 4 = 50 → v² = 54 → v ≈ 7.35 m/s.
+        </div>
+      </section>
+
+      <section id="conservation">
+        <h2>4. Conservation of Mechanical Energy</h2>
+        <p><strong>Law of Conservation of Energy:</strong> Energy can neither be created nor destroyed; it can only be transformed from one form to another.</p>
+
+        <p>For <strong>conservative forces</strong> (gravity, spring force), the total mechanical energy (K + U) remains constant:</p>
+        <div class="formula-box-custom">
+          <strong>E<sub>initial</sub> = E<sub>final</sub></strong><br>
+          <strong>K<sub>i</sub> + U<sub>i</sub> = K<sub>f</sub> + U<sub>f</sub></strong>
+        </div>
+
+        <h3>🔒 Conservative vs Non-Conservative Forces</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Conservative Force</th>
+              <th>Non-Conservative Force</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Work depends on</td>
+              <td>Only initial & final positions</td>
+              <td>Path taken</td>
+            </tr>
+            <tr>
+              <td>Work in closed loop</td>
+              <td>Zero</td>
+              <td>Non-zero</td>
+            </tr>
+            <tr>
+              <td>Potential energy</td>
+              <td>Defined</td>
+              <td>Not defined</td>
+            </tr>
+            <tr>
+              <td>Examples</td>
+              <td>Gravity, spring force, electrostatic force</td>
+              <td>Friction, air resistance, viscous force</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="force-diagram">
+          <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="250" fill="#f8fafc" rx="12"/>
+            <text x="300" y="30" text-anchor="middle" font-family="Outfit, sans-serif" font-size="16" font-weight="700" fill="#1e293b">Energy Conservation in Free Fall</text>
+            
+            <!-- Ball at top -->
+            <circle cx="100" cy="60" r="15" fill="#3b82f6"/>
+            <text x="100" y="95" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">K=0, U=mgH</text>
+            
+            <!-- Ball at middle -->
+            <circle cx="100" cy="140" r="15" fill="#f59e0b"/>
+            <text x="100" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">K+U=mgH</text>
+            
+            <!-- Ball at bottom -->
+            <circle cx="100" cy="220" r="15" fill="#16a34a"/>
+            <text x="100" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">K=mgH, U=0</text>
+            
+            <!-- Height line -->
+            <line x1="100" y1="60" x2="100" y2="220" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+            
+            <!-- Graph -->
+            <g transform="translate(250, 50)">
+              <line x1="0" y1="180" x2="250" y2="180" stroke="#64748b" stroke-width="2"/>
+              <line x1="0" y1="180" x2="0" y2="0" stroke="#64748b" stroke-width="2"/>
+              <text x="125" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Time</text>
+              <text x="-20" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b" transform="rotate(-90, -20, 90)">Energy</text>
+              
+              <!-- K curve -->
+              <path d="M 10 170 Q 125 170 240 20" fill="none" stroke="#16a34a" stroke-width="2"/>
+              <text x="200" y="40" font-family="Inter, sans-serif" font-size="10" fill="#16a34a">KE</text>
+              
+              <!-- U curve -->
+              <path d="M 10 20 Q 125 20 240 170" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <text x="200" y="160" font-family="Inter, sans-serif" font-size="10" fill="#dc2626">PE</text>
+              
+              <!-- Total line -->
+              <line x1="10" y1="95" x2="240" y2="95" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5"/>
+              <text x="200" y="85" font-family="Inter, sans-serif" font-size="10" fill="#3b82f6">Total</text>
+            </g>
+          </svg>
+          <div class="caption">Figure 1: As a body falls, PE converts to KE, but total mechanical energy remains constant.</div>
+        </div>
+      </section>
+
+      <section id="power">
+        <h2>5. Power <span class="repeated-tag">School Exam Favourite</span></h2>
+        <p><strong>Power</strong> is the rate at which work is done or energy is transferred.</p>
+
+        <div class="formula-box-custom">
+          <strong>Average Power: P<sub>avg</sub> = W / t</strong><br><br>
+          <strong>Instantaneous Power: P = dW/dt = F · v</strong>
+        </div>
+
+        <ul>
+          <li><strong>SI Unit:</strong> Watt (W). 1 W = 1 J/s.</li>
+          <li><strong>Practical Unit:</strong> Horsepower (hp). 1 hp = 746 W [citation:1].</li>
+          <li><strong>Commercial Unit of Energy:</strong> Kilowatt-hour (kWh). 1 kWh = 3.6 × 10⁶ J.</li>
+          <li><strong>Dimensional Formula:</strong> [M¹ L² T⁻³].</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Example:</strong> A pump lifts 100 kg of water to a height of 10 m in 5 seconds. Power = Work / Time = (mgh) / t = (100 × 9.8 × 10) / 5 = 1960 W ≈ 2.63 hp.
+        </div>
+      </section>
+
+      <section id="collisions">
+        <h2>6. Collisions</h2>
+        <p>A collision is an isolated event where two or more bodies exert relatively strong forces on each other for a short time.</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Momentum Conserved?</th>
+              <th>Kinetic Energy Conserved?</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Elastic Collision</strong></td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Collision between billiard balls, atomic particles [citation:10].</td>
+            </tr>
+            <tr>
+              <td><strong>Inelastic Collision</strong></td>
+              <td>Yes</td>
+              <td>No (some KE lost as heat/sound/deformation)</td>
+              <td>Ball of wet putty hitting the floor [citation:10].</td>
+            </tr>
+            <tr>
+              <td><strong>Perfectly Inelastic</strong></td>
+              <td>Yes</td>
+              <td>No (maximum KE loss)</td>
+              <td>Two bodies sticking together after collision.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>📐 Elastic Collision Formulas (1D)</h3>
+        <p>For a body of mass m₁ moving with velocity u₁ colliding elastically with m₂ at rest (u₂ = 0):</p>
+        <div class="formula-box-custom">
+          <strong>v₁ = [(m₁ - m₂) / (m₁ + m₂)] u₁</strong><br><br>
+          <strong>v₂ = [2m₁ / (m₁ + m₂)] u₁</strong>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Special Cases:</strong><br>
+          • <strong>Equal masses (m₁ = m₂):</strong> v₁ = 0, v₂ = u₁ (first body stops, second moves with first's velocity).<br>
+          • <strong>Heavy target (m₂ >> m₁):</strong> v₁ ≈ -u₁, v₂ ≈ 0 (ball bounces back).<br>
+          • <strong>Light target (m₁ >> m₂):</strong> v₁ ≈ u₁, v₂ ≈ 2u₁.
+        </div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>7. JEE-Level Advanced Concepts</h2>
+
+        <div class="process-card">
+          <h4>⚙️ Force from Potential Energy</h4>
+          <p>If potential energy U(x) is known, the conservative force can be found by differentiation:</p>
+          <div class="formula-box-custom">
+            <strong>F<sub>x</sub> = -dU/dx</strong>
+          </div>
+          <p>This means force is the negative gradient of potential energy [citation:14].</p>
+          <p><strong>Equilibrium Points:</strong> F = 0 → dU/dx = 0.<br>
+          • <strong>Stable equilibrium:</strong> d²U/dx² > 0 (minimum of U).<br>
+          • <strong>Unstable equilibrium:</strong> d²U/dx² < 0 (maximum of U).<br>
+          • <strong>Neutral equilibrium:</strong> d²U/dx² = 0.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>🔗 Work-Energy Theorem for Systems</h4>
+          <p>For a system of particles, the work-energy theorem can be applied to the center of mass:</p>
+          <div class="formula-box-custom">
+            <strong>W<sub>net,ext</sub> + W<sub>net,int</sub> = ΔK<sub>system</sub></strong>
+          </div>
+          <p>For rigid bodies, internal work is zero, so only external work matters [citation:1].</p>
+        </div>
+
+        <div class="badge-mostimp">⭐ JEE Advanced frequently tests Work-Energy Theorem as a shortcut for problems involving variable forces, springs, and circular motion where finding acceleration is difficult.</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>8. Previous Year Questions (2020-2026)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> School Exam & JEE Questions</h4>
+          <ol>
+            <li><strong>A force of 20 N acts on a body at an angle of 60° to the horizontal. The body moves 5 m horizontally. Find the work done.</strong><br>
+            <strong>Answer:</strong> W = F s cos θ = 20 × 5 × cos 60° = 100 × 0.5 = <strong>50 J</strong> [citation:12].</li>
+
+            <li><strong>State and prove the Work-Energy Theorem.</strong><br>
+            <strong>Answer:</strong> W<sub>net</sub> = ΔK. Proof: Using F = ma and v² = u² + 2as, we get W = Fs = mas = m(v²-u²)/2 = ½mv² - ½mu² = K<sub>f</sub> - K<sub>i</sub>.</li>
+
+            <li><strong>What is the work done by gravity on a body moving in a horizontal circle?</strong><br>
+            <strong>Answer:</strong> Zero, because the displacement is horizontal and gravity acts vertically (θ = 90°).</li>
+
+            <li><strong>A body of mass 2 kg is dropped from a height of 10 m. Find its kinetic energy just before hitting the ground (g = 10 m/s²).</strong><br>
+            <strong>Answer:</strong> Using conservation of energy: mgh = ½mv² → KE = 2 × 10 × 10 = <strong>200 J</strong>.</li>
+
+            <li><strong>Distinguish between elastic and inelastic collisions.</strong><br>
+            <strong>Answer:</strong> In elastic collisions, both momentum and kinetic energy are conserved. In inelastic collisions, momentum is conserved but kinetic energy is not [citation:10].</li>
+
+            <li><strong>Derive the expression for power in terms of force and velocity.</strong><br>
+            <strong>Answer:</strong> P = dW/dt = d(F·s)/dt = F·(ds/dt) = <strong>F·v</strong>.</li>
+
+            <li><strong>Define conservative force and give two examples.</strong><br>
+            <strong>Answer:</strong> A force is conservative if work done depends only on initial and final positions, not on the path. Examples: gravitational force, spring force [citation:1].</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>9. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula / Value</th></tr></thead>
+            <tbody>
+              <tr><td>Work (Constant Force)</td><td>Scalar product</td><td>W = F·s = Fs cos θ</td></tr>
+              <tr><td>Work (Variable Force)</td><td>Integration</td><td>W = ∫F·dx</td></tr>
+              <tr><td>Kinetic Energy</td><td>Energy of motion</td><td>K = ½mv² = p²/2m</td></tr>
+              <tr><td>Gravitational PE</td><td>Position energy</td><td>U = mgh</td></tr>
+              <tr><td>Spring PE</td><td>Elastic energy</td><td>U = ½kx²</td></tr>
+              <tr><td>Work-Energy Theorem</td><td>Net work = ΔKE</td><td>W<sub>net</sub> = K<sub>f</sub> - K<sub>i</sub></td></tr>
+              <tr><td>Conservation of ME</td><td>For conservative forces</td><td>K<sub>i</sub> + U<sub>i</sub> = K<sub>f</sub> + U<sub>f</sub></td></tr>
+              <tr><td>Power (Average)</td><td>Rate of work</td><td>P<sub>avg</sub> = W/t</td></tr>
+              <tr><td>Power (Instantaneous)</td><td>F·v</td><td>P = F·v</td></tr>
+              <tr><td>1 hp</td><td>Practical unit</td><td>746 W</td></tr>
+              <tr><td>1 kWh</td><td>Commercial unit</td><td>3.6 × 10⁶ J</td></tr>
+              <tr><td>Force from PE</td><td>Negative gradient</td><td>F = -dU/dx</td></tr>
+              <tr><td>Elastic Collision</td><td>KE & momentum conserved</td><td>v₁ = [(m₁-m₂)/(m₁+m₂)]u₁</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • Work is zero if force and displacement are perpendicular.<br>
+          • Use Work-Energy Theorem when time/acceleration is not given.<br>
+          • Potential energy is defined only for conservative forces.<br>
+          • In elastic collisions, relative velocity of approach = relative velocity of separation.<br>
+          • For springs, always use ½kx² for potential energy and remember F = -kx (Hooke's Law).
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-bolt" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Master Energy, Master Mechanics</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">The Work-Energy Theorem is your shortcut to solving complex problems. Practice it until it becomes second nature.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | School Exam & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../class11-physics-dir.html">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
+</body>
+</html>

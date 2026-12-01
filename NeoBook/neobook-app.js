@@ -1071,7 +1071,10 @@ async function generateStudyGuide() {
 function switchToMobilePanel(panelName) {
   const tabs = document.querySelectorAll('.mobile-tab-btn');
   tabs.forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.target === panelName);
+    const isActive = btn.dataset.target === panelName;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+    btn.tabIndex = isActive ? 0 : -1;
   });
 
   const pSources = document.getElementById('panelSources');

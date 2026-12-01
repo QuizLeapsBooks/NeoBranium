@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Class 11 Physics Chapter 2: Units and Measurements | Detailed Notes | NeoBranium</title>
+
+  <meta name="description" content="Complete detailed notes for Class 11 Physics Chapter 2 - Units and Measurements. Covers SI units, dimensional analysis, significant figures, error analysis, and JEE-level problems. Includes formulas, previous year questions, and quick revision tables.">
+  <meta name="keywords" content="class 11 physics chapter 2, units and measurements, dimensional analysis, error analysis, significant figures, SI units, JEE physics, CBSE notes, parallax method, combination of errors">
+  <meta name="author" content="NeoBranium">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://neobranium.web.app/Notes/class11-physics/chapter-2.html">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- Your external stylesheets -->
+  <link rel="stylesheet" href="../../index_css.css" />
+  <link rel="stylesheet" href="../notes.css" />
+  
+  <!-- EMBEDDED CSS TO PREVENT UI BREAKAGE -->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: var(--primary); }
+    ul { list-style: none; }
+
+    /* Preloader */
+    #preloader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .preloader-logo { width: 60px; margin-bottom: 1rem; border-radius: 50%; }
+    .loader {
+      border: 4px solid #f3f3f3; border-top: 4px solid var(--primary);
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Header */
+    header { background: white; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+    .header-container { max-width: 1400px; margin: 0 auto; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text-main); cursor: pointer; }
+    .logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .header-search { display: flex; align-items: center; background: var(--bg-light); border-radius: 30px; padding: 0.5rem 1rem; flex: 1; max-width: 400px; border: 1px solid var(--border-color); position: relative; }
+    .header-search i { color: var(--text-muted); margin-right: 0.5rem; }
+    .header-search input { border: none; background: transparent; outline: none; width: 100%; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-menu > a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: color 0.2s; }
+    .nav-menu > a:hover, .nav-menu > a.active { color: var(--primary); }
+    .nav-item { position: relative; }
+    .nav-item > a { display: flex; align-items: center; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; color: var(--text-main); }
+    .nav-item:hover > a { color: var(--primary); }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; width: 250px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; }
+    .nav-item:hover .dropdown-menu { display: block; }
+    .dropdown-submenu h5 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .dropdown-submenu ul li { margin-bottom: 0.4rem; }
+    .dropdown-submenu ul li a { font-size: 0.9rem; color: var(--text-main); }
+    .dropdown-submenu ul li a:hover { color: var(--primary); }
+    .login-btn { background: var(--primary); color: white !important; padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; }
+    .login-btn:hover { background: var(--primary-dark); }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    /* Main Layout */
+    .notes-page { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; gap: 2rem; }
+    .notes-sidebar { width: 280px; flex-shrink: 0; }
+    .sidebar-content { position: sticky; top: 90px; background: var(--bg-light); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .sidebar-content h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .sidebar-content ul li { margin-bottom: 0.8rem; }
+    .sidebar-content ul li a { font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-content ul li a:hover { color: var(--primary); }
+    .notes-container { flex: 1; min-width: 0; }
+    .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .breadcrumb a { color: var(--primary); }
+
+    /* Typography & Content */
+    .notes-container h1 { font-size: 2.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .notes-container h2 { font-size: 1.6rem; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color); }
+    .notes-container h3 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; color: var(--primary-dark); }
+    .notes-container h4 { font-size: 1.05rem; margin: 1.2rem 0 0.6rem; }
+    .notes-container p { margin-bottom: 1rem; color: var(--text-main); }
+    .notes-container ul, .notes-container ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    .notes-container li { margin-bottom: 0.4rem; }
+    .chapter-summary { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Custom Classes */
+    .highlight-box { background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%); border-left: 5px solid #f59e0b; padding: 1.2rem; margin: 1.5rem 0; border-radius: 12px; }
+    .repeated-tag { display: inline-block; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 30px; margin-left: 0.5rem; vertical-align: middle; }
+    .pyq-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px; padding: 1.5rem; margin: 1.8rem 0; }
+    .key-memorize { background: #fef3c7; padding: 1rem 1.3rem; border-radius: 14px; border-left: 4px solid #d97706; margin: 1.3rem 0; }
+    .formula-box-custom { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 12px; font-family: monospace; text-align: center; margin: 1rem 0; overflow-x: auto; }
+    .badge-mostimp { background: #16a34a; color: white; font-size: 0.75rem; padding: 0.2rem 0.7rem; border-radius: 20px; display: inline-block; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .organ-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin: 1.5rem 0; }
+    .organ-table th { background: #1e293b; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    .organ-table td { padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+    .organ-table tr:last-child td { border-bottom: none; }
+    .process-card { background: #f8fafc; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; border-left: 4px solid #3b82f6; }
+    .process-card h4 { margin: 0 0 0.5rem 0; color: #1e3a8a; }
+    
+    .force-diagram { background: #ffffff; border: 2px solid var(--border-color); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+    .force-diagram svg { max-width: 100%; height: auto; }
+    .force-diagram .caption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem; font-style: italic; }
+    
+    .jee-level { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 1.2rem; margin: 1.5rem 0; border-left: 4px solid #db2777; }
+    .jee-level h4 { color: #9d174d; margin: 0 0 0.5rem; }
+    .jee-level p, .jee-level li { font-size: 0.95rem; }
+
+    .formula-table-container { overflow-x: auto; margin: 1.5rem 0; }
+    .formula-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .formula-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+    .formula-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+    .formula-table tr:last-child td { border-bottom: none; }
+
+    /* Footer */
+    .chapter-summary-footer { background: var(--bg-light); margin-top: 4rem; padding: 2rem 1.5rem 1rem; }
+    .footer-chapter-container { max-width: 1400px; margin: 0 auto; }
+    .footer-chapter-heading { font-size: 1.8rem; text-align: center; margin-bottom: 0.5rem; color: #0f172a; }
+    .footer-chapter-subheading { text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; }
+    .chapter-summary-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .subject-section { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .subject-title { font-size: 1.4rem; padding-bottom: 0.5rem; margin-bottom: 1.5rem; border-bottom: 3px solid; display: inline-block; }
+    .physics-title { border-bottom-color: #f59e0b; color: #92400e; }
+    .chapter-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .chapter-jump-card { display: flex; align-items: center; gap: 1rem; background: #ffffff; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1rem; text-decoration: none; transition: all 0.2s ease; }
+    .chapter-jump-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #94a3b8; }
+    .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+    .card-info h4 { margin: 0 0 0.3rem; font-size: 1rem; color: #1e293b; }
+    .card-info p { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+    .jump-badge { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .footer-revision-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0 1rem; }
+    .revision-box { background: #eef2ff; padding: 0.75rem 1.2rem; border-radius: 40px; font-size: 0.85rem; color: #1e40af; }
+    .footer-container { max-width: 1400px; margin: 2rem auto 0; border-top: 1px solid var(--border-color); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand .logo { margin-bottom: 0.5rem; }
+    .footer-brand p { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-links h4 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .footer-links ul { display: flex; gap: 1.5rem; }
+    .footer-links ul li a { font-size: 0.9rem; color: var(--text-muted); }
+    .footer-bottom { width: 100%; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    @media (max-width: 992px) {
+      .notes-page { flex-direction: column; }
+      .notes-sidebar { width: 100%; }
+      .sidebar-content { position: static; }
+      .menu-toggle { display: block; }
+      .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: white; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+      .nav-menu.active { display: flex; }
+      .nav-item { width: 100%; }
+      .dropdown-menu { position: static; box-shadow: none; border: none; width: 100%; display: block; padding-left: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .chapter-cards { grid-template-columns: 1fr; }
+      .footer-chapter-heading { font-size: 1.4rem; }
+      .revision-box { font-size: 0.75rem; text-align: center; }
+      .header-search { display: none; }
+    }
+  </style>
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1448064742208653" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <img src="/favicon-192x192.png" alt="NeoBranium Logo" class="preloader-logo" />
+    <div class="loader"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='../../index.html'">
+        <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+        <span>NeoBranium</span>
+      </div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off">
+      </div>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-menu">
+        <a href="../../index.html">Home</a>
+        <div class="nav-item">
+          <a href="#" class="active">Notes <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+          <div class="dropdown-menu">
+            <div class="dropdown-submenu"><h5>Class 9</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;"><h5>Class 10</h5><ul><li><a href="#">Science</a></li></ul></div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 11</h5>
+              <ul>
+                <li><a href="../class11-notes.html">All Subjects →</a></li>
+                <li><a href="../class11-physics-dir.html">Physics</a></li>
+                <li><a href="../class11-chemistry-dir.html">Chemistry</a></li>
+                <li><a href="../class11-maths-dir.html">Mathematics</a></li>
+                <li><a href="../class11-biology-dir.html">Biology</a></li>
+              </ul>
+            </div>
+            <div class="dropdown-submenu" style="margin-top: 0.5rem;">
+              <h5>Class 12</h5>
+              <ul>
+                <li><a href="#">All Subjects →</a></li>
+                <li><a href="#">Physics</a></li>
+                <li><a href="#">Chemistry</a></li>
+                <li><a href="#">Mathematics</a></li>
+                <li><a href="#">Biology</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <a href="#">Top Questions</a>
+        <a href="#">Blog</a>
+        <a href="#" class="login-btn">Login / Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="notes-page">
+    <aside class="notes-sidebar">
+      <div class="sidebar-content">
+        <h3>📖 Chapter Contents</h3>
+        <ul>
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#units">The International System of Units <span class="repeated-tag" style="font-size:0.6rem;">HOT</span></a></li>
+          <li><a href="#significant-figures">Significant Figures</a></li>
+          <li><a href="#dimensions">Dimensional Analysis <span class="repeated-tag" style="font-size:0.6rem;">Most Repeated</span></a></li>
+          <li><a href="#errors">Errors in Measurement <span class="repeated-tag" style="font-size:0.6rem;">JEE Favourite</span></a></li>
+          <li><a href="#jee-concepts">JEE-Level Advanced Concepts</a></li>
+          <li><a href="#pyqs">Previous Year Questions</a></li>
+          <li><a href="#quick-revision">Quick Revision Table</a></li>
+        </ul>
+        <div style="margin-top: 2rem; background:#eef2ff; padding:1rem; border-radius:12px;">
+          <p style="font-size:0.85rem; margin:0;"><i class="fas fa-chart-line"></i> <strong>Board Weightage:</strong> 4-5 marks (Numericals + Theory)</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="notes-container">
+      <nav class="breadcrumb">
+        <a href="../../index.html">Home</a> / <a href="../class11-physics-dir.html">Physics</a> / Chapter 2: Units and Measurements
+      </nav>
+
+      <section id="intro">
+        <h1>Units and Measurements <span class="repeated-tag">Scoring Chapter</span></h1>
+        <p class="chapter-summary">Complete detailed notes covering the SI system, significant figures, dimensions, and error analysis. This chapter is the backbone of numerical physics — you need this for every subsequent chapter. Includes JEE-level error propagation techniques.</p>
+        <div class="highlight-box">
+          <i class="fas fa-star" style="color:#f59e0b;"></i> <strong>Why this chapter is important?</strong> Every year 1-2 numericals directly come from error analysis and dimensional formulas. Moreover, dimensional analysis helps you verify equations quickly in JEE MCQs. 
+        </div>
+      </section>
+
+      <section id="units">
+        <h2>1. The International System of Units (SI)</h2>
+        <p>A <strong>unit</strong> is a standard reference quantity used for measurement. The SI system (Système International d'Unités) is the globally accepted system.</p>
+
+        <h3>📐 Fundamental (Base) Quantities</h3>
+        <p>There are 7 fundamental quantities in the SI system:</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>SI Unit</th>
+              <th>Symbol</th>
+              <th>Definition / Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Length</td><td>metre</td><td>m</td><td>Distance light travels in vacuum in 1/299,792,458 s</td></tr>
+            <tr><td>Mass</td><td>kilogram</td><td>kg</td><td>Based on Planck constant (recently redefined)</td></tr>
+            <tr><td>Time</td><td>second</td><td>s</td><td>9,192,631,770 oscillations of Cs-133 atom</td></tr>
+            <tr><td>Electric Current</td><td>ampere</td><td>A</td><td>Flow of 1 C charge per second</td></tr>
+            <tr><td>Temperature</td><td>kelvin</td><td>K</td><td>1/273.16 of thermodynamic triple point of water</td></tr>
+            <tr><td>Amount of Substance</td><td>mole</td><td>mol</td><td>Contains exactly 6.022 × 10²³ entities</td></tr>
+            <tr><td>Luminous Intensity</td><td>candela</td><td>cd</td><td>Luminous intensity in a given direction</td></tr>
+          </tbody>
+        </table>
+
+        <h3>🔧 Supplementary Units</h3>
+        <ul>
+          <li><strong>Radian (rad):</strong> Plane angle — angle subtended at center by an arc equal in length to radius.</li>
+          <li><strong>Steradian (sr):</strong> Solid angle — angle subtended at center of a sphere by a surface area equal to r².</li>
+        </ul>
+
+        <div class="key-memorize">
+          <strong>📌 Remember:</strong> Apart from these 7 base units, all other physical quantities are "derived" (e.g., force = kg·m/s² = Newton).
+        </div>
+      </section>
+
+      <section id="significant-figures">
+        <h2>2. Significant Figures</h2>
+        <p>Significant figures indicate the accuracy of a measurement. It includes all certain digits plus one uncertain digit.</p>
+
+        <h3>📏 Rules for Significant Figures</h3>
+        <ul>
+          <li>All <strong>non-zero</strong> digits are significant.</li>
+          <li><strong>Zeros between</strong> non-zero digits are significant (e.g., 1005 has 4).</li>
+          <li><strong>Leading zeros</strong> are NOT significant (e.g., 0.0025 has 2).</li>
+          <li><strong>Trailing zeros</strong> in a decimal number are significant (e.g., 2.500 has 4).</li>
+          <li>Trailing zeros in a whole number without a decimal are ambiguous (e.g., 1500 — use scientific notation: 1.5 × 10³).</li>
+        </ul>
+
+        <div class="process-card">
+          <h4>➗ Arithmetic Operations</h4>
+          <ul>
+            <li><strong>Addition/Subtraction:</strong> Result is rounded to the <em>least number of decimal places</em> among the numbers.</li>
+            <li><strong>Multiplication/Division:</strong> Result is rounded to the <em>least number of significant figures</em> among the numbers.</li>
+          </ul>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Example:</strong> 4.23 + 2.1 = 6.33 → rounded to 1 decimal place → <strong>6.3</strong><br>
+          <strong>Example:</strong> 4.23 × 2.1 = 8.883 → rounded to 2 sig figs → <strong>8.9</strong>
+        </div>
+      </section>
+
+      <section id="dimensions">
+        <h2>3. Dimensional Analysis <span class="repeated-tag">Most Repeated</span></h2>
+        <p>The <strong>dimensions</strong> of a physical quantity are the powers to which the fundamental units must be raised to represent that quantity.</p>
+
+        <p>Notation: <strong>[M<sup>a</sup> L<sup>b</sup> T<sup>c</sup>]</strong></p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Physical Quantity</th>
+              <th>Dimensional Formula</th>
+              <th>SI Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Area</td><td>[M⁰ L² T⁰]</td><td>m²</td></tr>
+            <tr><td>Velocity / Speed</td><td>[M⁰ L¹ T⁻¹]</td><td>m/s</td></tr>
+            <tr><td>Acceleration</td><td>[M⁰ L¹ T⁻²]</td><td>m/s²</td></tr>
+            <tr><td>Force</td><td>[M¹ L¹ T⁻²]</td><td>N (Newton)</td></tr>
+            <tr><td>Work / Energy</td><td>[M¹ L² T⁻²]</td><td>J (Joule)</td></tr>
+            <tr><td>Power</td><td>[M¹ L² T⁻³]</td><td>W (Watt)</td></tr>
+            <tr><td>Momentum</td><td>[M¹ L¹ T⁻¹]</td><td>kg·m/s</td></tr>
+            <tr><td>Pressure</td><td>[M¹ L⁻¹ T⁻²]</td><td>Pa (Pascal)</td></tr>
+            <tr><td>Gravitational Constant (G)</td><td>[M⁻¹ L³ T⁻²]</td><td>N·m²/kg²</td></tr>
+            <tr><td>Planck's Constant (h)</td><td>[M¹ L² T⁻¹]</td><td>J·s</td></tr>
+          </tbody>
+        </table>
+
+        <h3>🎯 Applications of Dimensional Analysis</h3>
+        <ol>
+          <li><strong>Checking the correctness of an equation:</strong> Principle of Homogeneity — dimensions of LHS = dimensions of RHS.</li>
+          <li><strong>Deriving relations between physical quantities:</strong> If a quantity depends on others, use dimensional consistency.</li>
+          <li><strong>Converting units</strong> between systems.</li>
+        </ol>
+
+        <div class="process-card">
+          <h4>📝 Principle of Homogeneity</h4>
+          <p>An equation is dimensionally correct only if the dimensions of all terms on both sides are the same. <em>Note: Dimensionally correct does not always mean physically correct!</em></p>
+        </div>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE-Level Insight: Limitations of Dimensional Analysis</h4>
+          <ul>
+            <li>Cannot derive relations involving <strong>dimensionless constants</strong> (like 1/2, π, 2π).</li>
+            <li>Cannot handle equations with <strong>trigonometric, exponential, or logarithmic</strong> functions.</li>
+            <li>Cannot derive relations for quantities that depend on <strong>more than 3 physical variables</strong> (since we only have M, L, T).</li>
+            <li>Cannot distinguish between quantities with the same dimensions (e.g., torque and work both have [M L² T⁻²]).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="errors">
+        <h2>4. Errors in Measurement <span class="repeated-tag">JEE Favourite</span></h2>
+        <p>No measurement is perfect. The difference between the true value and the measured value is called <strong>error</strong>.</p>
+
+        <h3>📊 Types of Errors</h3>
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Cause</th>
+              <th>How to Reduce</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Systematic Error</strong></td>
+              <td>Instrumental flaws, zero error, personal bias</td>
+              <td>Calibrate instruments, use better techniques</td>
+            </tr>
+            <tr>
+              <td><strong>Random Error</strong></td>
+              <td>Unpredictable fluctuations (temperature, voltage, etc.)</td>
+              <td>Take multiple readings and take the mean</td>
+            </tr>
+            <tr>
+              <td><strong>Gross Error</strong></td>
+              <td>Human mistakes (misreading, wrong recording)</td>
+              <td>Careful observation, multiple observers</td>
+            </tr>
+            <tr>
+              <td><strong>Least Count Error</strong></td>
+              <td>Resolution limit of the instrument</td>
+              <td>Use instruments with smaller least count</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>📐 Absolute, Relative, and Percentage Error</h3>
+        <div class="formula-box-custom">
+          <strong>Absolute Error:</strong> Δa = |a<sub>measured</sub> - a<sub>true</sub>|<br><br>
+          <strong>Mean Absolute Error:</strong> Δa<sub>mean</sub> = (|Δa₁| + |Δa₂| + ... + |Δaₙ|) / n<br><br>
+          <strong>Relative Error:</strong> Δa<sub>mean</sub> / a<sub>mean</sub><br><br>
+          <strong>Percentage Error:</strong> (Δa<sub>mean</sub> / a<sub>mean</sub>) × 100%
+        </div>
+
+        <h3>🔗 Combination of Errors (Error Propagation)</h3>
+        <p>This is where JEE questions come from! If you know the errors in measured quantities, you can find the error in the derived quantity.</p>
+
+        <table class="organ-table">
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Formula</th>
+              <th>Maximum Error Formula</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Addition:</strong> Z = A + B</td>
+              <td>ΔZ = ΔA + ΔB</td>
+              <td>Absolute errors add up</td>
+            </tr>
+            <tr>
+              <td><strong>Subtraction:</strong> Z = A - B</td>
+              <td>ΔZ = ΔA + ΔB</td>
+              <td>Absolute errors add up</td>
+            </tr>
+            <tr>
+              <td><strong>Multiplication:</strong> Z = A·B</td>
+              <td>ΔZ/Z = (ΔA/A) + (ΔB/B)</td>
+              <td>Relative errors add up</td>
+            </tr>
+            <tr>
+              <td><strong>Division:</strong> Z = A/B</td>
+              <td>ΔZ/Z = (ΔA/A) + (ΔB/B)</td>
+              <td>Relative errors add up</td>
+            </tr>
+            <tr>
+              <td><strong>Power:</strong> Z = Aⁿ</td>
+              <td>ΔZ/Z = n(ΔA/A)</td>
+              <td>Relative error multiplied by power</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="jee-level">
+          <h4><i class="fas fa-graduation-cap"></i> JEE Advanced Insight: Maximum Percentage Error</h4>
+          <p>If Z = A<sup>p</sup>B<sup>q</sup> / C<sup>r</sup>, then the maximum percentage error is:</p>
+          <div class="formula-box-custom" style="background:#4c1d95;">
+            <strong>ΔZ/Z × 100% = [ |p|(ΔA/A) + |q|(ΔB/B) + |r|(ΔC/C) ] × 100%</strong>
+          </div>
+          <p>Always take absolute values of the powers!</p>
+        </div>
+
+        <div class="key-memorize">
+          <strong>📌 Example:</strong> If density ρ = m/V = m/(4/3 πr³) = 3m / (4πr³), find max % error.<br>
+          Given m has 2% error, r has 1% error.<br>
+          % error in ρ = % error in m + 3 × % error in r = 2% + 3(1%) = <strong>5%</strong>.
+        </div>
+      </section>
+
+      <section id="jee-concepts">
+        <h2>5. JEE-Level Advanced Concepts</h2>
+
+        <div class="process-card">
+          <h4>🔭 Parallax Method (Measuring Large Distances)</h4>
+          <p>Used to measure the distance of stars and planets.</p>
+          <p><strong>Formula:</strong> Distance D = b / θ, where <em>b</em> = baseline, <em>θ</em> = parallax angle in radians.</p>
+          <p><strong>Parsec (pc):</strong> Distance at which 1 AU subtends an angle of 1 arcsecond. 1 pc = 3.26 light years.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>📏 Least Count & Vernier Calipers</h4>
+          <p><strong>Least Count (LC) = 1 Main Scale Division (MSD) - 1 Vernier Scale Division (VSD)</strong></p>
+          <p>Usually, LC = 0.1 mm or 0.02 mm for Vernier calipers. For a screw gauge, LC = Pitch / Number of circular scale divisions.</p>
+        </div>
+
+        <div class="process-card">
+          <h4>📐 Dimensions of Angle and Dimensionless Quantities</h4>
+          <p>Angles, strain, refractive index, relative density, and specific gravity are <strong>dimensionless</strong>. Their dimensions are [M⁰L⁰T⁰]. But they can still have units (e.g., radian, degree).</p>
+        </div>
+
+        <div class="badge-mostimp">⭐ JEE Advanced frequently asks numericals based on error propagation and dimensional consistency (e.g., finding the dimension of a constant in a given equation).</div>
+      </section>
+
+      <section id="pyqs">
+        <h2>6. Previous Year Questions (2020-2025)</h2>
+        <div class="pyq-box">
+          <h4><i class="fas fa-question-circle"></i> Board & JEE Questions</h4>
+          <ol>
+            <li><strong>State the number of significant figures in the following: (a) 0.007 m² (b) 2.64 × 10²⁴ kg (c) 0.2370 g/cm³.</strong><br>
+            <strong>Answer:</strong> (a) 1 (b) 3 (c) 4</li>
+
+            <li><strong>Write the dimensional formula of force and pressure.</strong><br>
+            <strong>Answer:</strong> Force = [M¹ L¹ T⁻²]; Pressure = [M¹ L⁻¹ T⁻²]</li>
+
+            <li><strong>If the length of a rectangle is measured as (5.0 ± 0.1) cm and breadth as (3.0 ± 0.2) cm, find the area and its uncertainty.</strong><br>
+            <strong>Answer:</strong> Area = 15 cm². ΔA/A = ΔL/L + ΔB/B = 0.1/5 + 0.2/3 = 0.02 + 0.0667 = 0.0867. ΔA = 15 × 0.0867 ≈ 1.3 cm². Area = (15 ± 1.3) cm².</li>
+
+            <li><strong>Define least count. What is the least count of a standard Vernier caliper?</strong><br>
+            <strong>Answer:</strong> Least count is the smallest measurement an instrument can take. For a standard Vernier caliper, LC = 0.1 mm (or 0.01 cm).</li>
+
+            <li><strong>Which of the following is a dimensionless quantity: strain, density, velocity, force?</strong><br>
+            <strong>Answer:</strong> Strain (it is a ratio of two lengths, so [M⁰ L⁰ T⁰]).</li>
+
+            <li><strong>A physical quantity P is related to four observables a, b, c, d as follows: P = a³b² / (√c · d). The percentage errors in a, b, c, d are 1%, 2%, 3%, and 4% respectively. Find the percentage error in P.</strong><br>
+            <strong>Answer:</strong> P = a³b² c⁻¹/² d⁻¹<br>
+            % error in P = 3(1%) + 2(2%) + (1/2)(3%) + 1(4%) = 3 + 4 + 1.5 + 4 = <strong>12.5%</strong>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quick-revision">
+        <h2>7. Quick Revision Table – At a Glance</h2>
+        <div class="formula-table-container">
+          <table class="formula-table">
+            <thead><tr><th>Concept</th><th>Key Point</th><th>Formula / Note</th></tr></thead>
+            <tbody>
+              <tr><td>SI Base Units</td><td>7 fundamental quantities</td><td>m, kg, s, A, K, mol, cd</td></tr>
+              <tr><td>Dimensional Formula of Force</td><td>From F = ma</td><td>[M¹ L¹ T⁻²]</td></tr>
+              <tr><td>Dimensional Formula of Energy</td><td>From W = Fd</td><td>[M¹ L² T⁻²]</td></tr>
+              <tr><td>Significant Figures in Addition</td><td>Least decimal places</td><td>4.23 + 2.1 = 6.3</td></tr>
+              <tr><td>Significant Figures in Multiplication</td><td>Least sig figs</td><td>4.23 × 2.1 = 8.9</td></tr>
+              <tr><td>Error in Addition (Z = A+B)</td><td>ΔZ = ΔA + ΔB</td><td>Add absolute errors</td></tr>
+              <tr><td>Error in Multiplication (Z = A×B)</td><td>ΔZ/Z = ΔA/A + ΔB/B</td><td>Add relative errors</td></tr>
+              <tr><td>Error in Power (Z = Aⁿ)</td><td>ΔZ/Z = n(ΔA/A)</td><td>Multiply relative error by n</td></tr>
+              <tr><td>Parallax Method</td><td>D = b/θ</td><td>θ in radians</td></tr>
+              <tr><td>1 Parsec</td><td>Distance unit</td><td>3.26 light years</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key-memorize">
+          <strong>🎯 Quick Exam Tips:</strong><br>
+          • Always check dimensional consistency before solving a problem.<br>
+          • In error propagation, powers become multipliers (absolute value).<br>
+          • Leading zeros are never significant.<br>
+          • Dimensionally correct equations can still be physically wrong.<br>
+          • 1 radian = 57.3°; Use this for small-angle approximations.<br>
+          • Remember: Only quantities with <em>same dimensions</em> can be added or subtracted.
+        </div>
+      </section>
+
+      <div style="background: linear-gradient(145deg, #1e293b, #0f172a); color:white; border-radius: 20px; padding: 1.8rem; margin: 2rem 0; text-align:center;">
+        <i class="fas fa-ruler-combined" style="font-size: 2rem; margin-bottom:0.5rem; display:inline-block;"></i>
+        <h3 style="margin:0.5rem 0; color:white;">Measurement is the Foundation of Physics</h3>
+        <p style="margin-bottom:0; color:#cbd5e1;">Master dimensions and error analysis — you'll use these tools in every chapter that follows.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="chapter-summary-footer">
+    <div class="footer-chapter-container">
+      <h2 class="footer-chapter-heading">
+        <i class="fas fa-book-open"></i> Complete Chapter Index – Class 11 Physics
+      </h2>
+      <p class="footer-chapter-subheading">Quick jump to any chapter summary | CBSE Board & JEE Preparation</p>
+
+      <div class="chapter-summary-grid">
+        <div class="subject-section">
+          <h3 class="subject-title physics-title"><i class="fas fa-atom"></i> Physics</h3>
+          <div class="chapter-cards">
+            <a href="chapter-1.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 1: Physical World</h4><p>Scope of physics, fundamental forces, conservation laws, symmetries</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-2.html" class="chapter-jump-card"><div class="card-icon">📏</div><div class="card-info"><h4>Ch 2: Units and Measurements</h4><p>SI units, dimensional analysis, significant figures, errors</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-3.html" class="chapter-jump-card"><div class="card-icon">🏃</div><div class="card-info"><h4>Ch 3: Motion in a Straight Line</h4><p>Kinematics, graphs, equations of motion, relative velocity</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-4.html" class="chapter-jump-card"><div class="card-icon">🎯</div><div class="card-info"><h4>Ch 4: Motion in a Plane</h4><p>Projectile motion, circular motion, vector algebra</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-5.html" class="chapter-jump-card"><div class="card-icon">⚖️</div><div class="card-info"><h4>Ch 5: Laws of Motion</h4><p>Newton's laws, friction, tension, circular motion dynamics</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-6.html" class="chapter-jump-card"><div class="card-icon">🔄</div><div class="card-info"><h4>Ch 6: Work, Energy & Power</h4><p>Work-energy theorem, potential energy, collisions, power</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-7.html" class="chapter-jump-card"><div class="card-icon">🌐</div><div class="card-info"><h4>Ch 7: System of Particles & Rotational Motion</h4><p>Centre of mass, moment of inertia, torque, angular momentum</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-8.html" class="chapter-jump-card"><div class="card-icon">🌍</div><div class="card-info"><h4>Ch 8: Gravitation</h4><p>Kepler's laws, orbital velocity, escape velocity, satellites</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-9.html" class="chapter-jump-card"><div class="card-icon">🔩</div><div class="card-info"><h4>Ch 9: Mechanical Properties of Solids</h4><p>Stress, strain, elastic moduli, Hooke's law</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-10.html" class="chapter-jump-card"><div class="card-icon">💧</div><div class="card-info"><h4>Ch 10: Mechanical Properties of Fluids</h4><p>Pressure, buoyancy, viscosity, Bernoulli's theorem, surface tension</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-11.html" class="chapter-jump-card"><div class="card-icon">🌡️</div><div class="card-info"><h4>Ch 11: Thermal Properties of Matter</h4><p>Heat, temperature, expansion, calorimetry, heat transfer</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-12.html" class="chapter-jump-card"><div class="card-icon">⚙️</div><div class="card-info"><h4>Ch 12: Thermodynamics</h4><p>Zeroth law, first law, adiabatic processes, heat engines</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-13.html" class="chapter-jump-card"><div class="card-icon">🌀</div><div class="card-info"><h4>Ch 13: Kinetic Theory</h4><p>Gas laws, kinetic interpretation, degrees of freedom, mean free path</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-14.html" class="chapter-jump-card"><div class="card-icon">🌊</div><div class="card-info"><h4>Ch 14: Oscillations</h4><p>SHM, pendulums, energy in SHM, damped & forced oscillations</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+            <a href="chapter-15.html" class="chapter-jump-card"><div class="card-icon">🔔</div><div class="card-info"><h4>Ch 15: Waves</h4><p>Transverse & longitudinal waves, superposition, beats, Doppler effect</p><span class="jump-badge">Jump to Chapter →</span></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-revision-links">
+        <div class="revision-box"><i class="fas fa-chart-simple"></i> 📊 Board Exam Weightage: Mechanics (~40%) | Thermodynamics (~20%) | Waves (~20%)</div>
+        <div class="revision-box"><i class="fas fa-clock"></i> ⏱️ Last Minute Revision: Click any card above to jump directly to the chapter</div>
+      </div>
+    </div>
+
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo">
+          <img src="/favicon-192x192.png" alt="NeoBranium Logo">
+          <span>NeoBranium</span>
+        </div>
+        <p>A next-gen learning platform for students of all classes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../class11-physics-dir.html">Notes</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NeoBranium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      if(preloader) { 
+        setTimeout(() => { 
+          preloader.style.opacity = '0'; 
+          setTimeout(() => preloader.style.display = 'none', 500); 
+        }, 800); 
+      }
+    });
+
+    // Mobile Menu Toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      const nav = document.querySelector('.nav-menu');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', !expanded);
+      nav.classList.toggle('active');
+    });
+  </script>
+  <script src="../../search.js"></script>
+</body>
+</html>
