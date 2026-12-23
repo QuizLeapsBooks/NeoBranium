@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
   <link rel="stylesheet" href="index_css.css">
   <link rel="stylesheet" href="brand-intro.css">
+  <link rel="stylesheet" href="/CSS/christmas-theme.css">
   <script>
     // This lightweight check prevents the legacy loader from flashing before
     // the optional intro. Storage-restricted browsers retain normal loading.
@@ -161,7 +162,7 @@
   </script>
 </head>
 
-<body>
+<body data-christmas-theme="public" data-christmas-page="home">
   <!-- This overlay is only activated by js/brand-intro.js for a first root-page visit. -->
   <section id="brand-intro" hidden role="dialog" aria-modal="true" aria-label="AEVORIN introduction">
     <div class="brand-intro__stage">
@@ -1930,6 +1931,7 @@
       })();
     </script>
     <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  <script src="/js/christmas-theme.js" defer></script>
 </body>
 
 </html>
