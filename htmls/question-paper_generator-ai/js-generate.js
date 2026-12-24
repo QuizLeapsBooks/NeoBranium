@@ -107,12 +107,19 @@ const copyModelAnswersBtn = document.getElementById('copyModelAnswersBtn');
 // Theme toggle
 const themeToggleBtn = document.getElementById('themeToggleBtn');
 const themeToggleIcon = document.getElementById('themeToggleIcon');
+const linkedPaperId = new URLSearchParams(window.location.search).get('paperId');
+let linkedPaperRestoreStarted = false;
 
 try {
   const authModule = await import('/js/auth.js');
   if (authModule?.auth) {
+    getAuthToken = async () => authModule.auth.currentUser?.getIdToken() || null;
     onAuthStateChanged(authModule.auth, (user) => {
       currentUser = user;
+      if (linkedPaperId && !linkedPaperRestoreStarted) {
+        linkedPaperRestoreStarted = true;
+        void restoreLinkedPaper(linkedPaperId);
+      }
       if (!user || aiHistory) return;
       aiHistory = new AiHistorySDK({
         feature: 'question_paper',
@@ -133,15 +140,16 @@ try {
       });
       aiHistory.mountUI(document.body);
     });
-    getAuthToken = async () => authModule.auth.currentUser?.getIdToken() || null;
+  } else if (linkedPaperId) {
+    linkedPaperRestoreStarted = true;
+    void restoreLinkedPaper(linkedPaperId);
   }
 } catch (authErr) {
   console.info('[PaperGenerator] Running in standalone/guest session mode');
-}
-
-const linkedPaperId = new URLSearchParams(window.location.search).get('paperId');
-if (linkedPaperId) {
-  void restoreLinkedPaper(linkedPaperId);
+  if (linkedPaperId) {
+    linkedPaperRestoreStarted = true;
+    void restoreLinkedPaper(linkedPaperId);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
