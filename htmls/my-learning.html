@@ -41,6 +41,14 @@
 
     <!-- ═══ SIDEBAR TABS ═══════════════════════════════════════════════════ -->
     <aside class="nb-ml-sidebar" aria-label="Learning sections">
+      <div class="nb-ml-performance-tabs" role="tablist" aria-label="Performance systems">
+        <button class="nb-ml-performance-tab active" data-performance="quiz" role="tab" aria-selected="true">
+          <i class="bi bi-question-circle-fill"></i> <span>Quiz Performance</span>
+        </button>
+        <button class="nb-ml-performance-tab" data-performance="neoexam" role="tab" aria-selected="false">
+          <i class="bi bi-file-earmark-check-fill"></i> <span>NeoExam Performance</span>
+        </button>
+      </div>
       <nav class="nb-ml-tabs" role="tablist">
         <button class="nb-ml-tab active" data-tab="overview" role="tab" aria-selected="true" aria-controls="tab-overview">
           <i class="bi bi-grid-fill"></i> <span>Overview</span>
@@ -252,6 +260,76 @@
           <div class="nb-ml-skeleton-line"></div>
           <div class="nb-ml-skeleton-line" style="width:60%"></div>
         </div>
+      </section>
+
+      <!-- ═══ TOP-LEVEL TAB: NEOEXAM PERFORMANCE ══════════════════════════ -->
+      <section id="tab-neoexam" class="nb-ml-section d-none" role="tabpanel" aria-label="NeoExam performance">
+        <div class="nb-ml-section-head">
+          <h2><i class="bi bi-file-earmark-check-fill"></i> NeoExam Performance</h2>
+          <p class="nb-ml-section-sub">Examination results, mistake books and improvement insights derived from your evaluated NeoExam papers.</p>
+        </div>
+
+        <nav class="nb-neoexam-subtabs" aria-label="NeoExam sections">
+          <button class="active" data-neoexam-section="overview"><i class="bi bi-grid-fill"></i> Overview</button>
+          <button data-neoexam-section="subjects"><i class="bi bi-journals"></i> Subject MistakeBooks</button>
+          <button data-neoexam-section="common"><i class="bi bi-bookmark-star-fill"></i> Common MistakeBook</button>
+          <button data-neoexam-section="analytics"><i class="bi bi-bar-chart-line-fill"></i> Analytics</button>
+          <button data-neoexam-section="improvement"><i class="bi bi-arrow-up-right-circle-fill"></i> NeoImprovement</button>
+        </nav>
+
+        <div class="nb-neoexam-toolbar">
+          <label>
+            <span>Subject</span>
+            <select id="neoExamSubjectFilter" aria-label="Filter NeoExam by subject">
+              <option value="all">All Subjects</option>
+            </select>
+          </label>
+          <label>
+            <span>From</span>
+            <input id="neoExamDateFrom" type="date" aria-label="NeoExam date from">
+          </label>
+          <label>
+            <span>To</span>
+            <input id="neoExamDateTo" type="date" aria-label="NeoExam date to">
+          </label>
+        </div>
+
+        <section id="neoexam-overview" class="nb-neoexam-section">
+          <div id="neoExamOverviewContent" aria-live="polite">
+            <div class="nb-ml-skeleton-line"></div>
+            <div class="nb-ml-skeleton-line" style="width:70%"></div>
+          </div>
+        </section>
+
+        <section id="neoexam-subjects" class="nb-neoexam-section d-none">
+          <div id="neoExamSubjectsContent" aria-live="polite"></div>
+        </section>
+
+        <section id="neoexam-common" class="nb-neoexam-section d-none">
+          <div class="nb-neoexam-mistake-toolbar">
+            <input id="neoExamMistakeSearch" type="search" placeholder="Search mistakes…" aria-label="Search NeoExam mistakes">
+            <select id="neoExamChapterFilter" aria-label="Filter mistakes by chapter">
+              <option value="all">All Chapters</option>
+            </select>
+            <select id="neoExamCategoryFilter" aria-label="Filter mistakes by category">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div id="neoExamCommonContent" aria-live="polite"></div>
+          <div class="nb-neoexam-pagination">
+            <button id="neoExamMistakesPrev" type="button" class="nb-ml-cta-btn d-none">Previous</button>
+            <span id="neoExamMistakesPage"></span>
+            <button id="neoExamMistakesNext" type="button" class="nb-ml-cta-btn d-none">Next</button>
+          </div>
+        </section>
+
+        <section id="neoexam-analytics" class="nb-neoexam-section d-none">
+          <div id="neoExamAnalyticsContent" aria-live="polite"></div>
+        </section>
+
+        <section id="neoexam-improvement" class="nb-neoexam-section d-none">
+          <div id="neoExamImprovementContent" aria-live="polite"></div>
+        </section>
       </section>
 
     </main>

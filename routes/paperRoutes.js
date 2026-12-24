@@ -30,6 +30,7 @@ import {
   getEvaluationRules
 } from '../js/paper-syllabus-data.js';
 import { getPaperModel, getVisionModel } from '../gemini-models.js';
+import { callWithGeminiFallback } from '../utils/geminiResilience.js';
 import {
   createConcurrencyLimiter,
   createRequestDeadline,
@@ -124,6 +125,7 @@ async function callGeminiAPI(payload, apiKey, modelOverride, signal, timeoutMs =
       console.error('[PaperRoutes] Gemini API error:', response.status);
       const err = new Error(`Gemini service error: ${response.status}`);
       err.status = response.status >= 500 ? 502 : response.status;
+      err.providerStatus = response.status;
       throw err;
     }
 
@@ -637,24 +639,35 @@ Return your evaluation strictly in the following JSON format:
       }))
     ];
 
-    const geminiResponseText = await callGeminiAPI({
+    const evaluationPayload = {
       contents: [{ role: 'user', parts: contentsParts }],
       generationConfig: {
         temperature: 0.2, // Low temperature for consistent grading
         maxOutputTokens: 5000,
         responseMimeType: 'application/json'
       }
-    }, geminiApiKey, getVisionModel(), req.backendSignal,
-      Number(process.env.PAPER_EVAL_AI_TIMEOUT_MS) || Number(process.env.PAPER_AI_TIMEOUT_MS) || 120000,
-      attempt => recordAiProviderAttempt(req, {
-        provider: 'gemini',
-        model: getVisionModel(),
-        modalityMetrics: {
-          imageCount: verifiedPages.length,
-          imageBytes: verifiedPages.reduce((total, page) => total + page.sizeBytes, 0)
-        },
-        ...attempt
-      }));
+    };
+    const evaluationModels = [...new Set([getVisionModel(), getPaperModel()])];
+    const geminiResponseText = await callWithGeminiFallback({
+      models: evaluationModels,
+      signal: req.backendSignal,
+      request: model => callGeminiAPI(
+        evaluationPayload,
+        geminiApiKey,
+        model,
+        req.backendSignal,
+        Number(process.env.PAPER_EVAL_AI_TIMEOUT_MS) || Number(process.env.PAPER_AI_TIMEOUT_MS) || 120000,
+        attempt => recordAiProviderAttempt(req, {
+          provider: 'gemini',
+          model,
+          modalityMetrics: {
+            imageCount: verifiedPages.length,
+            imageBytes: verifiedPages.reduce((total, page) => total + page.sizeBytes, 0)
+          },
+          ...attempt
+        })
+      )
+    });
 
     let parsedResult;
     try {
@@ -852,6 +865,29 @@ paperRouter.get('/:paperId', paperAuth, async (req, res) => {
     return res.status(err.status || 500).json({
       success: false,
       error: err.message || 'Paper not found.'
+    });
+  }
+});
+
+paperRouter.get('/:paperId/evaluation', paperAuth, async (req, res) => {
+  try {
+    const paperId = String(req.params.paperId || '');
+    if (!/^nb_p_[a-f0-9]{24}$/.test(paperId)) {
+      return res.status(400).json({ success: false, error: 'Invalid paper ID.' });
+    }
+    const evaluation = await getEvaluationRecord(paperId, req.uid, req.clientSessionId, req.ipHash);
+    if (!evaluation) {
+      return res.status(404).json({ success: false, error: 'Evaluation not found.' });
+    }
+    return res.json({
+      success: true,
+      paperId,
+      result: evaluation
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({
+      success: false,
+      error: err.message || 'Evaluation not found.'
     });
   }
 });

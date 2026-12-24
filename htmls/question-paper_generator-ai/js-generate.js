@@ -139,6 +139,11 @@ try {
   console.info('[PaperGenerator] Running in standalone/guest session mode');
 }
 
+const linkedPaperId = new URLSearchParams(window.location.search).get('paperId');
+if (linkedPaperId) {
+  void restoreLinkedPaper(linkedPaperId);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // API Configuration
 // ─────────────────────────────────────────────────────────────────────────────
@@ -247,6 +252,46 @@ async function makeApiRequest(endpoint, payload, isRetry = false) {
   }
 
   return data;
+}
+
+async function restoreLinkedPaper(paperId) {
+  if (!/^nb_p_[a-f0-9]{24}$/.test(paperId)) return;
+  const baseUrl = getApiBaseUrl();
+  const headers = {};
+  try {
+    const token = await getAuthToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  } catch (_) {}
+  if (!headers.Authorization) {
+    headers['X-Guest-Ownership-Token'] = await getGuestOwnershipToken(baseUrl);
+  }
+
+  try {
+    const paperResponse = await fetch(`${baseUrl}/api/paper/${encodeURIComponent(paperId)}`, {
+      headers,
+      credentials: 'include'
+    });
+    const paperData = await paperResponse.json().catch(() => ({}));
+    if (!paperResponse.ok || !paperData.paper) throw new Error(paperData.error || 'Paper not found.');
+    currentPaper = paperData.paper;
+    renderExamPaper(currentPaper);
+    resultArea.hidden = false;
+    floatingUploadBtn.hidden = false;
+
+    const evaluationResponse = await fetch(`${baseUrl}/api/paper/${encodeURIComponent(paperId)}/evaluation`, {
+      headers,
+      credentials: 'include'
+    });
+    if (evaluationResponse.ok) {
+      const evaluationData = await evaluationResponse.json().catch(() => ({}));
+      if (evaluationData.result) {
+        currentEvaluation = evaluationData.result;
+        renderEvaluationSummary(currentEvaluation);
+      }
+    }
+  } catch (error) {
+    showError(`Could not reopen this NeoExam paper: ${error.message}`);
+  }
 }
 
 function clearHistoryImages() {

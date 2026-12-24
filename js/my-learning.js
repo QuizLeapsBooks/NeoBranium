@@ -96,6 +96,11 @@ let _streak = 0;
 let _activeDays = 0;
 let _taskCount = 0;
 let _loaded = false;
+let _neoExamLoaded = false;
+let _neoExamOverview = null;
+let _neoExamMistakesPage = 1;
+let _neoExamMistakesLimit = 20;
+let _neoExamMistakesResponse = null;
 
 // ─── Auth gate ────────────────────────────────────────────────────────────────
 
@@ -201,6 +206,37 @@ document.querySelectorAll(".nb-ml-tab").forEach(btn => {
     if (panel) panel.classList.remove("d-none");
 
     if (_loaded) _renderTab(tabId);
+  });
+});
+
+// ─── Top-level performance navigation ───────────────────────────────────────
+
+document.querySelectorAll(".nb-ml-performance-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nb-ml-performance-tab").forEach(tab => {
+      tab.classList.remove("active");
+      tab.setAttribute("aria-selected", "false");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+
+    const performance = btn.dataset.performance;
+    const neoExamSection = document.getElementById("tab-neoexam");
+    const quizTabs = document.querySelector(".nb-ml-tabs");
+    if (performance === "neoexam") {
+      quizTabs?.classList.add("d-none");
+      document.querySelectorAll(".nb-ml-section:not(#tab-neoexam)").forEach(section => section.classList.add("d-none"));
+      neoExamSection?.classList.remove("d-none");
+      if (_loaded) void _loadNeoExamData();
+    } else {
+      quizTabs?.classList.remove("d-none");
+      neoExamSection?.classList.add("d-none");
+      const activeQuizTab = document.querySelector(".nb-ml-tab.active");
+      if (activeQuizTab) {
+        document.querySelectorAll(".nb-ml-section").forEach(section => section.classList.add("d-none"));
+        document.getElementById(`tab-${activeQuizTab.dataset.tab}`)?.classList.remove("d-none");
+      }
+    }
   });
 });
 
@@ -481,6 +517,376 @@ function _weakCard(topic, type) {
       </div>
     </div>`;
 }
+
+// ─── NEOEXAM PERFORMANCE ─────────────────────────────────────────────────────
+
+function _neoExamApiBase() {
+  return document.querySelector('meta[name="backend-url"]')?.content?.trim()
+    || (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+      ? 'http://localhost:3000'
+      : 'https://neobranium.onrender.com');
+}
+
+async function _neoExamRequest(path) {
+  if (!_user) throw new Error('Sign in to view NeoExam performance.');
+  const token = await _user.getIdToken();
+  const response = await fetch(`${_neoExamApiBase()}${path}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Unable to load NeoExam data.');
+  return data;
+}
+
+async function _neoExamUpdateReview(mistakeId, reviewed) {
+  if (!_user) throw new Error('Sign in to update mistake review status.');
+  const token = await _user.getIdToken();
+  const response = await fetch(`${_neoExamApiBase()}/api/learning/neoexam/mistakes/${encodeURIComponent(mistakeId)}/review`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ reviewed })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Unable to update mistake review status.');
+  return data;
+}
+
+function _neoExamFilters(extra = {}) {
+  const subject = document.getElementById("neoExamSubjectFilter")?.value || "all";
+  const dateFrom = document.getElementById("neoExamDateFrom")?.value || "";
+  const dateTo = document.getElementById("neoExamDateTo")?.value || "";
+  const params = new URLSearchParams({ subject, ...extra });
+  if (dateFrom) params.set("dateFrom", dateFrom);
+  if (dateTo) params.set("dateTo", dateTo);
+  return params;
+}
+
+async function _loadNeoExamData() {
+  if (!_neoExamLoaded) {
+    const el = document.getElementById("neoExamOverviewContent");
+    if (el) el.innerHTML = `<p class="nb-ml-loading-text"><span class="nb-ml-spinner-sm"></span> Loading NeoExam performance…</p>`;
+  }
+  try {
+    _neoExamOverview = await _neoExamRequest(`/api/learning/neoexam/overview?${_neoExamFilters()}`);
+    _neoExamLoaded = true;
+    const subjectFilter = document.getElementById("neoExamSubjectFilter");
+    if (subjectFilter) {
+      const current = subjectFilter.value;
+      subjectFilter.innerHTML = `<option value="all">All Subjects</option>` +
+        (_neoExamOverview.subjects || []).map(subject => `<option value="${esc(subject)}">${esc(subject)}</option>`).join("");
+      if ([...subjectFilter.options].some(option => option.value === current)) subjectFilter.value = current;
+    }
+    _renderNeoExamActiveSection();
+  } catch (error) {
+    console.error("my-learning: NeoExam overview load error", error);
+    document.querySelectorAll("#neoExamOverviewContent, #neoExamSubjectsContent, #neoExamAnalyticsContent, #neoExamImprovementContent")
+      .forEach(el => el.innerHTML = `<div class="nb-ml-empty-block"><i class="bi bi-exclamation-triangle"></i><h4>NeoExam data unavailable</h4><p>${esc(error.message)}</p><button type="button" class="nb-ml-cta-btn" data-neoexam-retry>Retry</button></div>`);
+  }
+}
+
+function _renderNeoExamActiveSection() {
+  const active = document.querySelector(".nb-neoexam-subtabs button.active")?.dataset.neoexamSection || "overview";
+  if (active === "overview") _renderNeoExamOverview();
+  if (active === "subjects") void _renderNeoExamSubjects();
+  if (active === "common") void _renderNeoExamCommon();
+  if (active === "analytics") _renderNeoExamAnalytics();
+  if (active === "improvement") void _renderNeoExamImprovement();
+}
+
+function _renderNeoExamOverview() {
+  const el = document.getElementById("neoExamOverviewContent");
+  if (!el || !_neoExamOverview) return;
+  const overview = _neoExamOverview.overview;
+  if (!overview || (!overview.generatedPapers && !overview.evaluatedPapers)) {
+    el.innerHTML = `
+      <div class="nb-ml-empty-block">
+        <i class="bi bi-file-earmark-text"></i>
+        <h4>No evaluated examinations yet</h4>
+        <p>Generate and evaluate a NeoExam paper to populate this performance section.</p>
+        <a href="/htmls/question-paper_generator-ai/ai-generate.html" class="nb-ml-cta-btn">Open NeoExam</a>
+      </div>`;
+    return;
+  }
+
+  const subjectRows = overview.subjectPerformance.map(item => `
+    <div class="nb-ml-analytics-row">
+      <div class="nb-ml-analytics-label"><strong>${esc(item.subject)}</strong><span>${item.evaluatedPapers} evaluated paper${item.evaluatedPapers === 1 ? "" : "s"}</span></div>
+      <div class="nb-ml-analytics-bar-wrap"><div class="nb-ml-analytics-bar" style="width:${item.averagePercentage ?? 0}%;background:${(item.averagePercentage ?? 0) >= 75 ? "#10b981" : (item.averagePercentage ?? 0) >= 55 ? "#d97706" : "#ef4444"}"></div></div>
+      <span class="nb-ml-analytics-pct">${item.averagePercentage === null ? "–" : `${item.averagePercentage}%`}</span>
+    </div>`).join("");
+
+  el.innerHTML = `
+    <div class="nb-neoexam-summary-grid">
+      <div class="nb-ml-analytics-stat"><strong>${overview.evaluatedPapers}</strong><span>Evaluated Papers</span></div>
+      <div class="nb-ml-analytics-stat"><strong>${overview.averagePercentage === null ? "–" : `${overview.averagePercentage}%`}</strong><span>Average Percentage</span></div>
+      <div class="nb-ml-analytics-stat"><strong>${overview.totalQuestions}</strong><span>Questions Evaluated</span></div>
+      <div class="nb-ml-analytics-stat"><strong>${overview.identifiedMistakes}</strong><span>Identified Mistakes</span></div>
+    </div>
+    <div class="nb-neoexam-status-grid">
+      <div><strong>${overview.correctAnswers}</strong><span>Correct</span></div>
+      <div><strong>${overview.partiallyCorrectAnswers}</strong><span>Partial</span></div>
+      <div><strong>${overview.incorrectAnswers}</strong><span>Incorrect</span></div>
+      <div><strong>${overview.unansweredQuestions}</strong><span>Unanswered</span></div>
+      <div><strong>${overview.reviewRequiredAnswers}</strong><span>Review Required</span></div>
+      <div><strong>${overview.generatedPapers}</strong><span>Generated Only</span></div>
+    </div>
+    <h3 class="nb-ml-sub-heading mt-4">Subject Performance</h3>
+    <div class="nb-ml-analytics-bars">${subjectRows || "<p class='nb-ml-empty-text'>No subject data for this filter.</p>"}</div>
+    <h3 class="nb-ml-sub-heading mt-4">Recent Examination History</h3>
+    <div class="nb-neoexam-history">
+      ${overview.recentPapers.map(paper => `
+        <a class="nb-neoexam-history-row" href="/htmls/question-paper_generator-ai/ai-generate.html?paperId=${encodeURIComponent(paper.paperId)}">
+          <div><strong>${esc(paper.title || paper.subject)}</strong><span>${esc(paper.subject)} · ${esc(paper.chapter)} · ${esc(paper.date || "Date unavailable")}</span></div>
+          <b>${paper.percentage}%</b>
+        </a>`).join("")}
+    </div>`;
+}
+
+async function _renderNeoExamSubjects() {
+  const el = document.getElementById("neoExamSubjectsContent");
+  if (!el) return;
+  el.innerHTML = `<p class="nb-ml-loading-text"><span class="nb-ml-spinner-sm"></span> Loading mistake books…</p>`;
+  try {
+    const subject = document.getElementById("neoExamSubjectFilter")?.value || "all";
+    const params = _neoExamFilters({ limit: "100", sort: "recent" });
+    if (subject !== "all") params.set("subject", subject);
+    const data = await _neoExamRequest(`/api/learning/neoexam/mistakes?${params}`);
+    if (!data.mistakes.length) {
+      el.innerHTML = `<div class="nb-ml-empty-block"><i class="bi bi-check2-circle"></i><h4>No MistakeBook entries found</h4><p>No identifiable mistakes matched the current filters.</p></div>`;
+      return;
+    }
+    const subjects = [...new Set(data.mistakes.map(mistake => mistake.subject))].sort();
+    el.innerHTML = subjects.map(subjectName => {
+      const entries = data.mistakes.filter(mistake => mistake.subject === subjectName);
+      const chapters = [...new Set(entries.map(entry => entry.chapter))].sort();
+      return `
+        <article class="nb-neoexam-mistakebook">
+          <header><div><h3>${esc(subjectName)} MistakeBook</h3><span>${entries.length} identified mistake${entries.length === 1 ? "" : "s"}</span></div></header>
+          ${chapters.map(chapter => {
+            const chapterEntries = entries.filter(entry => entry.chapter === chapter);
+            const categories = [...new Set(chapterEntries.map(entry => entry.category))].sort();
+            return `<div class="nb-neoexam-chapter-group">
+              <h4>${esc(chapter)} <span>${chapterEntries.length}</span></h4>
+              ${categories.map(category => `<span class="nb-neoexam-category-tag">${esc(category)} · ${chapterEntries.filter(entry => entry.category === category).length}</span>`).join("")}
+              ${chapterEntries.slice(0, 6).map(entry => _neoExamMistakeCard(entry)).join("")}
+            </div>`;
+          }).join("")}
+        </article>`;
+    }).join("");
+  } catch (error) {
+    el.innerHTML = `<p class="nb-ml-error-text">${esc(error.message)}</p>`;
+  }
+}
+
+function _neoExamMistakeCard(entry) {
+  return `
+    <article class="nb-neoexam-mistake-card">
+      <header>
+        <span class="nb-neoexam-mistake-status">${esc(entry.category)}</span>
+        ${entry.repeated ? '<span class="nb-neoexam-repeat-badge">Repeated occurrence</span>' : '<span class="nb-neoexam-repeat-badge">First/ungrouped occurrence</span>'}
+      </header>
+      <h4>Q${entry.questionNumber || "?"} · ${esc(entry.title || entry.subject)}</h4>
+      ${entry.question ? `<p class="nb-neoexam-question">${esc(entry.question)}</p>` : ""}
+      ${entry.detectedAnswer ? `<p><strong>Detected answer:</strong> ${esc(entry.detectedAnswer)}</p>` : ""}
+      ${entry.whatWasCorrect ? `<p><strong>What was correct:</strong> ${esc(entry.whatWasCorrect)}</p>` : ""}
+      ${entry.whatWasMissing ? `<p><strong>What was missing:</strong> ${esc(entry.whatWasMissing)}</p>` : ""}
+      ${entry.rationale ? `<p><strong>Evaluation:</strong> ${esc(entry.rationale)}</p>` : ""}
+      ${entry.modelAnswer ? `<div class="nb-neoexam-model-answer"><strong>Model answer:</strong> ${esc(entry.modelAnswer)}</div>` : ""}
+      <footer>
+        <span>${entry.marksAwarded}/${entry.maxMarks} marks · ${esc(entry.date || "Date unavailable")}</span>
+        <div>
+          ${entry.reviewRequired ? '<span class="nb-neoexam-review">Needs manual review</span>' : ""}
+          <button type="button" class="nb-neoexam-review-btn" data-mistake-review="${entry.mistakeId}" data-reviewed="${entry.personallyReviewed ? "true" : "false"}">
+            ${entry.personallyReviewed ? "Reviewed" : "Mark reviewed"}
+          </button>
+          <a href="/htmls/question-paper_generator-ai/ai-generate.html?paperId=${encodeURIComponent(entry.paperId)}">Open result</a>
+        </div>
+      </footer>
+    </article>`;
+}
+
+async function _renderNeoExamCommon(page = _neoExamMistakesPage) {
+  const el = document.getElementById("neoExamCommonContent");
+  if (!el) return;
+  el.innerHTML = `<p class="nb-ml-loading-text"><span class="nb-ml-spinner-sm"></span> Loading common mistake book…</p>`;
+  try {
+    const params = _neoExamFilters({
+      page: String(page),
+      limit: String(_neoExamMistakesLimit),
+      sort: "recent"
+    });
+    const search = document.getElementById("neoExamMistakeSearch")?.value.trim();
+    const chapter = document.getElementById("neoExamChapterFilter")?.value || "all";
+    const category = document.getElementById("neoExamCategoryFilter")?.value || "all";
+    if (search) params.set("search", search);
+    if (chapter !== "all") params.set("chapter", chapter);
+    if (category !== "all") params.set("category", category);
+    _neoExamMistakesResponse = await _neoExamRequest(`/api/learning/neoexam/mistakes?${params}`);
+    _neoExamMistakesPage = page;
+
+    const chapterFilter = document.getElementById("neoExamChapterFilter");
+    if (chapterFilter) {
+      const current = chapterFilter.value;
+      chapterFilter.innerHTML = `<option value="all">All Chapters</option>` +
+        (_neoExamMistakesResponse.chapters || []).map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+      if ([...chapterFilter.options].some(option => option.value === current)) chapterFilter.value = current;
+    }
+    const categoryFilter = document.getElementById("neoExamCategoryFilter");
+    if (categoryFilter) {
+      const current = categoryFilter.value;
+      categoryFilter.innerHTML = `<option value="all">All Categories</option>` +
+        (_neoExamMistakesResponse.categories || []).map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+      if ([...categoryFilter.options].some(option => option.value === current)) categoryFilter.value = current;
+    }
+
+    if (!_neoExamMistakesResponse.mistakes.length) {
+      el.innerHTML = `<div class="nb-ml-empty-block"><i class="bi bi-bookmark"></i><h4>No matching mistakes</h4><p>Try changing the subject, date or mistake filters.</p></div>`;
+    } else {
+      el.innerHTML = _neoExamMistakesResponse.mistakes.map(_neoExamMistakeCard).join("");
+    }
+    const pagination = _neoExamMistakesResponse.pagination;
+    document.getElementById("neoExamMistakesPage").textContent =
+      pagination.total ? `Page ${pagination.page} · ${pagination.total} entries` : "";
+    document.getElementById("neoExamMistakesPrev").classList.toggle("d-none", pagination.page <= 1);
+    document.getElementById("neoExamMistakesNext").classList.toggle("d-none", !pagination.hasMore);
+  } catch (error) {
+    el.innerHTML = `<p class="nb-ml-error-text">${esc(error.message)}</p>`;
+  }
+}
+
+function _renderNeoExamAnalytics() {
+  const el = document.getElementById("neoExamAnalyticsContent");
+  if (!el || !_neoExamOverview) return;
+  const overview = _neoExamOverview.overview;
+  if (!overview?.evaluatedPapers) {
+    el.innerHTML = `<div class="nb-ml-empty-block"><i class="bi bi-bar-chart"></i><h4>No examination analytics yet</h4><p>Evaluated papers are required to calculate trends and improvement comparisons.</p></div>`;
+    return;
+  }
+  const trend = overview.trend || [];
+  const width = 640;
+  const height = 220;
+  const left = 42;
+  const right = 16;
+  const top = 16;
+  const bottom = 42;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const points = trend.map((item, index) => ({
+    ...item,
+    x: trend.length === 1 ? left + plotWidth / 2 : left + (index / (trend.length - 1)) * plotWidth,
+    y: top + plotHeight - ((item.percentage || 0) / 100) * plotHeight
+  }));
+  const polyline = points.map(point => `${point.x},${point.y}`).join(" ");
+  const circles = points.map(point => `<circle cx="${point.x}" cy="${point.y}" r="5"><title>${esc(point.date || "Date unavailable")}: ${point.percentage}%</title></circle>`).join("");
+  const labels = points.filter((_, index) => index === 0 || index === points.length - 1).map(point =>
+    `<text x="${point.x}" y="${height - 14}" text-anchor="middle">${esc((point.date || "").slice(5))}</text>`).join("");
+
+  const chapterRows = (overview.chapterPerformance || []).slice(0, 12).map(item => `
+    <div class="nb-neoexam-chapter-row">
+      <div><strong>${esc(item.chapter)}</strong><span>${esc(item.subject)} · ${item.evaluatedPapers} paper${item.evaluatedPapers === 1 ? "" : "s"}</span></div>
+      <b>${item.averagePercentage === null ? "–" : `${item.averagePercentage}%`}</b>
+    </div>`).join("");
+
+  el.innerHTML = `
+    <div class="nb-neoexam-chart-card">
+      <h3>Examination Percentage Trend</h3>
+      <p>Chronological evaluated-paper percentages. Scores are not treated as proof of conceptual mastery.</p>
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Examination percentage trend">
+        <line x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}"></line>
+        ${[0, 25, 50, 75, 100].map(value => {
+          const y = top + plotHeight - (value / 100) * plotHeight;
+          return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="nb-neoexam-grid"></line><text x="${left - 8}" y="${y + 4}" text-anchor="end">${value}%</text>`;
+        }).join("")}
+        ${points.length ? `<polyline points="${polyline}" fill="none"></polyline>${circles}${labels}` : ""}
+      </svg>
+    </div>
+    <h3 class="nb-ml-sub-heading mt-4">Chapter Performance</h3>
+    <div class="nb-neoexam-chapter-list">${chapterRows || "<p class='nb-ml-empty-text'>No chapter data available.</p>"}</div>`;
+}
+
+async function _renderNeoExamImprovement() {
+  const el = document.getElementById("neoExamImprovementContent");
+  if (!el) return;
+  el.innerHTML = `<p class="nb-ml-loading-text"><span class="nb-ml-spinner-sm"></span> Calculating NeoImprovement…</p>`;
+  try {
+    const [recommendations, repeated] = await Promise.all([
+      _neoExamRequest("/api/learning/neoexam/recommendations"),
+      _neoExamRequest("/api/learning/neoexam/mistakes/repeated")
+    ]);
+    const cards = (recommendations.recommendations || []).map(item => `
+      <article class="nb-neoexam-recommendation">
+        <span>${esc(item.priority)} priority</span>
+        <h3>${esc(item.subject ? `${item.subject}${item.chapter ? ` · ${item.chapter}` : ""}` : "Mistake category")}</h3>
+        <p>${esc(item.evidence)}</p>
+        <strong>${esc(item.action)}</strong>
+      </article>`).join("");
+    const repeatedCards = (repeated.groups || []).map(group => `
+      <article class="nb-neoexam-recommendation">
+        <span>Repeated evidence</span>
+        <h3>${esc(group.subject)} · ${esc(group.chapter)}</h3>
+        <p>${group.occurrenceCount} occurrences across ${group.distinctPapers} papers. Category: ${esc(group.category)}.</p>
+        ${group.missingConcept ? `<strong>${esc(group.missingConcept)}</strong>` : ""}
+      </article>`).join("");
+    if (!cards && !repeatedCards) {
+      el.innerHTML = `<div class="nb-ml-empty-block"><i class="bi bi-arrow-up-right-circle"></i><h4>Not enough evidence yet</h4><p>Complete comparable examinations to receive evidence-based improvement priorities.</p></div>`;
+      return;
+    }
+    el.innerHTML = `${cards ? `<h3 class="nb-ml-sub-heading">Recommended revision priorities</h3><div class="nb-neoexam-recommendation-grid">${cards}</div>` : ""}
+      ${repeatedCards ? `<h3 class="nb-ml-sub-heading mt-4">Repeated mistake insights</h3><div class="nb-neoexam-recommendation-grid">${repeatedCards}</div>` : ""}`;
+  } catch (error) {
+    el.innerHTML = `<p class="nb-ml-error-text">${esc(error.message)}</p>`;
+  }
+}
+
+document.querySelectorAll(".nb-neoexam-subtabs button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".nb-neoexam-subtabs button").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    document.querySelectorAll(".nb-neoexam-section").forEach(section => section.classList.add("d-none"));
+    document.getElementById(`neoexam-${button.dataset.neoexamSection}`)?.classList.remove("d-none");
+    _renderNeoExamActiveSection();
+  });
+});
+
+for (const id of ["neoExamSubjectFilter", "neoExamDateFrom", "neoExamDateTo"]) {
+  document.getElementById(id)?.addEventListener("change", () => {
+    _neoExamLoaded = false;
+    void _loadNeoExamData();
+  });
+}
+document.getElementById("neoExamMistakeSearch")?.addEventListener("input", () => {
+  clearTimeout(window.__neoExamSearchTimer);
+  window.__neoExamSearchTimer = setTimeout(() => void _renderNeoExamCommon(1), 250);
+});
+document.getElementById("neoExamChapterFilter")?.addEventListener("change", () => void _renderNeoExamCommon(1));
+document.getElementById("neoExamCategoryFilter")?.addEventListener("change", () => void _renderNeoExamCommon(1));
+document.getElementById("neoExamMistakesPrev")?.addEventListener("click", () => void _renderNeoExamCommon(Math.max(1, _neoExamMistakesPage - 1)));
+document.getElementById("neoExamMistakesNext")?.addEventListener("click", () => void _renderNeoExamCommon(_neoExamMistakesPage + 1));
+document.addEventListener("click", async event => {
+  const retry = event.target.closest("[data-neoexam-retry]");
+  if (retry) {
+    _neoExamLoaded = false;
+    await _loadNeoExamData();
+  }
+  const reviewButton = event.target.closest("[data-mistake-review]");
+  if (reviewButton) {
+    const mistakeId = reviewButton.dataset.mistakeReview;
+    const reviewed = reviewButton.dataset.reviewed !== "true";
+    reviewButton.disabled = true;
+    try {
+      await _neoExamUpdateReview(mistakeId, reviewed);
+      reviewButton.dataset.reviewed = reviewed ? "true" : "false";
+      reviewButton.textContent = reviewed ? "Reviewed" : "Mark reviewed";
+      reviewButton.disabled = false;
+    } catch (error) {
+      console.error("my-learning: mistake review update failed", error);
+      reviewButton.disabled = false;
+    }
+  }
+});
 
 // ─── STUDY ROADMAP ─────────────────────────────────────────────────────────────
 

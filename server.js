@@ -9,6 +9,7 @@ import { sessionRouter } from './NeoBot/backend/routes/session.js';
 import { setupWebSocketProxy } from './NeoBot/backend/routes/proxy.js';
 import { initWsTicketStore } from './NeoBot/backend/routes/wsTicketStore.js';
 import { paperRouter } from './routes/paperRoutes.js';
+import { createNeoExamRouter } from './routes/neoExamRoutes.js';
 import { createLeaderboardRouter } from './routes/leaderboardRoutes.js';
 import { neobookRouter } from './routes/neobookRoutes.js';
 import { createAiUsageRouter } from './routes/aiUsageRoutes.js';
@@ -1488,6 +1489,9 @@ app.use('/api/ai-usage', createAiUsageRouter());
 
 // Mount NeoBranium Question Paper & Answer Sheet Evaluation router
 app.use('/api/paper', paperRouter);
+
+// Owner-scoped NeoExam analytics for My Learning
+app.use('/api/learning/neoexam', createNeoExamRouter({ firestore: db }));
 
 // Mount NeoBranium Public Leaderboard & Student Profile router
 app.use('/api', createLeaderboardRouter({ db }));

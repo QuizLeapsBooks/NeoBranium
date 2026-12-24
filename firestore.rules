@@ -254,6 +254,13 @@ service cloud.firestore {
         allow write: if false; // Admin SDK only
       }
 
+      // NeoExam mistake review preferences are backend-derived user state.
+      // Marks and classifications remain immutable; clients can only read their own status.
+      match /neoexam_mistake_reviews/{mistakeId} {
+        allow read: if isOwner(userId);
+        allow write: if false; // Admin SDK only
+      }
+
       // ── NeoCalender: Tasks sub-collection ─────────────────────────────────
       // Users may read and write their own tasks with strict schema, ownership,
       // and field value validation (title, status, priority, bounds).
