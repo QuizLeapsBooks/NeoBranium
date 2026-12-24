@@ -11,6 +11,7 @@ import {
   syncStudentPublicProfile
 } from '../services/leaderboardService.js';
 import { submitVerifiedQuiz } from '../services/quizVerificationService.js';
+import { recordLearningActivity } from '../services/learningActivityService.js';
 
 export function createLeaderboardRouter({ db }) {
   const router = express.Router();
@@ -232,6 +233,28 @@ export function createLeaderboardRouter({ db }) {
       if (!outcome.success) {
         const statusCode = outcome.code === 'RATE_LIMITED' ? 429 : 400;
         return res.status(statusCode).json(outcome);
+      }
+
+      try {
+        await recordLearningActivity({
+          uid: req.uid,
+          requestingUid: req.uid,
+          identityVerified: req.isGuest !== true,
+          source: 'verified_quiz',
+          type: 'quiz.completed',
+          sourceRequestId: outcome.attemptId,
+          metadata: {
+            quizId: outcome.canonicalQuizId,
+            scoreCorrect: outcome.score,
+            scoreTotal: outcome.totalQuestions,
+            scorePercent: outcome.accuracy,
+            evidence: 'server_verified'
+          }
+        });
+      } catch (activityError) {
+        console.error('[Learning Activity] Verified quiz event synchronization failed.', {
+          code: activityError?.code || 'unknown'
+        });
       }
 
       return res.json(outcome);

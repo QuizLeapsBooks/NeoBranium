@@ -12,13 +12,11 @@
 import { auth, db } from "./auth.js";
 import {
   collection,
-  getDocs,
-  query,
-  where
+  getDocs
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 
 /** Minimum quiz attempts before a chapter can appear in the analysis */
-const MIN_ATTEMPTS = 1;
+const MIN_ATTEMPTS = 3;
 /** Score percentage below which a chapter is considered weak */
 const WEAK_THRESHOLD = 60;
 /** Score percentage above which a chapter shows improvement */
@@ -83,7 +81,7 @@ function parseScore(raw) {
  */
 export function analyseWeaknesses(records) {
   if (!records || records.length === 0) {
-    return { weakTopics: [], improvingTopics: [], strongTopics: [], insufficientData: true };
+    return { weakTopics: [], improvingTopics: [], strongTopics: [], insufficientTopics: [], insufficientData: true };
   }
 
   // Group by subject + chapter, preserving chronological order for trend analysis
@@ -102,6 +100,7 @@ export function analyseWeaknesses(records) {
   const weakTopics = [];
   const improvingTopics = [];
   const strongTopics = [];
+  const insufficientTopics = [];
 
   Object.values(grouped).forEach(topic => {
     const { attempts, subject, chapter } = topic;
@@ -131,13 +130,18 @@ export function analyseWeaknesses(records) {
       reason: buildReason(avgScore, latestScore, attempts.length, improvingTrend)
     };
 
-    // Classify into appropriate category so no attempt is ever silently dropped
+    if (attempts.length < MIN_ATTEMPTS) {
+      entry.reason = `Only ${attempts.length} verified attempt${attempts.length === 1 ? '' : 's'} recorded; more evidence is needed before identifying a consistent gap.`;
+      insufficientTopics.push(entry);
+      return;
+    }
+
     if (avgScore < WEAK_THRESHOLD || decliningTrend) {
       weakTopics.push(entry);
     } else if (improvingTrend && latestScore >= WEAK_THRESHOLD) {
       improvingTopics.push(entry);
     } else {
-      // Scores >= WEAK_THRESHOLD (steady, proficient, or mastered)
+      // Repeated quiz performance is evidence of consistency, not mastery.
       strongTopics.push(entry);
     }
   });
@@ -152,7 +156,8 @@ export function analyseWeaknesses(records) {
     weakTopics,
     improvingTopics,
     strongTopics,
-    insufficientData: totalCategorised === 0
+    insufficientTopics,
+    insufficientData: totalCategorised === 0 && insufficientTopics.length === 0
   };
 }
 
@@ -160,8 +165,8 @@ function buildReason(avg, latest, attempts, improving) {
   if (improving) return `Score improved to ${latest}% — keep practising!`;
   if (avg < 40) return `Average score ${avg}% across ${attempts} attempt${attempts > 1 ? "s" : ""} — this topic needs focused revision.`;
   if (avg < WEAK_THRESHOLD) return `Average score ${avg}% — below the target of 60%. Review chapter notes and retry.`;
-  if (avg >= IMPROVING_THRESHOLD) return `Solid mastery with ${avg}% average across ${attempts} attempt${attempts > 1 ? "s" : ""}.`;
-  return `Average score ${avg}% across ${attempts} attempt${attempts > 1 ? "s" : ""} — good foundation.`;
+  if (avg >= IMPROVING_THRESHOLD) return `Consistent quiz performance at ${avg}% across ${attempts} attempts.`;
+  return `Average score ${avg}% across ${attempts} verified attempts; continue reviewing and practising.`;
 }
 
 // ─── Firestore loader ─────────────────────────────────────────────────────────
@@ -185,6 +190,8 @@ export async function loadQuizRecordsForAnalysis(user) {
       if (!day.quizCompleted && details.length === 0) return;
 
       details.forEach((quiz, i) => {
+        if (!quiz || typeof quiz !== "object") return;
+        if (quiz.serverVerified !== true && quiz.verified !== true) return;
         const scoreParsed = parseScore(quiz.score);
         records.push({
           id: `${dayDoc.id}-${i}`,
@@ -200,30 +207,6 @@ export async function loadQuizRecordsForAnalysis(user) {
     });
   } catch (err) {
     console.warn("weakness-analysis: failed to load mentor_calendar", err);
-  }
-
-  // 2. Secondary fallback: quiz_results collection
-  try {
-    const qSnap = await getDocs(query(
-      collection(db, "quiz_results"),
-      where("userId", "==", user.uid)
-    ));
-    qSnap.forEach((docSnap, i) => {
-      const data = docSnap.data();
-      const dateStr = data.timestamp?.toDate ? data.timestamp.toDate().toISOString().slice(0, 10) : (data.date || "recent");
-      records.push({
-        id: `qz-${docSnap.id}-${i}`,
-        date: dateStr,
-        quizId: data.quizId || "quiz",
-        title: data.quizTitle || data.title || "Practice Quiz",
-        subject: detectSubject(data),
-        chapter: detectChapter(data),
-        scoreParsed: parseScore(data.score),
-        rawScore: data.score
-      });
-    });
-  } catch (qErr) {
-    // Best-effort fallback
   }
 
   records.sort((a, b) => String(a.date).localeCompare(String(b.date)));

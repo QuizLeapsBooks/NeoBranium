@@ -25,19 +25,14 @@ test('AI usage dashboard is private, authenticated, and reads only persisted usa
 
 test('chatbot quiz context retains recent results without a composite index query', () => {
   const server = read('server.js');
-  const queryStart = server.indexOf("const calSnap = await db");
-  const queryEnd = server.indexOf('const recentQuizzes = [];', queryStart);
-  const query = server.slice(queryStart, queryEnd);
-  assert.match(query, /\.where\('date', '>=', sinceStr\)[\s\S]*\.orderBy\('date', 'desc'\)[\s\S]*\.limit\(32\)/);
-  assert.match(query, /\.where\('date', '<=', throughStr\)/);
-  assert.doesNotMatch(query, /\.where\('quizCompleted'/);
-  assert.match(server, /getQuizContextDateRange\(\)/);
-  assert.match(server, /if \(day\.quizCompleted !== true\) return;/);
-  const profileStart = server.indexOf('// ── Fetch student learning profile');
-  const profileEnd = server.indexOf('// Build system prompt based on task', profileStart);
-  const profileContext = server.slice(profileStart, profileEnd);
-  assert.match(profileContext, /catch \(profileErr\)/);
-  assert.match(profileContext, /profile fetch failure must never break the chat/);
+  const contextService = read('services/studentLearningContext.js');
+  assert.match(contextService, /\.where\('date', '>=', from\)[\s\S]*\.where\('date', '<=', to\)[\s\S]*\.orderBy\('date', 'desc'\)[\s\S]*\.limit\(MAX_QUERY_DAYS\)/);
+  assert.match(contextService, /getQuizContextDateRange\(now\)/);
+  assert.match(contextService, /day\.quizCompleted !== true/);
+  assert.doesNotMatch(contextService, /\.where\('quizCompleted'/);
+  assert.match(server, /feature: 'chatbot',\s+topic: message/);
+  assert.match(server, /formatStudentLearningContext\(studentLearningContext\)/);
+  assert.match(server, /Student learning context is unavailable/);
 });
 
 test('dashboard quiz history queries avoid the quizCompleted/date composite index', () => {

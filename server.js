@@ -41,7 +41,12 @@ import { createNeoLearnMessageHandlers } from './neolearn-message-handler.js';
 import { createNeoLearnImpressionHandlers } from './neolearn-impression-handler.js';
 import { validateAIImage } from './utils/paperSecurity.js';
 import { requestNeoLensImageAnalysis } from './utils/neolensGemini.js';
-import { getQuizContextDateRange } from './utils/quizContextDateRange.js';
+import {
+    buildStudentLearningContext,
+    formatStudentLearningContext
+} from './services/studentLearningContext.js';
+import { getLearningRecommendations } from './services/learningRecommendationService.js';
+import { recordLearningActivity } from './services/learningActivityService.js';
 import { createAiConversationHandler } from './ai-conversation-handler.js';
 import { createAiUploadHandler } from './ai-upload-handler.js';
 import {
@@ -67,6 +72,29 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 startAiUsagePersistence();
+
+async function persistLearningActivity(req, { source, type, metadata = {}, sourceRequestId } = {}) {
+    if (!req.uid || req.isGuest === true) return false;
+    try {
+        await recordLearningActivity({
+            uid: req.uid,
+            requestingUid: req.uid,
+            identityVerified: true,
+            source,
+            type,
+            sourceRequestId: sourceRequestId || req.get('Idempotency-Key')?.trim() || req.id || crypto.randomUUID(),
+            metadata
+        });
+        return true;
+    } catch (error) {
+        console.error('[Learning Activity] Could not synchronize an activity.', {
+            source,
+            type,
+            code: error?.code || 'unknown'
+        });
+        return false;
+    }
+}
 
 // This service runs behind a single trusted hosting proxy in production.
 // Keep the hop count aligned with the Render deployment topology.
@@ -507,53 +535,20 @@ app.post('/api/chat', requireAuth, createAiUsageMiddleware({ feature: req => req
         // Save updated memory asynchronously (don't block the request)
         saveUserMemory(secureUserId, memory).catch(err => console.error("Memory track error:", err));
 
-        // ── Fetch student learning profile from Firestore (non-blocking, best-effort) ──
-        // Uses the server-side Admin SDK (db = admin Firestore), so it bypasses client rules.
-        // We only read: display name, target class, preferred subject, and a
-        // lightweight quiz summary (last 5 attempts from mentor_calendar).
-        let studentProfile = null;
+        // Context reads are owner-scoped and best-effort; unavailable learning data
+        // must not prevent the student from receiving a regular chat response.
+        let studentLearningContext = null;
         if (req.uid && task !== 'paper_generation') {
             try {
-                const profileDoc = await db.collection('users').doc(req.uid).get();
-                if (profileDoc.exists) {
-                    const pd = profileDoc.data();
-                    studentProfile = {
-                        name: pd.fname || pd.username || memory.name || null,
-                        targetClass: pd.targetClass || '10',
-                        preferredSubject: pd.preferredSubject || null
-                    };
-                }
-
-                // Load last 5 quiz-completion day records for brief performance context
-                const { from: sinceStr, to: throughStr } = getQuizContextDateRange();
-
-                const calSnap = await db
-                    .collection('mentor_calendar')
-                    .doc(req.uid)
-                    .collection('days')
-                    .where('date', '>=', sinceStr)
-                    .where('date', '<=', throughStr)
-                    .orderBy('date', 'desc')
-                    .limit(32)
-                    .get();
-
-                const recentQuizzes = [];
-                calSnap.forEach(dayDoc => {
-                    const day = dayDoc.data();
-                    if (day.quizCompleted !== true) return;
-                    (day.quizDetails || []).forEach(q => {
-                        if (recentQuizzes.length < 5) {
-                            recentQuizzes.push(`${q.title || q.quizId || 'quiz'} (${q.score || '?'})`);
-                        }
-                    });
+                studentLearningContext = await buildStudentLearningContext(req.uid, {
+                    requestingUid: req.uid,
+                    feature: 'chatbot',
+                    topic: message
                 });
-
-                if (recentQuizzes.length > 0 && studentProfile) {
-                    studentProfile.recentQuizzes = recentQuizzes;
-                }
             } catch (profileErr) {
-                // Non-fatal: profile fetch failure must never break the chat
-                console.warn('[AI] Could not load student profile for context:', profileErr.message);
+                console.warn('[AI] Student learning context is unavailable.', {
+                    code: profileErr?.code || 'unknown'
+                });
             }
         }
 
@@ -600,19 +595,8 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
                     : 'You are a helpful learning assistant.';
         }
 
-        // Build personalised student context for injection into user message
-        let personalContext = '';
-        if (studentProfile) {
-            const namePart = studentProfile.name ? `Student name: ${studentProfile.name}. ` : (memory.name ? `Student name: ${memory.name}. ` : '');
-            const classPart = studentProfile.targetClass ? `Class: ${studentProfile.targetClass}. ` : '';
-            const subjPart = studentProfile.preferredSubject && studentProfile.preferredSubject !== 'all' ? `Preferred subject: ${studentProfile.preferredSubject}. ` : '';
-            const quizPart = studentProfile.recentQuizzes?.length
-                ? `Recent quiz attempts (last 30 days): ${studentProfile.recentQuizzes.join('; ')}. `
-                : '';
-            personalContext = `[STUDENT PROFILE — use this silently to personalise your response]\n${namePart}${classPart}${subjPart}${quizPart}\n`;
-        } else if (memory.name) {
-            personalContext = `The student's name is ${memory.name}. `;
-        }
+        const personalContext = formatStudentLearningContext(studentLearningContext) ||
+            (memory.name ? `The student's name is ${memory.name}. ` : '');
 
         // Build Gemini request content. Gemini uses "model" instead of "assistant".
         const systemContent = `${systemIdentity} ${queryContext}`;
@@ -746,6 +730,10 @@ app.post('/api/blackboard/analyze-selection', requireAuth, requireAccountAuth, c
     try {
         validateSelectionMetadata(req.body?.selection);
         const result = await requestHandwritingRecognition({ imageBase64: req.body?.imageBase64, mimeType: req.body?.mimeType, selectedText: req.body?.selectedText, subject: req.body?.subject, requestedFormat: req.body?.requestedFormat, customQuestion: req.body?.customQuestion, apiKey: process.env.GEMINI_API_KEY, model: HANDWRITING_MODEL, fallbackModels: HANDWRITING_FALLBACK_MODELS, fallbackApiKey: groqApiKey, fallbackModel: GROQ_MODEL, fallbackVisionModel: process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b', signal: req.backendSignal, onProviderAttempt: attempt => recordAiProviderAttempt(req, attempt) });
+        await persistLearningActivity(req, {
+            source: 'neoboard',
+            type: 'neoboard.analysis.completed'
+        });
         res.json({ success: true, result });
     } catch (error) {
         if (res.headersSent || req.backendSignal.aborted) return;
@@ -773,12 +761,34 @@ app.post('/api/gemini-solve', requireAuth, createAiUsageMiddleware({ feature: AI
         base64 = validatedImage.cleanBase64;
         mimeType = validatedImage.verifiedMimeType;
 
+        let studentLearningContext = '';
+        try {
+            const context = await buildStudentLearningContext(req.uid, {
+                requestingUid: req.uid,
+                feature: 'neolens'
+            });
+            studentLearningContext = formatStudentLearningContext(context);
+        } catch (contextError) {
+            console.warn('[AI] NeoLens learning context is unavailable.', {
+                code: contextError?.code || 'unknown'
+            });
+        }
+
         let resultText;
         try {
             ({ resultText } = await requestNeoLensImageAnalysis({
                 apiKey: geminiApiKey,
                 model: GEMINI_VISION_MODEL,
-                prompt: "You are NeoLens, an AI tutor for Indian school students (CBSE/NCERT standards) from NeoBranium by Aevorin.\n\nA student has uploaded a question image. Your job:\n1. Identify and clearly state the question from the image (correct any OCR or image quality errors).\n2. Solve it accurately. Match the explanation length to the complexity — give a short direct answer for simple questions, and a clear step-by-step explanation only when the problem genuinely requires it for a student to understand.\n3. Use simple, student-friendly language. Avoid filler phrases, unnecessary repetition, and restating the same conclusion multiple times.\n4. Do NOT use LaTeX markup (no $...$, no \\\\frac). Use plain text and Unicode math symbols only (√, ×, ÷, ², ³, °, π, ½).\n5. If the user explicitly asks about the introduction or creator of NeoLens/NeoBranium, state that NeoBranium is by Aevorin, 'Aevorin' has no literal dictionary meaning and stands for 'Advancing Every Vision of Research Into Newness', and the platform is created and managed by a single human, Shubham Singh. Never volunteer this information unless specifically asked.",
+                prompt: `You are NeoLens, an AI tutor for Indian school students (CBSE/NCERT standards) from NeoBranium by Aevorin.
+
+A student has uploaded a question image. Your job:
+1. Identify and clearly state the question from the image (correct any OCR or image quality errors).
+2. Solve it accurately. Match the explanation length to the complexity — give a short direct answer for simple questions, and a clear step-by-step explanation only when the problem genuinely requires it for a student to understand.
+3. Use simple, student-friendly language. Avoid filler phrases, unnecessary repetition, and restating the same conclusion multiple times.
+4. Do NOT use LaTeX markup (no $...$, no \\frac). Use plain text and Unicode math symbols only (√, ×, ÷, ², ³, °, π, ½).
+5. If the user explicitly asks about the introduction or creator of NeoLens/NeoBranium, state that NeoBranium is by Aevorin, 'Aevorin' has no literal dictionary meaning and stands for 'Advancing Every Vision of Research Into Newness', and the platform is created and managed by a single human, Shubham Singh. Never volunteer this information unless specifically asked.
+
+${studentLearningContext}`,
                 base64,
                 mimeType,
                 signal: req.backendSignal,
@@ -824,6 +834,10 @@ app.post('/api/gemini-solve', requireAuth, createAiUsageMiddleware({ feature: AI
 
         // Increment quota tracked by UID-based middleware (req.quotaInfo is set by solverQuota)
         // Session-based counter removed — UID quota is cross-device and bypass-proof.
+        await persistLearningActivity(req, {
+            source: 'neolens',
+            type: 'doubt.attempted'
+        });
         res.json({
             success: true,
             result: resultText
@@ -999,6 +1013,15 @@ Return ONLY a valid JSON object with this exact structure (no markdown fences, n
                 : 0,
             explanation: String(q.explanation || '').slice(0, 1000)
         }));
+
+        await persistLearningActivity(req, {
+            source: 'neolens',
+            type: 'quiz.generated',
+            metadata: {
+                topic: String(parsed.topic || parsed.title || '').slice(0, 120),
+                evidence: 'generated_quiz'
+            }
+        });
 
         // Only increment quota on success — handled by UID middleware (req.quotaInfo)
         // Session-based counter removed — UID quota is cross-device and bypass-proof.
@@ -1439,6 +1462,20 @@ const getHealthPayload = () => ({
 // Health check endpoints (supports both NeoBranium /api/health and /health keep-alive pings)
 app.get('/api/health', (req, res) => {
     res.json(getHealthPayload());
+});
+
+app.get('/api/learning/recommendations', requireAuth, requireAccountAuth, async (req, res) => {
+    try {
+        const recommendations = await getLearningRecommendations(req.uid, {
+            requestingUid: req.uid
+        });
+        res.json({ success: true, ...recommendations });
+    } catch (error) {
+        console.error('[Learning Recommendations] Request failed.', {
+            code: error?.code || 'unknown'
+        });
+        res.status(500).json({ success: false, error: 'Could not load learning recommendations.' });
+    }
 });
 
 app.get('/health', (req, res) => {

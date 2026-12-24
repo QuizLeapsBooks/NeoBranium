@@ -51,6 +51,7 @@ import {
 } from '../services/neobookQuizService.js';
 import { generateFlashcards, reviewFlashcard } from '../services/neobookFlashcardService.js';
 import { generateStudyGuide } from '../services/neobookStudyGuideService.js';
+import { recordLearningActivity } from '../services/learningActivityService.js';
 import { generateMindMap, generateMindMapChildren } from '../services/neobookMindMapService.js';
 import { getAudioProviderStatus, validateAudioConfig, makeAudioEpisodeId, audioChunks, runAudioEpisode, signedAudioUrl } from '../services/neobookAudioService.js';
 import {
@@ -1269,6 +1270,27 @@ neobookRouter.post('/notebooks/:notebookId/chats/:chatId/messages', chatRateLimi
       batch.set(db.collection('neobook_chats').doc(chatId), updateChat, { merge: true });
 
       await batch.commit();
+    }
+
+    if (req.identity.uid && req.isGuest !== true) {
+      try {
+        await recordLearningActivity({
+          uid: req.identity.uid,
+          requestingUid: req.identity.uid,
+          identityVerified: true,
+          source: 'neobook',
+          type: 'neobook.answer.completed',
+          sourceRequestId: assistantMsgId,
+          metadata: {
+            activityId: chatId,
+            evidence: retrievedChunks.length ? 'source_grounded' : 'general_answer'
+          }
+        });
+      } catch (activityError) {
+        console.error('[Learning Activity] NeoBook answer event synchronization failed.', {
+          code: activityError?.code || 'unknown'
+        });
+      }
     }
 
     return res.json({

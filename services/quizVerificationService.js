@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import admin from 'firebase-admin';
 import { syncStudentPublicProfile, clearLeaderboardCache } from './leaderboardService.js';
@@ -289,6 +290,7 @@ export async function submitVerifiedQuiz(db, userId, payload = {}) {
   const resolvedTitle = String(title || scoreResult.canonicalQuizId.replace(/[-_]/g, ' ')).slice(0, 100);
 
   const quizEntry = {
+    attemptId: randomUUID(),
     quizId: scoreResult.canonicalQuizId,
     title: resolvedTitle,
     score: `${scoreResult.score}/${scoreResult.totalQuestions}`,
@@ -346,6 +348,7 @@ export async function submitVerifiedQuiz(db, userId, payload = {}) {
   return {
     success: true,
     verified: true,
+    attemptId: quizEntry.attemptId,
     score: scoreResult.score,
     totalQuestions: scoreResult.totalQuestions,
     accuracy: scoreResult.accuracy,

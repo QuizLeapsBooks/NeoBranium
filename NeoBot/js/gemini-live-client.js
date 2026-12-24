@@ -22,6 +22,7 @@ export class GeminiLiveClient {
     this.instructionOverride = options.systemInstruction || null;
     this.tokenProvider = options.tokenProvider || null;
     this.backendUrlOverride = options.backendUrl || null;
+    this.learningFeature = options.learningFeature || 'neobot_live';
     this.onToolCall = options.onToolCall || (() => {});
     this.tools = options.tools || [];
 
@@ -83,7 +84,8 @@ export class GeminiLiveClient {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${idToken}`
-        }
+        },
+        body: JSON.stringify({ learningFeature: this.learningFeature })
       });
 
       const rawText = await response.text();
@@ -189,7 +191,9 @@ export class GeminiLiveClient {
     const rawModel = sessionData.model || '';
     const model = supportedLiveModels.has(rawModel) ? rawModel : 'gemini-3.8-live';
     const voice = this.voiceOverride || sessionData.voice || 'Puck';
-    const systemInstruction = this.instructionOverride || sessionData.systemInstruction || 'You are NeoBranium AI by Aevorin, an intelligent learning assistant. If directly asked for an introduction, who created/manages this platform, or what Aevorin means: state that NeoBranium is by Aevorin, Aevorin has no literal dictionary meaning and stands for "Advancing Every Vision of Research Into Newness", and the platform is created and managed by a single human, Shubham Singh. Never volunteer this information unless specifically asked.';
+    const systemInstruction = this.instructionOverride
+      ? `${this.instructionOverride}${sessionData.learningContext ? `\n\n${sessionData.learningContext}` : ''}`
+      : sessionData.systemInstruction || 'You are NeoBranium AI by Aevorin, an intelligent learning assistant. If directly asked for an introduction, who created/manages this platform, or what Aevorin means: state that NeoBranium is by Aevorin, Aevorin has no literal dictionary meaning and stands for "Advancing Every Vision of Research Into Newness", and the platform is created and managed by a single human, Shubham Singh. Never volunteer this information unless specifically asked.';
 
     const setupPayload = {
       setup: {

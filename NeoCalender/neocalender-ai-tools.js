@@ -12,6 +12,7 @@ import * as service from './neocalender-service.js';
 import { getRoutineTextModel } from '../gemini-models.js';
 import { fetchWithRetry } from '../utils/backendRequestProtection.js';
 import { normalizeGeminiUsage } from '../services/aiUsageTracker.js';
+import { recordLearningActivity } from '../services/learningActivityService.js';
 
 /**
  * Tool definitions exposed to Gemini function calling.
@@ -597,6 +598,27 @@ export async function executeNeoCalenderTool(uid, toolName, args = {}) {
     case 'completeFocusSession': {
       if (!args.sessionId) return { success: false, error: 'sessionId is required' };
       const session = await service.completeFocusSession(uid, args.sessionId, args);
+      if (session.status === 'completed' && Number(session.actualMinutes) > 0) {
+        try {
+          await recordLearningActivity({
+            uid,
+            requestingUid: uid,
+            identityVerified: true,
+            source: 'neocalender',
+            type: 'study.session.completed',
+            sourceRequestId: session.id,
+            metadata: {
+              sessionId: session.id,
+              durationMinutes: Number(session.actualMinutes),
+              evidence: 'user_reported_duration'
+            }
+          });
+        } catch (activityError) {
+          console.error('[Learning Activity] AI-completed focus session synchronization failed.', {
+            code: activityError?.code || 'unknown'
+          });
+        }
+      }
       return {
         success: true,
         message: `Great job! Focus session completed (${session.actualMinutes} minutes recorded).`,

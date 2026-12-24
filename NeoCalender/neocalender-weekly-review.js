@@ -12,6 +12,7 @@ export class NeoCalenderWeeklyReview {
     this.app = app;
     this.api = app.api;
     this.reviewData = null;
+    this.recommendationData = null;
     this.isLoading = true;
   }
 
@@ -24,7 +25,18 @@ export class NeoCalenderWeeklyReview {
   async loadData() {
     this.isLoading = true;
     try {
-      this.reviewData = await this.api.getWeeklyReview();
+      const [reviewResult, recommendationResult] = await Promise.allSettled([
+        this.api.getWeeklyReview(),
+        this.api.getStudyRecommendations()
+      ]);
+      if (reviewResult.status === 'rejected') throw reviewResult.reason;
+      this.reviewData = reviewResult.value;
+      if (recommendationResult.status === 'fulfilled') {
+        this.recommendationData = recommendationResult.value;
+      } else {
+        this.recommendationData = null;
+        console.error('[NeoCalender Weekly Review] Study recommendations unavailable:', recommendationResult.reason);
+      }
     } catch (err) {
       console.error('[NeoCalender Weekly Review] Load error:', err);
     } finally {
@@ -48,6 +60,7 @@ export class NeoCalenderWeeklyReview {
 
     const { period, tasks, habits, goals, focus } = this.reviewData || {};
     const totalFocusHours = ((focus?.weekMinutes || 0) / 60).toFixed(1);
+    const scheduleSuggestions = this.recommendationData?.scheduleSuggestions || [];
 
     this.container.innerHTML = `
       <div class="nc-review-header d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -107,6 +120,21 @@ export class NeoCalenderWeeklyReview {
           </button>
         </div>
       ` : ''}
+
+      <div class="p-4 rounded-3 border bg-card mb-4">
+        <h6 class="fw-bold mb-2"><i class="bi bi-lightbulb text-warning me-2"></i>Study recommendations</h6>
+        <p class="text-secondary small">Based on verified quiz results and your active goals. Nothing is added to your calendar until you choose an action.</p>
+        ${scheduleSuggestions.length ? `
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+            ${scheduleSuggestions.map((suggestion, index) => `
+              <li class="d-flex justify-content-between align-items-center gap-2 border-top pt-2">
+                <span class="small">${this.escapeHtml(suggestion.title)} <span class="text-secondary">${this.escapeHtml(suggestion.reason)}</span></span>
+                <button class="btn btn-outline-primary btn-sm flex-shrink-0" data-study-suggestion="${index}">Add to tasks</button>
+              </li>
+            `).join('')}
+          </ul>
+        ` : '<p class="text-muted small mb-0">No study recommendations are available from the current verified activity and goal data.</p>'}
+      </div>
 
       <!-- Detailed Insights Grid -->
       <div class="row g-4">
@@ -174,6 +202,28 @@ export class NeoCalenderWeeklyReview {
         }
       });
     }
+
+    this.container.querySelectorAll('[data-study-suggestion]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const index = Number(button.dataset.studySuggestion);
+        const suggestion = this.recommendationData?.scheduleSuggestions?.[index];
+        if (!suggestion) return;
+        button.disabled = true;
+        try {
+          await this.api.createTask({
+            title: suggestion.title,
+            category: 'Study & Academics',
+            priority: 'medium',
+            status: 'pending'
+          });
+          button.textContent = 'Added';
+        } catch (error) {
+          console.error('[NeoCalender Weekly Review] Could not add study task:', error);
+          button.disabled = false;
+          button.textContent = 'Retry';
+        }
+      });
+    });
   }
 
   escapeHtml(str) {

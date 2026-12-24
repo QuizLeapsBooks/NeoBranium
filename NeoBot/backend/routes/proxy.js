@@ -18,6 +18,7 @@ import {
   settleGuestNeoBotAiTokens,
   settleUserAiTokens
 } from '../../../services/aiQuotaService.js';
+import { recordLearningActivity } from '../../../services/learningActivityService.js';
 
 const LIVE_SESSION_MAX_MS = 30 * 60 * 1000;
 const LIVE_QUOTA_RESERVATION_TTL_MS = 35 * 60 * 1000;
@@ -267,6 +268,7 @@ export function setupWebSocketProxy(server) {
     const usageStartedAt = Date.now();
     let geminiOpened = false;
     let usageFinalized = false;
+    let userInputObserved = false;
     let clientToProviderFrameBytes = 0;
     let providerToClientFrameBytes = 0;
     let clientEstimatedTokens = 0;
@@ -341,6 +343,14 @@ export function setupWebSocketProxy(server) {
 
     // Forward messages: Client -> Gemini
     clientWs.on('message', (data, isBinary) => {
+      if (!isBinary) {
+        try {
+          const message = JSON.parse(data.toString('utf8'));
+          if (message.realtimeInput || message.clientContent) userInputObserved = true;
+        } catch {
+          // Non-JSON frames are forwarded without inspecting their content.
+        }
+      }
       const estimatedTokens = estimateLiveFrameTokens(data);
       if (estimatedSessionTokens() + estimatedTokens > quotaReservation.reservedTokens) {
         clientWs.close(4429, 'AI usage limit reached');
@@ -409,6 +419,24 @@ export function setupWebSocketProxy(server) {
       console.log(`[WS Proxy] uid=${uid} disconnected (${code}: ${reason.toString() || 'no reason'})`);
       const completedNormally = code === 1000 && geminiOpened;
       finalizeUsage(completedNormally ? 'success' : 'cancelled', completedNormally ? null : 'client_disconnected');
+      if (completedNormally && userInputObserved && !isGuest) {
+        void recordLearningActivity({
+          uid,
+          requestingUid: uid,
+          identityVerified: true,
+          source: decoded.learningFeature || 'neobot_live',
+          type: 'study.session.completed',
+          sourceRequestId: requestId,
+          metadata: {
+            durationMinutes: Math.round((Date.now() - usageStartedAt) / 60_000),
+            evidence: 'live_user_input'
+          }
+        }).catch(error => {
+          console.error('[Learning Activity] Live session event synchronization failed.', {
+            code: error?.code || 'unknown'
+          });
+        });
+      }
       cleanup();
     });
 

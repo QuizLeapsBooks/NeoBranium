@@ -382,6 +382,10 @@ class NeoCalenderApi {
     return res.review || {};
   }
 
+  async getStudyRecommendations() {
+    return this.request('/study-recommendations');
+  }
+
   // ── AI ASSISTANT ────────────────────────────────────────────────────────
 
   async askAI(message, history = []) {

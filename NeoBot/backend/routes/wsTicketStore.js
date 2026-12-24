@@ -23,7 +23,7 @@ const TICKET_TTL_MS = 60 * 1000;         // 60-second TTL
 const TICKET_TTL_S  = 60;                 // Redis EX value (integer seconds)
 const REDIS_PREFIX  = 'wsticket:';        // Redis key namespace
 
-// In-memory fallback store: ticket → { uid, isGuest, expiresAt }
+// In-memory fallback store: ticket → { uid, isGuest, learningFeature, expiresAt }
 const inMemoryStore = new Map();
 
 /**
@@ -56,15 +56,19 @@ export function initWsTicketStore(client) {
  * @param {{ uid: string, isGuest?: boolean }} options
  * @returns {Promise<string>} Single-use URL-safe ticket
  */
-export async function issueWsTicket({ uid, isGuest = false }) {
+export async function issueWsTicket({ uid, isGuest = false, learningFeature = 'neobot_live' }) {
   if (!uid || typeof uid !== 'string') {
     throw new Error('Valid UID required to issue WebSocket connection ticket');
+  }
+  if (!['neobot_live', 'neoboard'].includes(learningFeature)) {
+    throw new TypeError('Unsupported learning context feature for WebSocket ticket.');
   }
 
   const ticket = crypto.randomBytes(32).toString('base64url');
   const payload = JSON.stringify({
     uid,
     isGuest: Boolean(isGuest),
+    learningFeature,
     expiresAt: Date.now() + TICKET_TTL_MS
   });
 
@@ -83,6 +87,7 @@ export async function issueWsTicket({ uid, isGuest = false }) {
   inMemoryStore.set(ticket, {
     uid,
     isGuest: Boolean(isGuest),
+    learningFeature,
     expiresAt: Date.now() + TICKET_TTL_MS
   });
   return ticket;
@@ -143,6 +148,9 @@ function _buildIdentity(entry) {
   return {
     uid: entry.uid,
     isGuest: entry.isGuest,
+    learningFeature: ['neobot_live', 'neoboard'].includes(entry.learningFeature)
+      ? entry.learningFeature
+      : 'neobot_live',
     firebase: { sign_in_provider: entry.isGuest ? 'anonymous' : 'standard' }
   };
 }

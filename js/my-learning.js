@@ -20,7 +20,7 @@
 import { auth, db } from "./auth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import {
-  collection, getDocs, limit, query, where, orderBy
+  collection, getDocs, limit, query, orderBy
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 
 import { buildWeaknessReport } from "./weakness-analysis.js";
@@ -152,10 +152,13 @@ async function _loadAllData() {
 
     calSnap.forEach(dayDoc => {
       const day = dayDoc.data();
-      recordsMap.set(dayDoc.id, day);
-      if (day.visited || day.quizCompleted) activeSet.add(dayDoc.id);
+      const verifiedQuizzes = (Array.isArray(day.quizDetails) ? day.quizDetails : [])
+        .filter(quiz => quiz && typeof quiz === "object" &&
+          (quiz.serverVerified === true || quiz.verified === true));
+      recordsMap.set(dayDoc.id, { ...day, visited: false, quizCompleted: verifiedQuizzes.length > 0 });
+      if (verifiedQuizzes.length > 0) activeSet.add(dayDoc.id);
 
-      (Array.isArray(day.quizDetails) ? day.quizDetails : []).forEach((quiz, i) => {
+      verifiedQuizzes.forEach((quiz, i) => {
         const scoreParsed = parseScore(quiz.score);
         _quizRecords.push({
           id: `${dayDoc.id}-${i}`,
@@ -166,35 +169,11 @@ async function _loadAllData() {
           chapter: detectChapter(quiz),
           scoreParsed,
           rawScore: quiz.score,
-          completedAt: quiz.completedAt
+          completedAt: quiz.completedAt,
+          verified: true
         });
       });
     });
-
-    // 2. Fetch quiz_results collection fallback to ensure all attempts are accounted for
-    try {
-      const qSnap = await getDocs(query(
-        collection(db, "quiz_results"),
-        where("userId", "==", _user.uid)
-      ));
-      qSnap.forEach((docSnap, i) => {
-        const data = docSnap.data();
-        const dateStr = data.timestamp?.toDate ? data.timestamp.toDate().toISOString().slice(0, 10) : (data.date || "recent");
-        _quizRecords.push({
-          id: `qz-${docSnap.id}-${i}`,
-          date: dateStr,
-          quizId: data.quizId || "quiz",
-          title: data.quizTitle || data.title || "Practice Quiz",
-          subject: detectSubject(data),
-          chapter: detectChapter(data),
-          scoreParsed: parseScore(data.score),
-          rawScore: data.score,
-          completedAt: dateStr
-        });
-      });
-    } catch (qErr) {
-      // Best-effort fallback
-    }
 
     _quizRecords.sort((a, b) => String(a.date).localeCompare(String(b.date)));
     _streak = calculateStreak(recordsMap);
@@ -398,8 +377,23 @@ async function _renderWeaknesses() {
 
   try {
     const { report, recordCount } = await buildWeaknessReport(_user, _quizRecords);
+    let studyRecommendations = [];
+    try {
+      const backendUrl = document.querySelector('meta[name="backend-url"]')?.content?.trim() ||
+        (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+          ? 'http://localhost:3000'
+          : 'https://neobranium.onrender.com');
+      const response = await fetch(`${backendUrl}/api/learning/recommendations`, {
+        headers: { Authorization: `Bearer ${await _user.getIdToken()}` }
+      });
+      if (!response.ok) throw new Error(`Recommendations request failed (${response.status}).`);
+      const result = await response.json();
+      studyRecommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
+    } catch (recommendationError) {
+      console.error('my-learning: learning recommendations unavailable', recommendationError);
+    }
 
-    if (recordCount === 0) {
+    if (recordCount === 0 && studyRecommendations.length === 0) {
       el.innerHTML = `
         <div class="nb-ml-empty-block">
           <i class="bi bi-compass"></i>
@@ -411,6 +405,22 @@ async function _renderWeaknesses() {
     }
 
     let html = "";
+
+    if (studyRecommendations.length > 0) {
+      html += `<h3 class="nb-ml-sub-heading"><i class="bi bi-lightbulb-fill" style="color:#f59e0b"></i> Recommended next steps</h3>
+        <div class="nb-ml-weakness-grid">
+          ${studyRecommendations.map(item => `
+            <div class="nb-ml-weak-card">
+              <div class="nb-ml-weak-head">
+                <span class="nb-ml-weak-subject">${esc(item.subject || "Study goal")}</span>
+                <span class="nb-ml-recent-score">${item.attempts ? `${esc(item.attempts)} verified attempts` : ""}</span>
+              </div>
+              <strong>${esc(item.topic)}</strong>
+              <p>${esc(item.action)}</p>
+            </div>
+          `).join("")}
+        </div>`;
+    }
 
     if (report.weakTopics.length > 0) {
       html += `<h3 class="nb-ml-sub-heading"><i class="bi bi-exclamation-triangle-fill" style="color:#f59e0b"></i> Topics Needing Attention (${report.weakTopics.length})</h3>
@@ -427,10 +437,17 @@ async function _renderWeaknesses() {
     }
 
     if (report.strongTopics.length > 0) {
-      html += `<h3 class="nb-ml-sub-heading mt-4"><i class="bi bi-check-circle-fill" style="color:#6d28d9"></i> Strong Topics (${report.strongTopics.length})</h3>
+      html += `<h3 class="nb-ml-sub-heading mt-4"><i class="bi bi-check-circle-fill" style="color:#6d28d9"></i> Consistent quiz performance (${report.strongTopics.length})</h3>
         <div class="nb-ml-weakness-grid">
           ${report.strongTopics.map(t => _weakCard(t, "strong")).join("")}
         </div>`;
+    }
+
+    if (report.insufficientTopics?.length > 0) {
+        html += `<h3 class="nb-ml-sub-heading mt-4"><i class="bi bi-info-circle-fill" style="color:#64748b"></i> More evidence needed (${report.insufficientTopics.length})</h3>
+          <div class="nb-ml-weakness-grid">
+            ${report.insufficientTopics.map(t => _weakCard(t, "insufficient")).join("")}
+          </div>`;
     }
 
     el.innerHTML = html;
@@ -444,7 +461,8 @@ function _weakCard(topic, type) {
   const colorMap = {
     weak:      { border: "rgba(239,68,68,.3)",  bg: "rgba(239,68,68,.07)",   icon: "#ef4444" },
     improving: { border: "rgba(16,185,129,.3)", bg: "rgba(16,185,129,.07)",  icon: "#10b981" },
-    strong:    { border: "rgba(99,102,241,.3)", bg: "rgba(99,102,241,.07)",  icon: "#6366f1" }
+    strong:    { border: "rgba(99,102,241,.3)", bg: "rgba(99,102,241,.07)",  icon: "#6366f1" },
+    insufficient: { border: "rgba(100,116,139,.3)", bg: "rgba(100,116,139,.07)", icon: "#64748b" }
   };
   const c = colorMap[type];
   const trendIcon = topic.improvingTrend ? "bi-arrow-up-short" : topic.decliningTrend ? "bi-arrow-down-short" : "bi-dash";

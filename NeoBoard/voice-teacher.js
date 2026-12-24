@@ -63,6 +63,7 @@ export class VoiceTeacher {
       if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); return; }
       this.audio.mediaStream = stream;
       this.client = new GeminiLiveClient({
+        learningFeature: 'neoboard',
         tokenProvider: () => this.auth.currentUser?.getIdToken() || user.getIdToken(),
         systemInstruction: `${teacherGuidance}\n\nCURRENT BOARD CONTEXT (JSON): ${ctx}`,
         tools: [declaration],

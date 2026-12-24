@@ -242,6 +242,18 @@ service cloud.firestore {
         allow write: if false; // Admin SDK only
       }
 
+      // Learning events and aggregates are authored by the trusted backend.
+      // A student may read only their own history; clients cannot forge progress.
+      match /learning_activity_events/{eventId} {
+        allow read: if isOwner(userId);
+        allow write: if false; // Admin SDK only
+      }
+
+      match /learning_activity_daily/{date} {
+        allow read: if isOwner(userId);
+        allow write: if false; // Admin SDK only
+      }
+
       // ── NeoCalender: Tasks sub-collection ─────────────────────────────────
       // Users may read and write their own tasks with strict schema, ownership,
       // and field value validation (title, status, priority, bounds).

@@ -4,14 +4,23 @@ Scope: Phases 2–6 only. Referral, plan, subscription, payment, and monetizatio
 
 **Evidence labels:** “Verified” reflects the repository audit dated 11 November 2026; recommendations are proposed design, not existing behavior. The audit did not inspect deployed services, live Firebase data, or provider dashboards.
 
+## Ecosystem integration update (24 December 2026)
+
+The existing `buildStudentLearningContext` service remains UID-owner-checked and bounded. Chatbot, NeoBot Live, NeoLens, NeoBoard, NeoCalendar and Study Tracking now select feature-specific context. Quiz entries are included only when their stored attempt is marked verified; learning activity is distinguished from evidence of mastery. Context omits identifying profile fields and treats stored data as context, not instructions. NeoBook remains source-grounded and retains its separate usage reservation/settlement path.
+
+An additive backend-written activity stream now covers successful NeoLens doubt attempts and generated quizzes, verified quiz completions, NeoBoard analyses, authenticated NeoBook answers, completed calendar goals/focus sessions, and normally closed Live sessions with observed student input. It stores bounded metadata only (no prompts, transcripts, images, source chunks, or generated answer text). An idempotent Firestore transaction writes each event and its per-UTC-day aggregate together, with bounded retries. Private event history expires after 180 days through Firestore TTL; daily counters remain. Users may read their own events and aggregates, but direct client writes are denied.
+
+Study Tracking now uses verified attempts, requires at least three repeated quiz attempts before labeling a topic as a consistent gap, and avoids calling quiz performance “mastery.” The authenticated recommendations endpoint combines verified quiz outcomes and active calendar goals. NeoCalendar displays these suggestions and adds a task only after the student explicitly clicks “Add to tasks”; schedules are not changed automatically. NeoLearn remains isolated from private learning context and study history.
+
+These are repository changes and automated tests only. No Firebase rules/index/TTL deployment, production service deployment, live provider test, Firebase Emulator test, migration, or live-data verification has been performed. If all bounded Firestore retries fail, the route logs the event-sync failure; quiz and calendar source records remain authoritative, but standalone activity events such as a NeoLens attempt may not be recoverable.
+
 ## 1. Existing Architecture — Short Summary
 
 **Verified**
 
 - `server.js` is the primary Express entry point. Its AI routes cover Gemini chat, vision/doubt solving, NeoLens quiz/practice, board analysis, and paper workflows; Groq backs board chat/rephrase and handwriting fallback. Gemini Live token and WebSocket proxy routes are in `NeoBot/backend/routes/session.js` and `NeoBot/backend/routes/proxy.js`. ElevenLabs serves TTS.
 - Defaults in `gemini-models.js` include Gemini 3.5 Flash Lite (routine/paper), Gemini 3.8 Flash (vision/handwriting), and Gemini 3.8 Live. Groq defaults to `llama-3.3-70b-versatile`; deployed overrides are unknown.
-- Only NeoBook currently records provider token usage. `services/neobookAiService.js` and the related quiz/study-guide/mind-map services use provider metadata when present and character-count estimates otherwise. `routes/neobookRoutes.js` reserves and settles token budgets through `services/neobookLimitService.js` and persists chats/messages and learning artifacts.
-- Other inference routes do not persist usage. `js/ai-history-sdk.js` and `/api/ai/conversations*` persist optional UI history, not model usage.
+- The November 2026 audit below predates the shared AI usage tracker. Current inference routes use the common usage lifecycle and durable persistence; NeoBook continues to use its native reservation/settlement ledger so token usage is not double-counted. `js/ai-history-sdk.js` and `/api/ai/conversations*` remain optional conversation history, not usage accounting.
 - Existing AI-related Firebase data includes `ai_quotas/{uid}`, historical `aiboard_sessions/{uid}` (AI Board runtime writes were removed in Phase 4; existing documents were not deleted), NeoBook’s `neobook_usage/{identityKey_date}` and `neobook_token_reservations/{id}`, NeoBook chats/messages/artifacts, and paper collections. Paper data has a bounded in-memory fallback and best-effort Firestore persistence (`services/paperService.js`).
 - Root concurrency limits are process-local (shared 24; text 12; vision 8; streams 6; TTS 4); the board session queue and several fallback stores are also in memory. Provider timeouts/cancellation are handled by `utils/backendRequestProtection.js`, but primary POST calls are not retried. Root route quotas are charged before validation/provider success.
 - The audit reports Firestore rules deny client writes to quota and NeoBook data; Admin SDK is used for server-side accounting. The dashboard should preserve server-side ownership checks and not grant clients direct usage writes.

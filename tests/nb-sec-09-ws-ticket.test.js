@@ -46,6 +46,19 @@ describe('NB-SEC-09: WebSocket Ticket Store Security & Token Removal', () => {
     assert.strictEqual(user.firebase.sign_in_provider, 'anonymous');
   });
 
+  it('binds an allowlisted learning context feature to a single-use ticket', async () => {
+    const ticket = await issueWsTicket({
+      uid: 'board_user_123',
+      learningFeature: 'neoboard'
+    });
+    const user = await consumeWsTicket(ticket);
+    assert.strictEqual(user.learningFeature, 'neoboard');
+    await assert.rejects(
+      issueWsTicket({ uid: 'board_user_123', learningFeature: 'other' }),
+      /Unsupported learning context feature/
+    );
+  });
+
   it('requires a valid UID when issuing tickets', async () => {
     await assert.rejects(async () => issueWsTicket({ uid: '' }), /Valid UID required/);
     await assert.rejects(async () => issueWsTicket({ uid: null }), /Valid UID required/);

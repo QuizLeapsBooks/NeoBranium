@@ -13,6 +13,8 @@ import { processNeoCalenderAIRequest, executeNeoCalenderTool } from './neocalend
 import { createAiUsageMiddleware, AI_FEATURES } from '../services/aiUsageTracker.js';
 import { neocalenderQuota } from '../middleware/quotaByUID.js';
 import { getRoutineTextModel } from '../gemini-models.js';
+import { getLearningRecommendations } from '../services/learningRecommendationService.js';
+import { recordLearningActivity } from '../services/learningActivityService.js';
 
 export const neocalenderRouter = express.Router();
 
@@ -27,6 +29,19 @@ const neocalenderAiLimiter = rateLimit({
 
 // Apply auth to all /api/neocalender endpoints
 neocalenderRouter.use(requireAuth, requireAccountAuth);
+
+// GET /api/neocalender/study-recommendations
+neocalenderRouter.get('/study-recommendations', async (req, res) => {
+  try {
+    const recommendations = await getLearningRecommendations(req.uid, {
+      requestingUid: req.uid
+    });
+    res.json({ success: true, ...recommendations });
+  } catch (error) {
+    console.error('[NeoCalender] study recommendations failed:', error?.code || 'unknown');
+    res.status(500).json({ success: false, error: 'Could not load study recommendations.' });
+  }
+});
 
 // ── TASKS ─────────────────────────────────────────────────────────────────
 
@@ -381,7 +396,26 @@ neocalenderRouter.post('/goals', async (req, res) => {
 // PUT /api/neocalender/goals/:id
 neocalenderRouter.put('/goals/:id', async (req, res) => {
   try {
+    const previousGoal = await service.getGoal(req.uid, req.params.id);
+    if (!previousGoal) return res.status(404).json({ success: false, error: 'Goal not found' });
     const goal = await service.updateGoal(req.uid, req.params.id, req.body || {});
+    if (previousGoal.status !== 'completed' && goal.status === 'completed') {
+      try {
+        await recordLearningActivity({
+          uid: req.uid,
+          requestingUid: req.uid,
+          identityVerified: req.isGuest !== true,
+          source: 'neocalender',
+          type: 'goal.completed',
+          sourceRequestId: req.params.id,
+          metadata: { goalId: req.params.id, evidence: 'calendar_goal_status' }
+        });
+      } catch (activityError) {
+        console.error('[Learning Activity] Goal completion event synchronization failed.', {
+          code: activityError?.code || 'unknown'
+        });
+      }
+    }
     res.json({ success: true, goal });
   } catch (err) {
     console.error('[NeoCalender] updateGoal error:', err);
@@ -484,6 +518,27 @@ neocalenderRouter.post('/focus/start', async (req, res) => {
 neocalenderRouter.post('/focus/complete/:id', async (req, res) => {
   try {
     const session = await service.completeFocusSession(req.uid, req.params.id, req.body || {});
+    if (session.status === 'completed' && Number(session.actualMinutes) > 0) {
+      try {
+        await recordLearningActivity({
+          uid: req.uid,
+          requestingUid: req.uid,
+          identityVerified: req.isGuest !== true,
+          source: 'neocalender',
+          type: 'study.session.completed',
+          sourceRequestId: session.id,
+          metadata: {
+            sessionId: session.id,
+            durationMinutes: Number(session.actualMinutes),
+            evidence: 'user_reported_duration'
+          }
+        });
+      } catch (activityError) {
+        console.error('[Learning Activity] Focus session event synchronization failed.', {
+          code: activityError?.code || 'unknown'
+        });
+      }
+    }
     res.json({ success: true, session });
   } catch (err) {
     console.error('[NeoCalender] completeFocus error:', err);
