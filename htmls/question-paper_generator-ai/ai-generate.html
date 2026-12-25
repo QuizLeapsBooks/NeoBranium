@@ -237,6 +237,15 @@
 
       <!-- Question Paper Results Container -->
       <section id="resultArea" class="results-container" hidden aria-labelledby="paperResultsTitle">
+        <div id="evaluationJobStatus" hidden role="status" aria-live="polite" style="margin: 0 0 1rem; padding: 1rem; border-radius: 0.75rem; background: var(--surface-secondary, rgba(127, 127, 127, 0.08));">
+          <div class="grading-animation" aria-hidden="true">
+            <span class="grading-teacher">👩‍🏫</span>
+            <div class="grading-copy"><span class="copy-lines"></span><span class="copy-check">✓</span><span class="copy-check second">✓</span></div>
+            <span class="grading-pencil">✏️</span><span class="grading-sparkle">✦</span>
+          </div>
+          <span id="evaluationJobStatusText"></span>
+          <button id="evaluationRetryBtn" class="btn btn-secondary" type="button" hidden style="margin-left: 0.75rem;">Retry evaluation</button>
+        </div>
         <div class="results-header">
           <h2 id="paperResultsTitle" class="results-title">
             <span>📄</span> Generated Question Paper
@@ -305,7 +314,11 @@
         </div>
 
         <div id="uploadEvaluationProgress" style="display: none; margin-top: 1.25rem; text-align: center;">
-          <div class="loading-spinner" style="width: 32px; height: 32px;"></div>
+          <div class="grading-animation" aria-hidden="true">
+            <span class="grading-teacher">👩‍🏫</span>
+            <div class="grading-copy"><span class="copy-lines"></span><span class="copy-check">✓</span><span class="copy-check second">✓</span></div>
+            <span class="grading-pencil">✏️</span><span class="grading-sparkle">✦</span>
+          </div>
           <div id="evalProgressText" style="font-weight: 600; font-size: 0.95rem; margin-top: 0.5rem;">Scanning handwriting & evaluating steps...</div>
         </div>
       </div>

@@ -34,9 +34,14 @@ import {
   getPaperRecord,
   saveModelAnswersRecord,
   getModelAnswersRecord,
+  getEvaluationJob,
+  saveEvaluationJob,
+  claimEvaluationJob,
+  updateEvaluationJob,
   acquireUserJobLock,
   generatePaperId
 } from './services/paperService.js';
+import { createBoundedTaskQueue } from './utils/boundedTaskQueue.js';
 
 // ─── 1. Curriculum and Syllabus Boundaries ─────────────────────────────────────
 
@@ -430,6 +435,57 @@ test('paperAuth keeps a signed guest session valid when the client IP changes', 
   assert.equal(nextCalled, true);
   assert.equal(req.uid, 'guest:session-id-that-is-long-enough-12345');
   assert.equal(req.isGuest, true);
+});
+
+test('Evaluation jobs preserve progress timings and enforce owner isolation', async () => {
+  const jobId = `nb_e_${'a'.repeat(32)}`;
+  await saveEvaluationJob({
+    jobId,
+    paperId: generatePaperId(),
+    ownerUid: 'job-owner',
+    status: 'queued',
+    stage: 'upload_received',
+    timingsMs: { imageValidation: 12 }
+  });
+  await updateEvaluationJob(jobId, 'job-owner', {
+    status: 'processing',
+    stage: 'reading_and_evaluating',
+    timingsMs: { modelEvaluation: 345 }
+  });
+  const job = await getEvaluationJob(jobId, 'job-owner');
+  assert.deepEqual(job.timingsMs, { imageValidation: 12, modelEvaluation: 345 });
+  await assert.rejects(getEvaluationJob(jobId, 'another-student'), { code: 'FORBIDDEN' });
+  const duplicateClaim = await claimEvaluationJob({
+    jobId,
+    paperId: job.paperId,
+    ownerUid: 'job-owner',
+    status: 'queued',
+    stage: 'upload_received'
+  });
+  assert.equal(duplicateClaim.claimed, false);
+});
+
+test('Evaluation task queue bounds concurrency and rejects overload', async () => {
+  let releaseFirst;
+  const firstTask = new Promise(resolve => { releaseFirst = resolve; });
+  let secondFinished = false;
+  let finishSecond;
+  const secondTask = new Promise(resolve => { finishSecond = resolve; });
+  const queue = createBoundedTaskQueue({ concurrency: 1, maxQueued: 1 });
+  assert.equal(queue.enqueue(() => firstTask), true);
+  assert.equal(queue.enqueue(async () => {
+    secondFinished = true;
+    finishSecond();
+  }), true);
+  assert.equal(queue.enqueue(async () => {}), false);
+  assert.equal(queue.activeCount, 1);
+  assert.equal(queue.pendingCount, 1);
+
+  releaseFirst();
+  await secondTask;
+  assert.equal(secondFinished, true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(queue.activeCount, 0);
 });
 
 test('AI image validator checks signature and size', () => {

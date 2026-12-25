@@ -282,6 +282,7 @@ export function createAiUsageMiddleware({
   provider = null,
   model = null,
   skipTokenBudget = false,
+  skipUsageTracking = false,
   quotaService = {
     consumeGuestChatQuota,
     consumeGuestOtherAiQuota,
@@ -335,6 +336,7 @@ export function createAiUsageMiddleware({
         return next();
       } else if (
         !skipTokenBudget &&
+        !skipUsageTracking &&
         identityVerified &&
         requestFeature !== AI_FEATURES.GEMINI_LIVE
       ) {
@@ -358,6 +360,8 @@ export function createAiUsageMiddleware({
         res.setHeader('X-AI-Token-Limit', String(quotaReservation.limit));
         res.setHeader('X-AI-Token-Remaining', String(quotaReservation.remainingTokens));
       }
+
+      if (skipUsageTracking) return next();
 
       let responseBody = null;
       let settlementPromise = null;

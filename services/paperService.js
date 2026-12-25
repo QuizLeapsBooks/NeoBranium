@@ -14,6 +14,7 @@ const MAX_CACHED_PAPER_RECORDS = 500;
 const memoryPaperStore = new Map();
 const memoryModelAnswerStore = new Map();
 const memoryEvaluationStore = new Map();
+const memoryEvaluationJobStore = new Map();
 
 // Active generation/evaluation job locks to prevent duplicate submissions
 const activeUserJobs = new Set();
@@ -185,16 +186,102 @@ export async function saveEvaluationRecord(paperId, ownerUid, evaluationData) {
     evaluatedAt: new Date().toISOString()
   };
 
-  setBoundedMapEntry(memoryEvaluationStore, paperId, record, MAX_CACHED_PAPER_RECORDS);
-
   if (db) {
     try {
       await db.collection('paper_evaluations').doc(paperId).set(record);
     } catch (err) {
-      console.warn('[PaperService] Firestore evaluation save error:', err.message);
+      console.error('[PaperService] Firestore evaluation save error:', err.message);
+      throw err;
     }
   }
 
+  setBoundedMapEntry(memoryEvaluationStore, paperId, record, MAX_CACHED_PAPER_RECORDS);
+  return record;
+}
+
+export async function getEvaluationJob(jobId, requesterUid) {
+  let record = getAndRefresh(memoryEvaluationJobStore, jobId);
+
+  if (db) {
+    const snapshot = await db.collection('paper_evaluation_jobs').doc(jobId).get();
+    record = snapshot.exists ? snapshot.data() : null;
+    if (record) setBoundedMapEntry(memoryEvaluationJobStore, jobId, record, MAX_CACHED_PAPER_RECORDS);
+  }
+
+  if (!record) {
+    const error = new Error('Evaluation job not found.');
+    error.status = 404;
+    error.code = 'EVALUATION_JOB_NOT_FOUND';
+    throw error;
+  }
+  if (record.ownerUid !== requesterUid) {
+    const error = new Error('Access denied: You do not have permission to view this evaluation.');
+    error.status = 403;
+    error.code = 'FORBIDDEN';
+    throw error;
+  }
+  return record;
+}
+
+export async function saveEvaluationJob(job) {
+  if (!job?.jobId || !job?.paperId || !job?.ownerUid) {
+    throw new Error('Invalid evaluation job: jobId, paperId, and ownerUid are required.');
+  }
+  const record = { ...job, updatedAt: new Date().toISOString() };
+
+  if (db) {
+    await db.collection('paper_evaluation_jobs').doc(job.jobId).set(record, { merge: true });
+  }
+  setBoundedMapEntry(memoryEvaluationJobStore, job.jobId, record, MAX_CACHED_PAPER_RECORDS);
+  return record;
+}
+
+export async function claimEvaluationJob(job) {
+  if (!job?.jobId || !job?.paperId || !job?.ownerUid) {
+    throw new Error('Invalid evaluation job: jobId, paperId, and ownerUid are required.');
+  }
+  const record = { ...job, updatedAt: new Date().toISOString() };
+
+  if (!db) {
+    const existing = memoryEvaluationJobStore.get(job.jobId);
+    if (existing && ['queued', 'processing', 'completed'].includes(existing.status)) {
+      return { claimed: false, job: existing };
+    }
+    setBoundedMapEntry(memoryEvaluationJobStore, job.jobId, record, MAX_CACHED_PAPER_RECORDS);
+    return { claimed: true, job: record };
+  }
+
+  const reference = db.collection('paper_evaluation_jobs').doc(job.jobId);
+  const claim = await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(reference);
+    if (snapshot.exists) {
+      const existing = snapshot.data();
+      if (['queued', 'processing', 'completed'].includes(existing.status)) {
+        return { claimed: false, job: existing };
+      }
+    }
+    transaction.set(reference, record);
+    return { claimed: true, job: record };
+  });
+  setBoundedMapEntry(memoryEvaluationJobStore, job.jobId, claim.job, MAX_CACHED_PAPER_RECORDS);
+  return claim;
+}
+
+export async function updateEvaluationJob(jobId, ownerUid, updates) {
+  const existing = await getEvaluationJob(jobId, ownerUid);
+  const record = {
+    ...existing,
+    ...updates,
+    timingsMs: updates.timingsMs
+      ? { ...(existing.timingsMs || {}), ...updates.timingsMs }
+      : existing.timingsMs || {},
+    updatedAt: new Date().toISOString()
+  };
+
+  if (db) {
+    await db.collection('paper_evaluation_jobs').doc(jobId).set(record, { merge: true });
+  }
+  setBoundedMapEntry(memoryEvaluationJobStore, jobId, record, MAX_CACHED_PAPER_RECORDS);
   return record;
 }
 

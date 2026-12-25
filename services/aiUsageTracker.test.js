@@ -150,6 +150,39 @@ test('guest AI middleware exposes its server-enforced remaining allowance', asyn
   assert.equal(headers['X-AI-Quota-Remaining'], '3');
 });
 
+test('deferred AI usage middleware leaves provider tracking to the background worker', async () => {
+  const events = [];
+  const unsubscribe = subscribeToAiUsageEvents(event => events.push(event));
+  let reservationCalls = 0;
+  const quotaService = {
+    ...testQuotaService,
+    reserveUserAiTokens: async input => {
+      reservationCalls++;
+      return testQuotaService.reserveUserAiTokens(input);
+    }
+  };
+  try {
+    const req = { uid: 'verified-uid', isGuest: false, body: {} };
+    const res = new EventEmitter();
+    res.setHeader = () => {};
+    let nextCalled = false;
+    await createAiUsageMiddleware({
+      feature: AI_FEATURES.PAPER_EVALUATION,
+      route: '/api/paper/upload-evaluate',
+      skipTokenBudget: true,
+      skipUsageTracking: true,
+      quotaService
+    })(req, res, () => { nextCalled = true; });
+    res.emit('finish');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(nextCalled, true);
+    assert.equal(reservationCalls, 0);
+    assert.equal(events.length, 0);
+  } finally {
+    unsubscribe();
+  }
+});
+
 test('signed-in AI requests stop before the provider when the shared budget is exhausted', async () => {
   let handlerCalled = false;
   let reservationCalls = 0;

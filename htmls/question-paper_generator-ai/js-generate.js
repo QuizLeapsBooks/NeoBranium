@@ -33,6 +33,8 @@ let uploadedPages = []; // Array of { file, base64, mimeType, dataUrl, pageNumbe
 let pendingReads = 0;
 let uploadBytesPending = 0;
 let isCustomChapterActive = false;
+let evaluationPollPromise = null;
+let activeEvaluationJobId = null;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DOM Elements
@@ -88,6 +90,9 @@ const statAttempted = document.getElementById('statAttempted');
 const statNeedsReview = document.getElementById('statNeedsReview');
 const openMarksModalBtn = document.getElementById('openMarksModalBtn');
 const summaryViewModelAnswersBtn = document.getElementById('summaryViewModelAnswersBtn');
+const evaluationJobStatus = document.getElementById('evaluationJobStatus');
+const evaluationJobStatusText = document.getElementById('evaluationJobStatusText');
+const evaluationRetryBtn = document.getElementById('evaluationRetryBtn');
 
 const marksModal = document.getElementById('marksModal');
 const closeMarksModalBtn = document.getElementById('closeMarksModalBtn');
@@ -155,8 +160,10 @@ try {
 // ─────────────────────────────────────────────────────────────────────────────
 // API Configuration
 // ─────────────────────────────────────────────────────────────────────────────
-let guestOwnershipToken = null;
-let guestOwnershipExpiresAt = 0;
+const guestTokenStorageKey = 'neobranium:guest-ownership-token';
+const guestTokenExpiryStorageKey = 'neobranium:guest-ownership-token-expiry';
+let guestOwnershipToken = sessionStorage.getItem(guestTokenStorageKey);
+let guestOwnershipExpiresAt = Number(sessionStorage.getItem(guestTokenExpiryStorageKey)) || 0;
 
 function getApiBaseUrl() {
   const configured = document.querySelector('meta[name="paper-api-base"]')?.content?.trim()
@@ -197,6 +204,8 @@ async function getGuestOwnershipToken(baseUrl, retries = 2) {
       }
       guestOwnershipToken = result.guestOwnershipToken;
       guestOwnershipExpiresAt = Date.now() + Number(result.expiresInSeconds || 0) * 1000;
+      sessionStorage.setItem(guestTokenStorageKey, guestOwnershipToken);
+      sessionStorage.setItem(guestTokenExpiryStorageKey, String(guestOwnershipExpiresAt));
       return guestOwnershipToken;
     } catch (err) {
       lastError = err;
@@ -249,6 +258,8 @@ async function makeApiRequest(endpoint, payload, isRetry = false) {
   if (response.status === 401 && !headers.Authorization && !isRetry) {
     guestOwnershipToken = null;
     guestOwnershipExpiresAt = 0;
+    sessionStorage.removeItem(guestTokenStorageKey);
+    sessionStorage.removeItem(guestTokenExpiryStorageKey);
     return makeApiRequest(endpoint, payload, true);
   }
 
@@ -260,6 +271,128 @@ async function makeApiRequest(endpoint, payload, isRetry = false) {
   }
 
   return data;
+}
+
+async function makeApiGetRequest(endpoint, isRetry = false) {
+  const baseUrl = getApiBaseUrl();
+  const headers = {};
+  try {
+    const token = await getAuthToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  } catch (error) {
+    console.warn('[PaperGenerator] Token retrieval skipped:', error);
+  }
+  if (!headers.Authorization) headers['X-Guest-Ownership-Token'] = await getGuestOwnershipToken(baseUrl);
+
+  const response = await fetch(`${baseUrl}${endpoint}`, {
+    headers,
+    credentials: 'include',
+    signal: AbortSignal.timeout(10_000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && !headers.Authorization && !isRetry) {
+    guestOwnershipToken = null;
+    guestOwnershipExpiresAt = 0;
+    sessionStorage.removeItem(guestTokenStorageKey);
+    sessionStorage.removeItem(guestTokenExpiryStorageKey);
+    return makeApiGetRequest(endpoint, true);
+  }
+  if (!response.ok) {
+    const error = new Error(data.error || `Request failed with status ${response.status}`);
+    error.status = response.status;
+    error.code = data.code;
+    throw error;
+  }
+  return data;
+}
+
+function evaluationJobStorageKey(paperId) {
+  return `neobranium:evaluation-job:${paperId}`;
+}
+
+function updateEvaluationJobProgress(stage, status, message = '') {
+  const stageText = {
+    upload_received: 'Upload received. Preparing page images…',
+    queued: 'Your evaluation is queued…',
+    reading_and_evaluating: 'Reading handwriting and checking answers against the marking scheme…',
+    calculating_marks: 'Calculating and validating question-wise marks…',
+    saving_results: 'Saving your evaluation results…',
+    evaluation_completed: 'Evaluation completed.'
+  };
+  const text = message || stageText[stage] || 'Evaluation is in progress…';
+  evaluationJobStatus.hidden = status === 'completed';
+  evaluationJobStatusText.textContent = text;
+  evaluationRetryBtn.hidden = status !== 'failed';
+  document.querySelectorAll('.grading-animation').forEach(animation => {
+    animation.dataset.state = status === 'failed' ? 'failed' : 'active';
+  });
+  if (uploadEvaluationProgress) {
+    uploadEvaluationProgress.style.display = status === 'completed' ? 'none' : 'block';
+    evalProgressText.textContent = text;
+  }
+  if (status === 'failed') {
+    submitCheckAnswersBtn.disabled = uploadedPages.length === 0;
+    cancelUploadBtn.disabled = false;
+  }
+}
+
+async function pollEvaluationJob(paperId, jobId, pagesForHistory = []) {
+  if (evaluationPollPromise && activeEvaluationJobId === jobId) return evaluationPollPromise;
+  activeEvaluationJobId = jobId;
+  evaluationPollPromise = (async () => {
+    let delayMs = 900;
+    const pollStartedAt = Date.now();
+    while (true) {
+      let data;
+      try {
+        data = await makeApiGetRequest(
+          `/api/paper/${encodeURIComponent(paperId)}/evaluation-jobs/${encodeURIComponent(jobId)}`
+        );
+      } catch (error) {
+        if (error.status && error.status < 500 &&
+            !(error.status === 404 && Date.now() - pollStartedAt < 10_000)) {
+          updateEvaluationJobProgress('evaluation_failed', 'failed', error.message);
+          throw error;
+        }
+        updateEvaluationJobProgress('queued', 'processing', 'Reconnecting to the evaluation service…');
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+        delayMs = Math.min(5000, Math.round(delayMs * 1.5));
+        continue;
+      }
+
+      updateEvaluationJobProgress(data.stage, data.status, data.error || '');
+      if (data.status === 'completed') {
+        if (!data.result) throw new Error('Evaluation completed without a saved result. Please retry safely.');
+        currentEvaluation = data.result;
+        sessionStorage.removeItem(evaluationJobStorageKey(paperId));
+        renderEvaluationSummary(currentEvaluation);
+        if (pagesForHistory.length) {
+          void savePaperHistoryExchange({
+            title: `Answer evaluation · ${currentPaper?.metadata?.subject || 'Question paper'}`,
+            userText: `Evaluate my answers for paper ${paperId}.`,
+            assistantText: JSON.stringify(currentEvaluation),
+            flow: 'answer_evaluation',
+            metadata: { paperId },
+            files: pagesForHistory
+          });
+        }
+        if (!uploadModal.hidden) closeUploadModal();
+        return currentEvaluation;
+      }
+      if (data.status === 'failed') {
+        submitCheckAnswersBtn.disabled = uploadedPages.length === 0;
+        cancelUploadBtn.disabled = false;
+        return null;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      delayMs = Math.min(5000, Math.round(delayMs * 1.5));
+    }
+  })().finally(() => {
+    evaluationPollPromise = null;
+    activeEvaluationJobId = null;
+  });
+  return evaluationPollPromise;
 }
 
 async function restoreLinkedPaper(paperId) {
@@ -285,6 +418,15 @@ async function restoreLinkedPaper(paperId) {
     renderExamPaper(currentPaper);
     resultArea.hidden = false;
     floatingUploadBtn.hidden = false;
+
+    const savedJobId = sessionStorage.getItem(evaluationJobStorageKey(paperId));
+    if (savedJobId && /^nb_e_[a-f0-9]{32}$/.test(savedJobId)) {
+      updateEvaluationJobProgress('queued', 'processing');
+      void pollEvaluationJob(paperId, savedJobId).catch(error => {
+        showError(`Could not restore evaluation progress: ${error.message}`);
+      });
+      return;
+    }
 
     const evaluationResponse = await fetch(`${baseUrl}/api/paper/${encodeURIComponent(paperId)}/evaluation`, {
       headers,
@@ -821,7 +963,7 @@ function handleSelectedFiles(files) {
   let selectedBytes = uploadedPages.reduce((sum, item) => sum + item.file.size, 0) + uploadBytesPending;
 
   for (const file of files) {
-    if (uploadedPages.length >= maxTotalPages) {
+    if (uploadedPages.length + pendingReads >= maxTotalPages) {
       showError(`Maximum of ${maxTotalPages} answer-sheet pages allowed.`);
       break;
     }
@@ -842,23 +984,29 @@ function handleSelectedFiles(files) {
     selectedBytes += file.size;
     uploadBytesPending += file.size;
     pendingReads++;
+    const selectionOrder = uploadedPages.length + pendingReads - 1;
 
     // Read base64 & data URL
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const dataUrl = e.target.result;
-      const base64 = dataUrl.split(',')[1];
-      uploadedPages.push({
-        file,
-        dataUrl,
-        base64,
-        mimeType: file.type,
-        pageNumber: uploadedPages.length + 1
-      });
-
-      renderUploadedThumbnails();
-      pendingReads--;
-      uploadBytesPending -= file.size;
+      try {
+        const prepared = await prepareEvaluationImage(file, dataUrl);
+        uploadedPages.push({
+          file,
+          dataUrl,
+          base64: prepared.base64,
+          mimeType: prepared.mimeType,
+          selectionOrder
+        });
+        uploadedPages.sort((a, b) => a.selectionOrder - b.selectionOrder);
+        renderUploadedThumbnails();
+      } catch (error) {
+        showError(`Could not prepare "${file.name}" for evaluation: ${error.message}`);
+      } finally {
+        pendingReads--;
+        uploadBytesPending -= file.size;
+      }
     };
     reader.onerror = () => {
       pendingReads--;
@@ -866,6 +1014,52 @@ function handleSelectedFiles(files) {
       showError(`Could not read "${file.name}". Please try another image.`);
     };
     reader.readAsDataURL(file);
+  }
+}
+
+async function prepareEvaluationImage(file, originalDataUrl) {
+  const original = {
+    base64: originalDataUrl.split(',')[1],
+    mimeType: file.type
+  };
+  if (typeof createImageBitmap !== 'function') return original;
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const maxEdge = 3000;
+    if (Math.max(bitmap.width, bitmap.height) <= maxEdge && file.size <= 2.5 * 1024 * 1024) {
+      return original;
+    }
+
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) return original;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const optimizedBlob = await new Promise(resolve => {
+      canvas.toBlob(resolve, 'image/jpeg', 0.94);
+    });
+    if (!optimizedBlob || optimizedBlob.size >= file.size * 0.9) return original;
+    const optimizedDataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read the optimized image.'));
+      reader.readAsDataURL(optimizedBlob);
+    });
+    if (typeof optimizedDataUrl !== 'string') return original;
+    const optimizedBase64 = optimizedDataUrl.split(',')[1];
+    if (!optimizedBase64) return original;
+    return { base64: optimizedBase64, mimeType: 'image/jpeg' };
+  } catch (error) {
+    console.warn('[PaperGenerator] Image optimization skipped; sending original image:', error.message);
+    return original;
+  } finally {
+    bitmap?.close();
   }
 }
 
@@ -914,8 +1108,7 @@ submitCheckAnswersBtn.addEventListener('click', async () => {
 
   submitCheckAnswersBtn.disabled = true;
   cancelUploadBtn.disabled = true;
-  uploadEvaluationProgress.style.display = 'block';
-  evalProgressText.textContent = 'Transmitting answer-sheet pages securely...';
+  updateEvaluationJobProgress('upload_received', 'processing', 'Transmitting answer-sheet pages securely…');
 
   try {
     const pagesForHistory = uploadedPages.map(page => page.file);
@@ -928,41 +1121,45 @@ submitCheckAnswersBtn.addEventListener('click', async () => {
       }))
     };
 
-    evalProgressText.textContent = 'Scanning handwriting and checking answers against this paper…';
-
     const data = await makeApiRequest('/api/paper/upload-evaluate', payload);
-
-    if (!data.success || !data.result) {
+    if (!data.success) {
       throw new Error(data.error || 'Evaluation failed.');
     }
-
-    currentEvaluation = data.result;
-
-    // Close upload modal
-    closeUploadModal();
-
-    // Render scorecard summary
-    renderEvaluationSummary(currentEvaluation);
-
-    // Keep the detailed breakdown available on demand from the scorecard.
-    void savePaperHistoryExchange({
-      title: `Answer evaluation · ${currentPaper.metadata?.subject || 'Question paper'}`,
-      userText: `Evaluate my answers for paper ${currentPaper.paperId}.`,
-      assistantText: JSON.stringify(currentEvaluation),
-      flow: 'answer_evaluation',
-      metadata: { paperId: currentPaper.paperId },
-      files: pagesForHistory
-    });
+    if (data.result) {
+      currentEvaluation = data.result;
+      sessionStorage.removeItem(evaluationJobStorageKey(currentPaper.paperId));
+      renderEvaluationSummary(currentEvaluation);
+      closeUploadModal();
+      void savePaperHistoryExchange({
+        title: `Answer evaluation · ${currentPaper.metadata?.subject || 'Question paper'}`,
+        userText: `Evaluate my answers for paper ${currentPaper.paperId}.`,
+        assistantText: JSON.stringify(currentEvaluation),
+        flow: 'answer_evaluation',
+        metadata: { paperId: currentPaper.paperId },
+        files: pagesForHistory
+      });
+      return;
+    }
+    if (!data.jobId) throw new Error('The server did not return an evaluation job ID.');
+    sessionStorage.setItem(evaluationJobStorageKey(currentPaper.paperId), data.jobId);
+    updateEvaluationJobProgress(data.stage || 'queued', data.status || 'queued');
+    cancelUploadBtn.disabled = false;
+    await pollEvaluationJob(currentPaper.paperId, data.jobId, pagesForHistory);
 
   } catch (err) {
     console.error('[PaperGenerator] Evaluation error:', err);
+    updateEvaluationJobProgress('evaluation_failed', 'failed', err.message || 'Evaluation failed. Please retry.');
     showError(`Evaluation failed: ${err.message || 'Please retry.'}`);
   } finally {
-    submitCheckAnswersBtn.disabled = false;
+    if (!activeEvaluationJobId) submitCheckAnswersBtn.disabled = uploadedPages.length === 0;
     cancelUploadBtn.disabled = false;
-    uploadEvaluationProgress.style.display = 'none';
+    if (!sessionStorage.getItem(evaluationJobStorageKey(currentPaper?.paperId || ''))) {
+      uploadEvaluationProgress.style.display = 'none';
+    }
   }
 });
+
+evaluationRetryBtn.addEventListener('click', () => openUploadModal());
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Evaluation Summary & Question-Wise Marks

@@ -1743,3 +1743,113 @@ body {
     page-break-inside: avoid;
   }
 }
+
+/* Teacher and answer-sheet scene for live evaluation progress */
+.grading-animation {
+  position: relative;
+  width: 140px;
+  height: 92px;
+  margin: 0 auto 0.5rem;
+}
+
+.grading-teacher {
+  position: absolute;
+  z-index: 1;
+  left: 7px;
+  bottom: 7px;
+  font-size: 46px;
+  transform-origin: bottom center;
+  animation: teacher-nod 2.8s ease-in-out infinite;
+}
+
+.grading-copy {
+  position: absolute;
+  right: 23px;
+  bottom: 2px;
+  width: 62px;
+  height: 78px;
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+  transform: rotate(5deg);
+}
+
+.copy-lines {
+  position: absolute;
+  inset: 12px 8px;
+  background: repeating-linear-gradient(to bottom, transparent 0 9px, #cbd5e1 9px 10px);
+}
+
+.copy-check {
+  position: absolute;
+  top: 24px;
+  right: 7px;
+  color: #16a34a;
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0;
+  animation: check-appear 2.8s ease-in-out infinite;
+}
+
+.copy-check.second {
+  top: 44px;
+  animation-delay: 0.55s;
+}
+
+.grading-pencil {
+  position: absolute;
+  z-index: 2;
+  top: 29px;
+  right: 22px;
+  font-size: 24px;
+  transform: rotate(35deg);
+  animation: pencil-mark 2.8s ease-in-out infinite;
+}
+
+.grading-sparkle {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  color: #f59e0b;
+  font-size: 20px;
+  animation: sparkle 1.6s ease-in-out infinite;
+}
+
+#evaluationJobStatus .grading-animation {
+  margin-left: 0;
+}
+
+.grading-animation[data-state="failed"] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes teacher-nod {
+  0%, 70%, 100% { transform: rotate(0); }
+  80% { transform: rotate(-5deg); }
+  90% { transform: rotate(3deg); }
+}
+
+@keyframes pencil-mark {
+  0%, 10%, 70%, 100% { transform: translate(0, 0) rotate(35deg); }
+  25%, 45% { transform: translate(-10px, 7px) rotate(25deg); }
+  55% { transform: translate(-5px, 13px) rotate(40deg); }
+}
+
+@keyframes check-appear {
+  0%, 18% { opacity: 0; transform: scale(0.5); }
+  28%, 78% { opacity: 1; transform: scale(1); }
+  90%, 100% { opacity: 0; transform: scale(0.7); }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grading-animation * {
+    animation: none !important;
+  }
+  .copy-check { opacity: 1; }
+}
