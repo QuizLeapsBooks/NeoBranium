@@ -1907,6 +1907,10 @@ app.get('/api/profile/public/:userId', neolearnReadLimiter, async (req, res) => 
         }
 
         const d = userDoc.data();
+        if (d.showOnLeaderboard === false || d.leaderboardPrivacy === 'private') {
+            return res.status(404).json({ success: false, error: 'User profile not found' });
+        }
+
         let activeThought = null;
         if (d.thoughtOfTheDay && d.thoughtOfTheDayExpiresAt) {
             let expireTime = 0;

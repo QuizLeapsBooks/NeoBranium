@@ -482,6 +482,9 @@ service cloud.firestore {
         allow read, write: if isOwner(userId)
           && subCollection != 'conversations'
           && subCollection != 'ai_usage_daily'
+          && subCollection != 'learning_activity_events'
+          && subCollection != 'learning_activity_daily'
+          && subCollection != 'neoexam_mistake_reviews'
           && subCollection != 'neocalender_tasks'
           && subCollection != 'neocalender_lists'
           && subCollection != 'neocalender_settings'

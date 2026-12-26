@@ -130,11 +130,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Add reaction picker
                 const picker = document.createElement('div');
                 picker.className = 'reaction-picker hidden absolute left-0 bottom-[-40px] bg-gray-800 border border-indigo-500/30 rounded-lg shadow-lg z-10 flex gap-2 p-2';
-                picker.innerHTML = `
-                    <button class="reaction-btn text-xl" data-message-id="${messageId}" data-emoji="👍">👍</button>
-                    <button class="reaction-btn text-xl" data-message-id="${messageId}" data-emoji="👎">👎</button>
-                    <button class="reaction-btn text-xl" data-message-id="${messageId}" data-emoji="😄">😄</button>
-                `;
+                ['👍', '👎', '😄'].forEach((emoji) => {
+                    const button = document.createElement('button');
+                    button.className = 'reaction-btn text-xl';
+                    button.dataset.messageId = messageId;
+                    button.dataset.emoji = emoji;
+                    button.textContent = emoji;
+                    picker.appendChild(button);
+                });
                 message.appendChild(picker);
                 // Update reactions display
                 updateReactions(messageId, reactionsDiv);

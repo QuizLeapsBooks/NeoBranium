@@ -346,6 +346,45 @@ test('AI conversation documents are owner-readable and server-write-only despite
   assert.match(conversationRules, /subCollection != 'conversations'/);
 });
 
+test('Server-managed learning and NeoExam records are excluded from the owner wildcard grant', () => {
+  const rules = fs.readFileSync(path.resolve('firestore.rules'), 'utf-8');
+  const wildcardRules = rules.slice(rules.indexOf('match /{subCollection}/{document=**}'), rules.indexOf('// ── Public student leaderboard'));
+
+  for (const collection of [
+    'learning_activity_events',
+    'learning_activity_daily',
+    'neoexam_mistake_reviews'
+  ]) {
+    assert.ok(
+      wildcardRules.includes(`subCollection != '${collection}'`),
+      `${collection} must be excluded from the broad owner write grant`
+    );
+  }
+});
+
+test('Chat message keys are assigned through DOM properties, not interpolated into markup', () => {
+  const chatCode = fs.readFileSync(path.resolve('htmls/chat/chat.js'), 'utf-8');
+  const renderStart = chatCode.indexOf('function renderMessages(');
+  const renderEnd = chatCode.indexOf('\n}', renderStart);
+  const renderer = chatCode.slice(renderStart, renderEnd);
+  const reactionCode = fs.readFileSync(path.resolve('htmls/chat/message.js'), 'utf-8');
+
+  assert.doesNotMatch(renderer, /data-message-id="\$\{key\}"/);
+  assert.match(renderer, /button\.dataset\.messageId = key;/);
+  assert.doesNotMatch(reactionCode, /data-message-id="\$\{messageId\}"/);
+  assert.match(reactionCode, /button\.dataset\.messageId = messageId;/);
+});
+
+test('Legacy public profile endpoint respects leaderboard privacy settings', () => {
+  const serverCode = fs.readFileSync(path.resolve('server.js'), 'utf-8');
+  const endpointStart = serverCode.indexOf("app.get('/api/profile/public/:userId'");
+  const endpointEnd = serverCode.indexOf('// Static frontend file serving is disabled', endpointStart);
+  const endpoint = serverCode.slice(endpointStart, endpointEnd);
+
+  assert.match(endpoint, /d\.showOnLeaderboard === false \|\| d\.leaderboardPrivacy === 'private'/);
+  assert.match(endpoint, /return res\.status\(404\)\.json/);
+});
+
 test('RTDB legacy public data reads require authentication', () => {
   const rules = JSON.parse(fs.readFileSync(path.resolve('database.rules.json'), 'utf-8')).rules;
   assert.equal(rules.messages['.read'], 'auth != null');

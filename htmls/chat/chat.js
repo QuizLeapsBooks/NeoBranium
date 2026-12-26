@@ -206,17 +206,17 @@ function renderMessages(snapshot) {
                                     <div class="username">${escapeHtml(message.username)}</div>
                                 </div>
                                 <div class="relative">
-                                    <button class="menu-btn text-gray-400 hover:text-white" data-message-id="${key}">
+                                    <button class="menu-btn text-gray-400 hover:text-white" data-message-id="">
                                         <i class="bi bi-three-dots-vertical"></i>
                                     </button>
                                     <ul class="menu hidden absolute right-0 mt-2 w-32 bg-gray-800 border border-indigo-500/30 rounded-lg shadow-lg z-10">
                                         ${isOwnMessage && !message.deleted ? `
                                             <li>
-                                                <button class="delete-btn w-full text-left px-4 py-2 text-white hover:bg-indigo-600" data-message-id="${key}">Delete</button>
+                                                <button class="delete-btn w-full text-left px-4 py-2 text-white hover:bg-indigo-600" data-message-id="">Delete</button>
                                             </li>
                                         ` : ''}
                                         <li>
-                                            <button class="report-btn w-full text-left px-4 py-2 text-white hover:bg-indigo-600" data-message-id="${key}">Report</button>
+                                            <button class="report-btn w-full text-left px-4 py-2 text-white hover:bg-indigo-600" data-message-id="">Report</button>
                                         </li>
                                     </ul>
                                 </div>
@@ -231,6 +231,9 @@ function renderMessages(snapshot) {
                             </div>
                         </div>
                     `;
+                    li.querySelectorAll("[data-message-id]").forEach((button) => {
+                        button.dataset.messageId = key;
+                    });
                     messageList.appendChild(li);
                 } else {
                     console.warn("Skipping invalid message:", message);
