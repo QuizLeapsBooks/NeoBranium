@@ -35,6 +35,7 @@ import {
 import {
   fetchWebsiteContent,
   extractYouTubeTranscript,
+  decodePdfBase64,
   extractPdfText,
   processRawTextInput,
   chunkSourceContent
@@ -588,9 +589,7 @@ neobookRouter.post('/notebooks/:notebookId/sources', sourceRateLimiter, sourcePr
         if (!text || typeof text !== 'string') throw new Error('Source text content is required.');
         processedResult = processRawTextInput(text, userTitle);
       } else if (type === 'pdf') {
-        if (!pdfBase64 || typeof pdfBase64 !== 'string') throw new Error('PDF file data is missing or empty.');
-        const cleanBase64 = pdfBase64.replace(/^data:application\/pdf;base64,/i, '').trim();
-        const buffer = Buffer.from(cleanBase64, 'base64');
+        const buffer = decodePdfBase64(pdfBase64);
         processedResult = await extractPdfText(buffer);
         if (userTitle && typeof userTitle === 'string' && userTitle.trim()) {
           processedResult.title = userTitle.trim().slice(0, 120);

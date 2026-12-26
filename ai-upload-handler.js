@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { InvalidImageError, sanitizeImageBuffer } from './utils/validatedImage.js';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -100,6 +101,17 @@ export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigu
                 });
             }
 
+            let sanitizedImage;
+            try {
+                sanitizedImage = await sanitizeImageBuffer(parsedImage.imageBuffer, parsedImage.mimeType, ALLOWED_IMAGE_TYPES);
+            } catch (error) {
+                if (!(error instanceof InvalidImageError)) throw error;
+                return res.status(error.status).json({
+                    success: false,
+                    error: 'Choose a complete, decodable JPEG, PNG, or WebP image within the supported limits.'
+                });
+            }
+
             const safeUploadId = typeof uploadId === 'string' && /^[a-zA-Z0-9-]{8,40}$/.test(uploadId)
                 ? uploadId
                 : crypto.randomUUID();
@@ -109,7 +121,7 @@ export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigu
             let uploaded;
             try {
                 uploaded = await cloudinary.uploader.upload(
-                    `data:${parsedImage.mimeType};base64,${parsedImage.imageBuffer.toString('base64')}`,
+                    `data:${sanitizedImage.mimeType};base64,${sanitizedImage.buffer.toString('base64')}`,
                     {
                         folder,
                         public_id: safeUploadId,

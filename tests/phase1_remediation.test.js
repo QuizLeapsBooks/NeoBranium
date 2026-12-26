@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'crypto';
-import admin from 'firebase-admin';
+import admin from '../firebaseAdminCompat.js';
 
 import { requireAuth, getAnonymousQuotaIdentifier } from '../middleware/requireAuth.js';
 import { paperAuth, getPaperIpHash, issueGuestOwnershipToken } from '../middleware/paperAuth.js';

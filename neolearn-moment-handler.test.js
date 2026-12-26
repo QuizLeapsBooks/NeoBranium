@@ -1,22 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import sharp from 'sharp';
 import { createNeoLearnMomentHandlers } from './neolearn-moment-handler.js';
 import { learningRelationshipId } from './neolearn-social-data.js';
 
 const uploadId = '123e4567-e89b-42d3-a456-426614174000';
-const imageBytes = Buffer.from('RIFF0000WEBPVP8 ', 'ascii');
+const imageBytes = await sharp({
+    create: {
+        width: 8,
+        height: 8,
+        channels: 3,
+        background: { r: 12, g: 34, b: 56 }
+    }
+}).webp().toBuffer();
 const image = `data:image/webp;base64,${imageBytes.toString('base64')}`;
 
 function createResponse() {
     return { statusCode: 200, body: null, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
 }
 
-function createHarness({ learnedUserIds = ['owner'], followerUserIds = [], readDelayMs = 0 } = {}) {
+function createHarness({
+    learnedUserIds = ['owner'],
+    followerUserIds = [],
+    readDelayMs = 0,
+    failMomentCreate = false
+} = {}) {
     const moments = new Map();
     const likes = new Map();
     const views = new Map();
     const notifications = new Map();
     const cloudinaryUploads = [];
+    const cloudinaryDeletes = [];
     const profiles = new Map([
         ['owner', { name: 'Owner', profilePhotoUrl: '' }],
         ['viewer', { name: 'Viewer', profilePhotoUrl: 'https://images.example/viewer.jpg' }]
@@ -29,7 +43,11 @@ function createHarness({ learnedUserIds = ['owner'], followerUserIds = [], readD
                     return {
                         id,
                         async get() { const value = store.get(id); return { id, exists: Boolean(value), data: () => value }; },
-                        async create(value) { if (moments.has(id)) throw new Error('exists'); moments.set(id, value); }
+                        async create(value) {
+                            if (failMomentCreate) throw new Error('simulated Firestore failure');
+                            if (moments.has(id)) throw new Error('exists');
+                            moments.set(id, value);
+                        }
                     };
                 },
                 where(_field, _operator, expiry) {
@@ -120,10 +138,30 @@ function createHarness({ learnedUserIds = ['owner'], followerUserIds = [], readD
             firestore: { Timestamp: { fromMillis: (value) => ({ toMillis: () => value }) } },
             database: { ServerValue: { TIMESTAMP: 1 } }
         },
-        cloudinary: { uploader: { async upload(_data, options) { cloudinaryUploads.push(options); return { secure_url: 'https://images.example/moment.webp', public_id: 'moment-id' }; } } },
+        cloudinary: {
+            uploader: {
+                async upload(_data, options) {
+                    cloudinaryUploads.push(options);
+                    return {
+                        secure_url: 'https://res.cloudinary.com/example/image/upload/moment.webp',
+                        public_id: `${options.folder}/${options.public_id}`
+                    };
+                },
+                async destroy(publicId) { cloudinaryDeletes.push(publicId); return { result: 'ok' }; }
+            }
+        },
         isCloudinaryConfigured: () => true
     });
-    return { handlers, moments, likes, views, notifications, cloudinaryUploads, getPeakReads: () => peakReads };
+    return {
+        handlers,
+        moments,
+        likes,
+        views,
+        notifications,
+        cloudinaryUploads,
+        cloudinaryDeletes,
+        getPeakReads: () => peakReads
+    };
 }
 
 test('creates a 24-hour Moment with validated audience and image', async () => {
@@ -143,6 +181,20 @@ test('rejects invalid sharing settings before uploading', async () => {
     await handlers.createMoment({ body: { image, mimeType: 'image/webp', caption: '', audience: 'private', uploadId } }, response);
     assert.equal(response.statusCode, 400);
     assert.equal(cloudinaryUploads.length, 0);
+});
+
+test('cleans an uploaded Cloudinary object when the Firestore create fails', async () => {
+    const { handlers, moments, cloudinaryDeletes } = createHarness({ failMomentCreate: true });
+    const response = createResponse();
+    await handlers.createMoment({
+        body: { image, mimeType: 'image/webp', caption: 'Study time', audience: 'everyone', uploadId }
+    }, response);
+
+    assert.equal(response.statusCode, 503);
+    assert.equal(moments.size, 0);
+    assert.deepEqual(cloudinaryDeletes, [
+        `neobranium/users/viewer/neolearn/moments/moment-${uploadId}`
+    ]);
 });
 
 test('lists only unexpired Moments from profiles the viewer learns', async () => {

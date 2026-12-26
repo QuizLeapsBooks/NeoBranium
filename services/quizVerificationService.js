@@ -16,7 +16,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import admin from 'firebase-admin';
+import admin from '../firebaseAdminCompat.js';
 import { syncStudentPublicProfile, clearLeaderboardCache } from './leaderboardService.js';
 
 const __filename = fileURLToPath(import.meta.url);

@@ -9,11 +9,13 @@
  * - Server-side marks recalculation and reconciliation
  */
 
+import { sanitizeImageBuffer } from './validatedImage.js';
+
 export const MAX_PAGE_COUNT = Number(process.env.PAPER_MAX_PAGES) || 4;
 export const MAX_FILE_SIZE_BYTES = Number(process.env.PAPER_MAX_IMAGE_BYTES) || 5 * 1024 * 1024;
 export const MAX_TOTAL_SIZE_BYTES = Number(process.env.PAPER_MAX_TOTAL_BYTES) || 16 * 1024 * 1024;
 
-export function validateAIImage(base64, claimedMimeType, maxBytes = 5 * 1024 * 1024) {
+export async function validateAIImage(base64, claimedMimeType, maxBytes = 5 * 1024 * 1024) {
   const validated = validateImageSignature(base64, claimedMimeType);
   if (validated.sizeBytes > maxBytes) {
     const error = new Error(`Image exceeds the maximum allowed ${(maxBytes / (1024 * 1024)).toFixed(0)} MB.`);
@@ -21,7 +23,17 @@ export function validateAIImage(base64, claimedMimeType, maxBytes = 5 * 1024 * 1
     error.code = 'IMAGE_TOO_LARGE';
     throw error;
   }
-  return validated;
+
+  const sanitized = await sanitizeImageBuffer(
+    Buffer.from(validated.cleanBase64, 'base64'),
+    validated.verifiedMimeType,
+    ['image/jpeg', 'image/png', 'image/webp']
+  );
+  return {
+    verifiedMimeType: sanitized.mimeType,
+    cleanBase64: sanitized.buffer.toString('base64'),
+    sizeBytes: sanitized.sizeBytes
+  };
 }
 
 /**
@@ -62,7 +74,7 @@ export function validateImageSignature(rawBase64, claimedMimeType = '') {
     throw new Error(`Image size (${(sizeBytes / (1024 * 1024)).toFixed(2)} MB) exceeds the maximum allowed 5 MB per page.`);
   }
 
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(cleanBase64)) {
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64) || cleanBase64.length % 4 !== 0) {
     throw new Error('Malformed base64 image payload. Please select a valid image.');
   }
 
@@ -159,6 +171,33 @@ export function validateAnswerSheetPages(pages) {
   }
 
   return verifiedPages;
+}
+
+export async function sanitizeAnswerSheetPages(pages) {
+  const validatedPages = validateAnswerSheetPages(pages);
+  const sanitizedPages = [];
+  let totalBytes = 0;
+
+  for (const page of validatedPages) {
+    const sanitized = await sanitizeImageBuffer(
+      Buffer.from(page.cleanBase64, 'base64'),
+      page.verifiedMimeType,
+      ['image/jpeg', 'image/png', 'image/webp']
+    );
+    totalBytes += sanitized.sizeBytes;
+    if (totalBytes > MAX_TOTAL_SIZE_BYTES) {
+      throw new Error(`Processed submission exceeds the maximum allowed 16 MB.`);
+    }
+
+    sanitizedPages.push({
+      ...page,
+      verifiedMimeType: sanitized.mimeType,
+      cleanBase64: sanitized.buffer.toString('base64'),
+      sizeBytes: sanitized.sizeBytes
+    });
+  }
+
+  return sanitizedPages;
 }
 
 /**

@@ -13,6 +13,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import {
   validateCurriculumScope,
   CURRICULUM_DATA,
@@ -23,6 +24,7 @@ import {
 import {
   validateImageSignature,
   validateAnswerSheetPages,
+  sanitizeAnswerSheetPages,
   reconcileEvaluationMarks,
   sanitizePaperPromptInput,
   validateAIImage
@@ -188,6 +190,30 @@ test('10a. Security: Sorts valid page numbers and rejects duplicate page order',
     { base64: jpeg, pageNumber: 1 },
     { base64: jpeg, pageNumber: 1 }
   ]), /Page order is invalid/);
+});
+
+test('10b. Security: Answer-sheet pages are fully decoded and re-encoded before evaluation', async () => {
+  const image = await sharp({
+    create: {
+      width: 20,
+      height: 12,
+      channels: 3,
+      background: { r: 12, g: 34, b: 56 }
+    }
+  }).png().toBuffer();
+
+  const sanitized = await sanitizeAnswerSheetPages([
+    { base64: image.toString('base64'), mimeType: 'image/png', pageNumber: 1 }
+  ]);
+  assert.equal(sanitized[0].verifiedMimeType, 'image/png');
+  const decodedOutput = await sharp(Buffer.from(sanitized[0].cleanBase64, 'base64')).metadata();
+  assert.equal(decodedOutput.format, 'png');
+  assert.equal(decodedOutput.width, 20);
+
+  await assert.rejects(
+    sanitizeAnswerSheetPages([{ base64: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).toString('base64'), mimeType: 'image/png' }]),
+    /malformed|decodable/i
+  );
 });
 
 // ─── 4. Step-wise Marks Reconciliation and Limits ──────────────────────────────
@@ -488,9 +514,22 @@ test('Evaluation task queue bounds concurrency and rejects overload', async () =
   assert.equal(queue.activeCount, 0);
 });
 
-test('AI image validator checks signature and size', () => {
-  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0x00]).toString('base64');
-  assert.equal(validateAIImage(jpeg, 'image/jpeg').verifiedMimeType, 'image/jpeg');
-  assert.throws(() => validateAIImage(Buffer.from('<svg/>').toString('base64'), 'image/svg+xml'));
-  assert.throws(() => validateAIImage(Buffer.from([0xff, 0xd8, 0xff, 0, 1]).toString('base64'), 'image/jpeg', 4), { status: 413 });
+test('AI image validator decodes, sanitizes, and enforces size limits', async () => {
+  const jpeg = await sharp({
+    create: {
+      width: 16,
+      height: 12,
+      channels: 3,
+      background: { r: 12, g: 34, b: 56 }
+    }
+  }).jpeg().toBuffer();
+  const validated = await validateAIImage(jpeg.toString('base64'), 'image/jpeg');
+  assert.equal(validated.verifiedMimeType, 'image/jpeg');
+  const decodedOutput = await sharp(Buffer.from(validated.cleanBase64, 'base64')).metadata();
+  assert.equal(decodedOutput.format, 'jpeg');
+  await assert.rejects(validateAIImage(Buffer.from('<svg/>').toString('base64'), 'image/svg+xml'));
+  await assert.rejects(
+    validateAIImage(Buffer.from([0xff, 0xd8, 0xff, 0, 1]).toString('base64'), 'image/jpeg', 4),
+    { status: 413 }
+  );
 });

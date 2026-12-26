@@ -1,4 +1,4 @@
-import admin from 'firebase-admin';
+import admin from './firebaseAdminCompat.js';
 
 // Initialize Firebase Admin SDK
 const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;

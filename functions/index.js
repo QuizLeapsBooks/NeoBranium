@@ -1,40 +1,26 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
-const admin = require("firebase-admin");
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const { getDatabase, ServerValue } = require("firebase-admin/database");
+const { FieldPath, FieldValue, getFirestore, Timestamp } = require("firebase-admin/firestore");
 const fetch = require("node-fetch");
 const nodemailer = require("nodemailer");
+const { parseSolveDoubtImage, SOLVE_DOUBT_MAX_IMAGE_BYTES } = require("./imageSecurity");
+
+const firestore = Object.assign(() => getFirestore(), { FieldPath, FieldValue, Timestamp });
+const database = Object.assign(() => getDatabase(), { ServerValue });
+const admin = { initializeApp, auth: getAuth, firestore, database };
 
 // Initialize Firebase Admin SDK
-admin.initializeApp();
+initializeApp();
 
 // Global configuration for V2 Functions
 setGlobalOptions({ maxInstances: 10 });
 
 const SOLVE_DOUBT_DAILY_LIMIT = Number.parseInt(process.env.SOLVE_DOUBT_DAILY_LIMIT || "25", 10);
 const SOLVE_DOUBT_MAX_QUESTION_CHARS = 5000;
-const SOLVE_DOUBT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const SOLVE_DOUBT_TIMEOUT_MS = 30_000;
-
-function parseSolveDoubtImage(imageData) {
-  if (typeof imageData !== "string" || imageData.length > Math.ceil(SOLVE_DOUBT_MAX_IMAGE_BYTES / 3) * 4 + 64) {
-    throw new HttpsError("invalid-argument", "Image is too large.");
-  }
-  const match = imageData.match(/^(?:data:(image\/(?:jpeg|png|webp));base64,)?([A-Za-z0-9+/]+={0,2})$/i);
-  if (!match || match[2].length % 4 !== 0) throw new HttpsError("invalid-argument", "Image must be valid JPEG, PNG, or WebP base64 data.");
-  const mediaType = (match[1] || "image/jpeg").toLowerCase();
-  const base64 = match[2];
-  const bytes = Buffer.from(base64, "base64");
-  if (!bytes.length || bytes.length > SOLVE_DOUBT_MAX_IMAGE_BYTES || bytes.toString("base64") !== base64) {
-    throw new HttpsError("invalid-argument", "Image is empty, malformed, or too large.");
-  }
-  const validSignature = mediaType === "image/jpeg"
-    ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
-    : mediaType === "image/png"
-      ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-      : bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
-  if (!validSignature) throw new HttpsError("invalid-argument", "Image content does not match a supported image type.");
-  return { mediaType, base64 };
-}
 
 // ==========================================
 // Gmail SMTP Transporter (use App Password)
@@ -199,7 +185,7 @@ exports.solveDoubt = onCall({ cors: true }, async (request) => {
     if (typeof question !== "string" || !question.trim() || question.length > SOLVE_DOUBT_MAX_QUESTION_CHARS) {
       throw new HttpsError("invalid-argument", `Question must contain 1 to ${SOLVE_DOUBT_MAX_QUESTION_CHARS} characters.`);
     }
-    const image = imageBase64 ? parseSolveDoubtImage(imageBase64) : null;
+    const image = imageBase64 ? await parseSolveDoubtImage(imageBase64) : null;
     if (Buffer.byteLength(JSON.stringify({ question, imageBase64: imageBase64 || "" }), "utf8") > 7 * 1024 * 1024) {
       throw new HttpsError("invalid-argument", "Request is too large.");
     }

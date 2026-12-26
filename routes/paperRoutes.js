@@ -51,7 +51,7 @@ import {
 import { estimateAiRequestTokens, reserveUserAiTokens, settleUserAiTokens } from '../services/aiQuotaService.js';
 import { createBoundedTaskQueue } from '../utils/boundedTaskQueue.js';
 import {
-  validateAnswerSheetPages,
+  sanitizeAnswerSheetPages,
   sanitizePaperPromptInput,
   reconcileEvaluationMarks
 } from '../utils/paperSecurity.js';
@@ -747,9 +747,9 @@ paperRouter.post('/upload-evaluate',
       const validationStartedAt = Date.now();
       let verifiedPages;
       try {
-        verifiedPages = validateAnswerSheetPages(pages);
+        verifiedPages = await sanitizeAnswerSheetPages(pages);
       } catch (validationError) {
-        return res.status(400).json({ success: false, error: validationError.message });
+        return res.status(validationError.status || 400).json({ success: false, error: validationError.message });
       }
       const imageValidationMs = Date.now() - validationStartedAt;
       const jobId = `nb_e_${createHash('sha256').update(`${req.uid}:${paperId}`).digest('hex').slice(0, 32)}`;

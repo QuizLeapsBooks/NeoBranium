@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import {requestHandwritingRecognition,validateHandwritingRequest,validateHandwritingResult,validateSelectionMetadata} from './handwriting-recognition.js';
 
 function pngHeader(width=320,height=120){const b=Buffer.alloc(24);Buffer.from('89504e470d0a1a0a','hex').copy(b);b.write('IHDR',12,'ascii');b.writeUInt32BE(width,16);b.writeUInt32BE(height,20);return b.toString('base64');}
+const validPng = await sharp({
+  create: { width: 320, height: 120, channels: 3, background: { r: 12, g: 34, b: 56 } }
+}).png().toBuffer();
 const result={recognizedText:'2x² = 0',normalizedExpression:'2x^2 = 0',contentType:'mathematical_expression',subject:'mathematics',confidence:96,isAmbiguous:false,needsConfirmation:false,uncertainty:'',recognitionWarnings:[],suggestedActionIds:['math.solve','math.explain','delete-board'],classificationReason:'A handwritten polynomial equation.',explanation:'Set the equation equal to zero.',steps:[],examples:[],equivalentForms:[],graphXLabel:'x',graphYLabel:'y',graphPoints:[]};
 
-test('handwriting request validates PNG signature, dimensions and size',()=>{
-  assert.equal(validateHandwritingRequest({imageBase64:pngHeader(),mimeType:'image/png'}).width,320);
-  assert.throws(()=>validateHandwritingRequest({imageBase64:'abc',mimeType:'image/png'}),{code:'INVALID_IMAGE'});
-  assert.throws(()=>validateHandwritingRequest({imageBase64:pngHeader(5000,10),mimeType:'image/png'}),{code:'IMAGE_DIMENSIONS'});
-  assert.throws(()=>validateHandwritingRequest({imageBase64:pngHeader(),mimeType:'image/jpeg'}),{code:'UNSUPPORTED_IMAGE'});
+test('handwriting request fully decodes PNGs and enforces dimensions and size',async()=>{
+  assert.equal((await validateHandwritingRequest({imageBase64:validPng.toString('base64'),mimeType:'image/png'})).width,320);
+  await assert.rejects(validateHandwritingRequest({imageBase64:'abc',mimeType:'image/png'}),{code:'INVALID_IMAGE'});
+  await assert.rejects(validateHandwritingRequest({imageBase64:pngHeader(5000,10),mimeType:'image/png'}),{code:'IMAGE_DIMENSIONS'});
+  await assert.rejects(validateHandwritingRequest({imageBase64:pngHeader(),mimeType:'image/png'}),{code:'INVALID_IMAGE'});
+  await assert.rejects(validateHandwritingRequest({imageBase64:pngHeader(),mimeType:'image/jpeg'}),{code:'UNSUPPORTED_IMAGE'});
 });
 
 test('selection metadata accepts safe board IDs and rejects malformed bounds',()=>{
@@ -21,7 +26,7 @@ test('selection metadata accepts safe board IDs and rejects malformed bounds',()
 test('Gemini structured response is schema-filtered and sent with server key header',async()=>{
   let request;
   const fetchImpl=async(url,options)=>{request={url,options,body:JSON.parse(options.body)};return{ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]})};};
-  const recognized=await requestHandwritingRecognition({imageBase64:pngHeader(),apiKey:'server-secret',fetchImpl});
+  const recognized=await requestHandwritingRecognition({imageBase64:validPng.toString('base64'),apiKey:'server-secret',fetchImpl});
   assert.equal(recognized.normalizedExpression,'2x^2 = 0');
   assert.deepEqual(recognized.suggestedActionIds,['math.solve','math.explain']);
   assert.equal(request.options.headers['x-goog-api-key'],'server-secret');
@@ -46,7 +51,7 @@ test('selected typed text uses the same safe learning response pipeline',async()
 test('transient Gemini service failures fail over without repeating the non-idempotent request',async()=>{
   let calls=0,requestedUrl='';const attempts=[];
   const fetchImpl=async(url)=>{calls++;requestedUrl=url;if(calls===1)return{ok:false,status:503,json:async()=>({error:{message:'temporarily overloaded'}})};return{ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]})};};
-  const output=await requestHandwritingRecognition({imageBase64:pngHeader(),apiKey:'server-secret',fetchImpl,onProviderAttempt:attempt=>attempts.push(attempt)});
+  const output=await requestHandwritingRecognition({imageBase64:validPng.toString('base64'),apiKey:'server-secret',fetchImpl,onProviderAttempt:attempt=>attempts.push(attempt)});
   assert.equal(output.normalizedExpression,'2x^2 = 0');
   assert.equal(calls,2);
   assert.match(requestedUrl,/models\/gemini-3\.6-flash:generateContent$/);
@@ -57,7 +62,7 @@ test('transient Gemini service failures fail over without repeating the non-idem
 test('Gemini overload falls back to the compatible documented Flash model',async()=>{
   const urls=[];
   const fetchImpl=async(url)=>{urls.push(url);if(url.includes('gemini-3.8-flash'))return{ok:false,status:503,json:async()=>({error:{message:'high demand'}})};return{ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]})};};
-  const output=await requestHandwritingRecognition({imageBase64:pngHeader(),apiKey:'server-secret',fetchImpl});
+  const output=await requestHandwritingRecognition({imageBase64:validPng.toString('base64'),apiKey:'server-secret',fetchImpl});
   assert.equal(output.normalizedExpression,'2x^2 = 0');
   assert.equal(urls.length,2);
   assert.ok(urls[0].includes('gemini-3.8-flash'));
@@ -65,17 +70,17 @@ test('Gemini overload falls back to the compatible documented Flash model',async
 });
 
 test('missing provider key, malformed response and provider quota fail clearly',async()=>{
-  await assert.rejects(requestHandwritingRecognition({imageBase64:pngHeader()}),{code:'AI_NOT_CONFIGURED'});
+  await assert.rejects(requestHandwritingRecognition({imageBase64:validPng.toString('base64')}),{code:'AI_NOT_CONFIGURED'});
   const badJson=async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:'not json'}]}}]})});
-  await assert.rejects(requestHandwritingRecognition({imageBase64:pngHeader(),apiKey:'x',fetchImpl:badJson}),{code:'INVALID_PROVIDER_RESPONSE'});
+  await assert.rejects(requestHandwritingRecognition({imageBase64:validPng.toString('base64'),apiKey:'x',fetchImpl:badJson}),{code:'INVALID_PROVIDER_RESPONSE'});
   const limited=async()=>({ok:false,status:429});
-  await assert.rejects(requestHandwritingRecognition({imageBase64:pngHeader(),apiKey:'x',fetchImpl:limited}),{code:'PROVIDER_QUOTA',status:429});
+  await assert.rejects(requestHandwritingRecognition({imageBase64:validPng.toString('base64'),apiKey:'x',fetchImpl:limited}),{code:'PROVIDER_QUOTA',status:429});
 });
 
 test('Groq vision fallback limits output size and hides organization details on token quota exhaustion',async()=>{
   let requestBody;
   const fetchImpl=async(_url,options)=>{requestBody=JSON.parse(options.body);return{ok:false,status:429,json:async()=>({error:{message:'Rate limit reached for org_private on output tokens per minute'}})};};
-  await assert.rejects(requestHandwritingRecognition({imageBase64:pngHeader(),fallbackApiKey:'backup-secret',fallbackVisionModel:'qwen-vision',fetchImpl}),error=>{
+  await assert.rejects(requestHandwritingRecognition({imageBase64:validPng.toString('base64'),fallbackApiKey:'backup-secret',fallbackVisionModel:'qwen-vision',fetchImpl}),error=>{
     assert.equal(error.code,'FALLBACK_RATE_LIMIT');
     assert.match(error.message,/temporary usage limit/);
     assert.doesNotMatch(error.message,/org_private|output tokens per minute/);

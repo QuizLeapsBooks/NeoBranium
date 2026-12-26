@@ -796,27 +796,60 @@ export async function extractYouTubeTranscript(urlString, { signal } = {}) {
  * @returns {Promise<{ title: string, text: string, pages: Array<{ pageNum: number, text: string }> }>}
  */
 export async function extractPdfText(pdfBuffer) {
-  if (!pdfBuffer || pdfBuffer.length < 10) {
-    throw new Error('Invalid or empty PDF file provided.');
+  if ((!Buffer.isBuffer(pdfBuffer) && !(pdfBuffer instanceof Uint8Array)) || pdfBuffer.length < 10) {
+    throw Object.assign(new Error('Invalid or empty PDF file provided.'), { status: 400 });
   }
 
-  // Verify PDF magic bytes '%PDF'
+  if (pdfBuffer.length > NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES) {
+    throw Object.assign(
+      new Error(`PDF file size exceeds maximum limit of ${NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES / (1024 * 1024)} MB.`),
+      { status: 413 }
+    );
+  }
+
   if (
     pdfBuffer[0] !== 0x25 ||
     pdfBuffer[1] !== 0x50 ||
     pdfBuffer[2] !== 0x44 ||
     pdfBuffer[3] !== 0x46
   ) {
-    throw new Error('The uploaded file is not a valid PDF document (missing %PDF header).');
+    throw Object.assign(new Error('The uploaded file is not a valid PDF document.'), { status: 400 });
   }
 
-  if (pdfBuffer.length > NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES) {
-    throw new Error(`PDF file size exceeds maximum limit of ${NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES / (1024 * 1024)} MB.`);
+  const eofIndex = Buffer.from(pdfBuffer).lastIndexOf(Buffer.from('%%EOF'));
+  if (eofIndex < 0 || pdfBuffer.length - eofIndex > 1024) {
+    throw Object.assign(new Error('The uploaded PDF is incomplete or malformed.'), { status: 400 });
   }
 
-  const parser = new PDFParse({ data: pdfBuffer });
+  const parser = new PDFParse({ data: Buffer.from(pdfBuffer) });
+  const deadline = Date.now() + NEOBOOK_CONFIG.PDF_PARSE_TIMEOUT_MS;
+  const parseWithDeadline = async (operation) => {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw Object.assign(new Error('PDF processing timed out.'), { status: 408 });
+
+    let timer;
+    try {
+      return await Promise.race([
+        operation,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Object.assign(new Error('PDF processing timed out.'), { status: 408 })), remaining);
+        })
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   try {
-    const textResult = await parser.getText();
+    const info = await parseWithDeadline(parser.getInfo());
+    if (info.total > NEOBOOK_CONFIG.MAX_PDF_PAGE_COUNT) {
+      throw Object.assign(
+        new Error(`PDF documents may contain no more than ${NEOBOOK_CONFIG.MAX_PDF_PAGE_COUNT} pages.`),
+        { status: 413 }
+      );
+    }
+
+    const textResult = await parseWithDeadline(parser.getText({ first: NEOBOOK_CONFIG.MAX_PDF_PAGE_COUNT }));
     const rawPages = textResult?.pages || [];
     const pages = [];
     let fullText = '';
@@ -833,7 +866,10 @@ export async function extractPdfText(pdfBuffer) {
     }
 
     if (pages.length === 0 || !fullText.trim()) {
-      throw new Error('Could not extract readable text from this PDF. It may contain scanned images without embedded text.');
+      throw Object.assign(
+        new Error('Could not extract readable text from this PDF. It may contain scanned images without embedded text.'),
+        { status: 422 }
+      );
     }
 
     return {
@@ -841,13 +877,46 @@ export async function extractPdfText(pdfBuffer) {
       text: fullText.trim().slice(0, NEOBOOK_CONFIG.MAX_TEXT_SOURCE_CHARS),
       pages
     };
+  } catch (error) {
+    if (error.status) throw error;
+    throw Object.assign(new Error('The uploaded PDF could not be safely parsed.'), { status: 422 });
   } finally {
     try {
       await parser.destroy();
-    } catch {
-      // ignore parser cleanup errors
+    } catch (error) {
+      console.warn('[NeoBook] PDF parser cleanup failed.');
     }
   }
+}
+
+export function decodePdfBase64(value) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw Object.assign(new Error('PDF file data is missing or empty.'), { status: 400 });
+  }
+
+  const base64 = value.trim().replace(/^data:application\/pdf;base64,/i, '');
+  const maxEncodedLength = Math.ceil(NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES / 3) * 4;
+  if (base64.length > maxEncodedLength) {
+    throw Object.assign(
+      new Error(`PDF file size exceeds maximum limit of ${NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES / (1024 * 1024)} MB.`),
+      { status: 413 }
+    );
+  }
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length % 4 !== 0) {
+    throw Object.assign(new Error('PDF file data is not valid base64.'), { status: 400 });
+  }
+
+  const buffer = Buffer.from(base64, 'base64');
+  if (buffer.toString('base64') !== base64) {
+    throw Object.assign(new Error('PDF file data is not valid base64.'), { status: 400 });
+  }
+  if (buffer.length > NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES) {
+    throw Object.assign(
+      new Error(`PDF file size exceeds maximum limit of ${NEOBOOK_CONFIG.MAX_SOURCE_SIZE_BYTES / (1024 * 1024)} MB.`),
+      { status: 413 }
+    );
+  }
+  return buffer;
 }
 
 // ── Text Input Sanitization ────────────────────────────────────────────────────

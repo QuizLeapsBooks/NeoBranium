@@ -1,6 +1,7 @@
 import { getNeoLearnBlockedUserIds, learningRelationshipId } from './neolearn-social-data.js';
 import { mapWithConcurrency } from './utils/mapWithConcurrency.js';
 import { createResponseAbortSignal } from './utils/requestCancellation.js';
+import { InvalidImageError, sanitizeImageBuffer } from './utils/validatedImage.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -70,6 +71,17 @@ export function createNeoLearnMomentHandlers({ verifyAuthToken, db, rtdb, admin,
         const parsedImage = parseImage(image, mimeType);
         if (!parsedImage) return res.status(400).json({ success: false, error: 'Choose a valid JPG, PNG, or WebP image under 5 MiB.' });
 
+        let sanitizedImage;
+        try {
+            sanitizedImage = await sanitizeImageBuffer(parsedImage.imageBuffer, parsedImage.mimeType, ALLOWED_IMAGE_TYPES);
+        } catch (error) {
+            if (!(error instanceof InvalidImageError)) throw error;
+            return res.status(error.status).json({
+                success: false,
+                error: 'Choose a complete, decodable JPG, PNG, or WebP image within the supported limits.'
+            });
+        }
+
         const momentRef = db.collection('neolearn_moments').doc(`${userId}_${uploadId}`);
         try {
             const existing = await momentRef.get();
@@ -80,8 +92,9 @@ export function createNeoLearnMomentHandlers({ verifyAuthToken, db, rtdb, admin,
                 return res.json({ success: true, momentId: momentRef.id, alreadyCreated: true });
             }
 
+            const expectedPublicId = `neobranium/users/${userId}/neolearn/moments/moment-${uploadId}`;
             const cloudinaryResult = await cloudinary.uploader.upload(
-                `data:${parsedImage.mimeType};base64,${parsedImage.imageBuffer.toString('base64')}`,
+                `data:${sanitizedImage.mimeType};base64,${sanitizedImage.buffer.toString('base64')}`,
                 {
                     folder: `neobranium/users/${userId}/neolearn/moments`,
                     public_id: `moment-${uploadId}`,
@@ -91,6 +104,15 @@ export function createNeoLearnMomentHandlers({ verifyAuthToken, db, rtdb, admin,
                     transformation: [{ width: 1080, height: 1920, crop: 'limit', quality: 'auto', fetch_format: 'auto' }]
                 }
             );
+            if (
+                cloudinaryResult.public_id !== expectedPublicId ||
+                typeof cloudinaryResult.secure_url !== 'string' ||
+                !cloudinaryResult.secure_url.startsWith('https://res.cloudinary.com/')
+            ) {
+                console.error('[NeoLearn Moments] Cloudinary returned an unexpected asset reference.');
+                return res.status(502).json({ success: false, error: 'The Moment image could not be stored safely.' });
+            }
+
             const now = Date.now();
             const momentData = {
                 userId,
@@ -102,7 +124,35 @@ export function createNeoLearnMomentHandlers({ verifyAuthToken, db, rtdb, admin,
                 createdAt: admin.firestore.Timestamp.fromMillis(now),
                 expiresAt: admin.firestore.Timestamp.fromMillis(now + DAY_MS)
             };
-            await momentRef.create(momentData);
+            try {
+                await momentRef.create(momentData);
+            } catch (writeError) {
+                let concurrentMoment;
+                try {
+                    concurrentMoment = await momentRef.get();
+                } catch (lookupError) {
+                    console.error('[NeoLearn Moments] Could not verify a failed write:', lookupError.message);
+                    return res.status(503).json({ success: false, error: 'The Moment could not be saved. Please retry.' });
+                }
+
+                if (
+                    concurrentMoment.exists &&
+                    concurrentMoment.data().userId === userId &&
+                    concurrentMoment.data().uploadId === uploadId
+                ) {
+                    return res.json({ success: true, momentId: momentRef.id, alreadyCreated: true });
+                }
+
+                if (!concurrentMoment.exists) {
+                    try {
+                        await cloudinary.uploader.destroy(expectedPublicId, { resource_type: 'image', invalidate: true });
+                    } catch (cleanupError) {
+                        console.error('[NeoLearn Moments] Orphan cleanup failed:', cleanupError.message);
+                    }
+                }
+                console.error('[NeoLearn Moments] Firestore write failed:', writeError.message);
+                return res.status(503).json({ success: false, error: 'The Moment could not be saved. Please retry.' });
+            }
             return res.status(201).json({ success: true, momentId: momentRef.id, expiresAt: now + DAY_MS });
         } catch (error) {
             console.error('[NeoLearn Moments] Create failed:', error.message);

@@ -50,6 +50,7 @@ import { getLearningRecommendations } from './services/learningRecommendationSer
 import { recordLearningActivity } from './services/learningActivityService.js';
 import { createAiConversationHandler } from './ai-conversation-handler.js';
 import { createAiUploadHandler } from './ai-upload-handler.js';
+import { InvalidImageError, sanitizeImageBuffer } from './utils/validatedImage.js';
 import {
     createConcurrencyLimiter,
     createRequestDeadline,
@@ -758,7 +759,7 @@ app.post('/api/gemini-solve', requireAuth, createAiUsageMiddleware({ feature: AI
             return res.status(400).json({ success: false, error: 'Missing image data or mimeType' });
         }
 
-        const validatedImage = validateAIImage(base64, mimeType);
+        const validatedImage = await validateAIImage(base64, mimeType);
         base64 = validatedImage.cleanBase64;
         mimeType = validatedImage.verifiedMimeType;
 
@@ -869,7 +870,7 @@ app.post('/api/tutor/create-quiz', requireAuth, createAiUsageMiddleware({ featur
             return res.status(400).json({ success: false, error: 'Missing image data.' });
         }
 
-        const validatedImage = validateAIImage(base64, mimeType);
+        const validatedImage = await validateAIImage(base64, mimeType);
         base64 = validatedImage.cleanBase64;
         mimeType = validatedImage.verifiedMimeType;
 
@@ -1058,7 +1059,7 @@ app.post('/api/tutor/practice-similar', requireAuth, createAiUsageMiddleware({ f
         }
 
         if (base64) {
-            const validatedImage = validateAIImage(base64, mimeType);
+            const validatedImage = await validateAIImage(base64, mimeType);
             base64 = validatedImage.cleanBase64;
             mimeType = validatedImage.verifiedMimeType;
         }
@@ -1540,6 +1541,9 @@ app.post('/api/profile/upload-photo', express.json({ limit: '7mb' }), async (req
         if (!userId) {
             return res.status(401).json({ success: false, error: 'Unauthorized: Invalid user identity' });
         }
+        if (!db) {
+            return res.status(503).json({ success: false, error: 'Profile storage is unavailable.' });
+        }
 
         if (!isCloudinaryConfigured()) {
             return res.status(503).json({
@@ -1589,7 +1593,22 @@ app.post('/api/profile/upload-photo', express.json({ limit: '7mb' }), async (req
             return res.status(400).json({ success: false, error: 'Image data does not match its declared format.' });
         }
 
-        const dataUri = `data:${detectedMime};base64,${base64Data}`;
+        let sanitizedImage;
+        try {
+            sanitizedImage = await sanitizeImageBuffer(
+                imageBuffer,
+                detectedMime,
+                new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+            );
+        } catch (error) {
+            if (!(error instanceof InvalidImageError)) throw error;
+            return res.status(error.status).json({
+                success: false,
+                error: 'Choose a complete, decodable JPEG, PNG, WebP, or GIF image within the supported limits.'
+            });
+        }
+
+        const dataUri = `data:${sanitizedImage.mimeType};base64,${sanitizedImage.buffer.toString('base64')}`;
 
         const uploadResult = await cloudinary.uploader.upload(dataUri, {
             folder: `neobranium/users/${userId}/profile`,
@@ -1604,17 +1623,30 @@ app.post('/api/profile/upload-photo', express.json({ limit: '7mb' }), async (req
 
         const secureUrl = uploadResult.secure_url;
         const publicId = uploadResult.public_id;
+        const expectedPublicId = `neobranium/users/${userId}/profile/avatar`;
+        if (
+            publicId !== expectedPublicId ||
+            typeof secureUrl !== 'string' ||
+            !secureUrl.startsWith('https://res.cloudinary.com/')
+        ) {
+            console.error('Profile photo upload returned an unexpected asset reference.');
+            return res.status(502).json({ success: false, error: 'The profile photo could not be stored safely.' });
+        }
 
-        if (db) {
+        try {
+            await db.collection('users').doc(userId).set({
+                profilePhotoUrl: secureUrl,
+                profilePhotoPublicId: publicId,
+                updatedAt: admin.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        } catch (dbErr) {
+            console.error('Error saving profile photo to Firestore:', dbErr.message);
             try {
-                await db.collection('users').doc(userId).set({
-                    profilePhotoUrl: secureUrl,
-                    profilePhotoPublicId: publicId,
-                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
-            } catch (dbErr) {
-                console.error('Error saving profile photo to Firestore:', dbErr);
+                await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true });
+            } catch (cleanupError) {
+                console.error('Profile photo cleanup failed:', cleanupError.message);
             }
+            return res.status(503).json({ success: false, error: 'Profile photo could not be saved. Please try again.' });
         }
 
         return res.json({

@@ -1,3 +1,5 @@
+import { InvalidImageError, sanitizeImageBuffer } from './utils/validatedImage.js';
+
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -73,6 +75,17 @@ export function createNeoLearnUploadHandler({ verifyAuthToken, isCloudinaryConfi
                 });
             }
 
+            let sanitizedImage;
+            try {
+                sanitizedImage = await sanitizeImageBuffer(parsedImage.imageBuffer, parsedImage.mimeType, ALLOWED_IMAGE_TYPES);
+            } catch (error) {
+                if (!(error instanceof InvalidImageError)) throw error;
+                return res.status(error.status).json({
+                    success: false,
+                    error: 'Choose a complete, decodable JPEG, PNG, or WebP image within the supported limits.'
+                });
+            }
+
             const postRef = db.collection('neolearn_posts').doc(`${userId}_${uploadId}`);
             const existingPost = await postRef.get();
             if (existingPost.exists) {
@@ -93,7 +106,7 @@ export function createNeoLearnUploadHandler({ verifyAuthToken, isCloudinaryConfi
             let cloudinaryResult;
             try {
                 cloudinaryResult = await cloudinary.uploader.upload(
-                    `data:${parsedImage.mimeType};base64,${parsedImage.imageBuffer.toString('base64')}`,
+                    `data:${sanitizedImage.mimeType};base64,${sanitizedImage.buffer.toString('base64')}`,
                     {
                         folder: `neobranium/users/${userId}/neolearn`,
                         public_id: `post-${uploadId}`,
@@ -110,10 +123,19 @@ export function createNeoLearnUploadHandler({ verifyAuthToken, isCloudinaryConfi
                 return res.status(502).json({ success: false, error: 'The image could not be uploaded. Please try again.' });
             }
 
+            if (
+                cloudinaryResult.public_id !== expectedPublicId ||
+                typeof cloudinaryResult.secure_url !== 'string' ||
+                !cloudinaryResult.secure_url.startsWith('https://res.cloudinary.com/')
+            ) {
+                console.error('NeoLearn Cloudinary returned an unexpected asset reference.');
+                return res.status(502).json({ success: false, error: 'The image could not be stored safely. Please try again.' });
+            }
+
             const postData = {
                 userId,
                 imageUrl: cloudinaryResult.secure_url,
-                cloudinaryPublicId: cloudinaryResult.public_id || expectedPublicId,
+                cloudinaryPublicId: cloudinaryResult.public_id,
                 description: description.trim(),
                 uploadId,
                 mimeType: parsedImage.mimeType,

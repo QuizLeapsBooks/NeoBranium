@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import sharp from 'sharp';
 import { createNeoLearnUploadHandler } from './neolearn-upload-handler.js';
 
 const uploadId = '123e4567-e89b-42d3-a456-426614174000';
-const webpBytes = Buffer.from('RIFF0000WEBPVP8 ', 'ascii');
+const webpBytes = await sharp({
+    create: {
+        width: 8,
+        height: 8,
+        channels: 3,
+        background: { r: 12, g: 34, b: 56 }
+    }
+}).webp().toBuffer();
 const validImage = `data:image/webp;base64,${webpBytes.toString('base64')}`;
 
 function createHarness({ failCreate = false, failCloudinary = false, failRecoveryLookup = false, tokenError = null, dbAvailable = true } = {}) {

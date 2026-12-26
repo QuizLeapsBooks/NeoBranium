@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { createAiUploadHandler, parseAiImageDataUri } from './ai-upload-handler.js';
 
 function pngBytes(size = 32) {
@@ -8,8 +9,16 @@ function pngBytes(size = 32) {
     return bytes;
 }
 
-function setup({ ownerId = 'alice', feature = 'neolens', configured = true } = {}) {
+async function setup({ ownerId = 'alice', feature = 'neolens', configured = true } = {}) {
     let uploadCalls = 0;
+    const imageBytes = await sharp({
+        create: {
+            width: 8,
+            height: 8,
+            channels: 3,
+            background: { r: 12, g: 34, b: 56 }
+        }
+    }).png().toBuffer();
     const db = {
         collection: name => ({
             doc: userId => ({
@@ -64,7 +73,7 @@ function setup({ ownerId = 'alice', feature = 'neolens', configured = true } = {
     const request = {
         uid: 'alice',
         body: {
-            image: `data:image/png;base64,${pngBytes().toString('base64')}`,
+            image: `data:image/png;base64,${imageBytes.toString('base64')}`,
             mimeType: 'image/png',
             feature: 'neolens',
             conversationId: 'conversation-1',
@@ -85,7 +94,7 @@ test('AI image parser verifies image bytes and enforces the size limit', () => {
 });
 
 test('AI image uploads are scoped to the authenticated user conversation', async () => {
-    const state = setup();
+    const state = await setup();
     await state.handler(state.request, state.response);
     assert.equal(state.response.statusCode, 200);
     assert.equal(state.uploadCalls, 1);
@@ -93,18 +102,18 @@ test('AI image uploads are scoped to the authenticated user conversation', async
 });
 
 test('AI image upload rejects another owner, bad bytes, and missing Cloudinary config', async () => {
-    const wrongOwner = setup({ ownerId: 'bob' });
+    const wrongOwner = await setup({ ownerId: 'bob' });
     await wrongOwner.handler(wrongOwner.request, wrongOwner.response);
     assert.equal(wrongOwner.response.statusCode, 404);
     assert.equal(wrongOwner.uploadCalls, 0);
 
-    const invalidImage = setup();
+    const invalidImage = await setup();
     invalidImage.request.body.image = `data:image/png;base64,${Buffer.from('not a valid image payload').toString('base64')}`;
     await invalidImage.handler(invalidImage.request, invalidImage.response);
     assert.equal(invalidImage.response.statusCode, 400);
     assert.equal(invalidImage.uploadCalls, 0);
 
-    const noCloudinary = setup({ configured: false });
+    const noCloudinary = await setup({ configured: false });
     await noCloudinary.handler(noCloudinary.request, noCloudinary.response);
     assert.equal(noCloudinary.response.statusCode, 503);
     assert.equal(noCloudinary.uploadCalls, 0);

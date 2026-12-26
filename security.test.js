@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
-import admin from 'firebase-admin';
+import admin from './firebaseAdminCompat.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { createQuotaMiddleware } from './middleware/quotaByUID.js';
 import { checkAndTrackUsageByUID, logSecurityEvent, verifyAuthToken, setDb } from './firebaseAdmin.js';
