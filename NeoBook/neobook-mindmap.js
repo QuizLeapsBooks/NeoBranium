@@ -1,4 +1,5 @@
 const D3_URL = 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js';
+const D3_INTEGRITY = 'sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i';
 const MAX_VISIBLE_NODES = 300;
 const MAX_FULL_GRAPH_ANIMATION_NODES = 120;
 const MAX_ANIMATED_BATCH_SIZE = 24;
@@ -11,6 +12,8 @@ function loadD3() {
   d3LoadPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = D3_URL;
+    script.integrity = D3_INTEGRITY;
+    script.crossOrigin = 'anonymous';
     script.async = true;
     script.onload = () => {
       if (globalThis.d3) resolve(globalThis.d3);

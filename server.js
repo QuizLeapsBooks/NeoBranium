@@ -179,9 +179,9 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+            styleSrc: ["'self'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
             fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-            scriptSrc: ["'self'", "'unsafe-inline'", "https://esm.run", "https://www.gstatic.com", "https://cdn.jsdelivr.net", "https://pagead2.googlesyndication.com", "https://googleads.g.doubleclick.net"],
+            scriptSrc: ["'self'", "https://esm.run", "https://www.gstatic.com", "https://cdn.jsdelivr.net", "https://pagead2.googlesyndication.com", "https://googleads.g.doubleclick.net"],
             connectSrc: [
                 "'self'",
                 "https://api.groq.com",
@@ -198,9 +198,7 @@ app.use(helmet({
                 "https://neobranium-default-rtdb.firebaseio.com",
                 "wss://neobranium-default-rtdb.firebaseio.com",
                 "https://neobranium.onrender.com",
-                "wss://neobranium.onrender.com",
-                "ws:",
-                "wss:"
+                "wss://neobranium.onrender.com"
             ],
             imgSrc: ["'self'", "data:", "blob:", "https://firebasestorage.googleapis.com", "https://www.gstatic.com", "https://res.cloudinary.com", "https://pagead2.googlesyndication.com", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"],
             // Audio Overview streams authenticated Cloudinary audio segments.
