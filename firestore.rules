@@ -74,6 +74,54 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    function isValidDashboardCanvasWidget(widget) {
+      let x = widget.get('x', null);
+      let y = widget.get('y', null);
+      let w = widget.get('w', null);
+      let h = widget.get('h', null);
+      let visible = widget.get('visible', null);
+      let z = widget.get('z', null);
+      return widget is map
+        && widget.keys().size() == 6
+        && widget.keys().hasOnly(['x', 'y', 'w', 'h', 'visible', 'z'])
+        && x is int && x >= 0 && x <= 1000
+        && y is int && y >= 0 && y <= 18000
+        && w is int && w > 0 && w <= 1000
+        && x + w <= 1000
+        && h is int && h >= 60 && h <= 4000
+        && y + h <= 18000
+        && visible is bool
+        && z is int && z >= 0 && z <= 10000;
+    }
+
+    function isValidDashboardLayout(data, widgetId) {
+      let schemaVersion = data.get('schemaVersion', null);
+      let layoutVersion = data.get('layoutVersion', null);
+      let revision = data.get('revision', null);
+      let storedWidgetId = data.get('widgetId', null);
+      let updatedAt = data.get('updatedAt', null);
+      let layouts = data.get('layouts', {});
+      return widgetId in [
+          'welcome', 'ai-usage', 'continue-learning', 'quick-actions',
+          'recommendations', 'study-tip', 'motivational-quote', 'neocalender',
+          'activity-calendar', 'tasks', 'learning-progress', 'class-quizzes'
+        ]
+        && data.keys().size() == 6
+        && data.keys().hasOnly(['schemaVersion', 'layoutVersion', 'revision', 'widgetId', 'layouts', 'updatedAt'])
+        && schemaVersion == 1
+        && layoutVersion == 1
+        && storedWidgetId == widgetId
+        && revision is int && revision >= 1 && revision <= 2147483647
+        && updatedAt is timestamp
+        && layouts is map
+        && layouts.size() == 3
+        && layouts.keys().hasAll(['desktop', 'tablet', 'mobile'])
+        && layouts.keys().hasOnly(['desktop', 'tablet', 'mobile'])
+        && isValidDashboardCanvasWidget(layouts.get('desktop', {}))
+        && isValidDashboardCanvasWidget(layouts.get('tablet', {}))
+        && isValidDashboardCanvasWidget(layouts.get('mobile', {}));
+    }
+
     // ── NeoCalender validation helpers ────────────────────────────────────────
 
     function isValidNeoCalenderTask(data, userId, taskId) {
@@ -259,6 +307,22 @@ service cloud.firestore {
       match /neoexam_mistake_reviews/{mistakeId} {
         allow read: if isOwner(userId);
         allow write: if false; // Admin SDK only
+      }
+
+      // User-owned dashboard presentation settings only; widget business data is not stored here.
+      match /dashboard_layouts/{widgetId} {
+        allow read: if isOwner(userId) && widgetId in [
+          'welcome', 'ai-usage', 'continue-learning', 'quick-actions',
+          'recommendations', 'study-tip', 'motivational-quote', 'neocalender',
+          'activity-calendar', 'tasks', 'learning-progress', 'class-quizzes'
+        ];
+        allow create: if isOwner(userId)
+          && isValidDashboardLayout(request.resource.data, widgetId)
+          && request.resource.data.revision == 1;
+        allow update: if isOwner(userId)
+          && isValidDashboardLayout(request.resource.data, widgetId)
+          && request.resource.data.revision == resource.data.revision + 1;
+        allow delete: if false; // Admin SDK only
       }
 
       // ── NeoCalender: Tasks sub-collection ─────────────────────────────────
@@ -485,6 +549,7 @@ service cloud.firestore {
           && subCollection != 'learning_activity_events'
           && subCollection != 'learning_activity_daily'
           && subCollection != 'neoexam_mistake_reviews'
+          && subCollection != 'dashboard_layouts'
           && subCollection != 'neocalender_tasks'
           && subCollection != 'neocalender_lists'
           && subCollection != 'neocalender_settings'

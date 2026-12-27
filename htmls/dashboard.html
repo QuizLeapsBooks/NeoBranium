@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/CSS/dashboard.css">
   <link rel="stylesheet" href="/CSS/enhancements.css">
   <link rel="stylesheet" href="/CSS/dashboard-smart.css">
+  <link rel="stylesheet" href="/CSS/dashboard-customization.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" / integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
   <link rel="stylesheet" href="/CSS/dashboard-reference.css">
@@ -125,6 +126,67 @@
   </div>
 
   <main>
+    <div id="dashboardCustomizer" class="nb-dashboard-customizer" aria-label="Dashboard customization">
+      <div class="nb-customizer-entry">
+        <div>
+          <span class="nb-customizer-kicker">YOUR WORKSPACE</span>
+          <p class="nb-customizer-description">Arrange your learning dashboard the way you work best.</p>
+        </div>
+        <div class="nb-customizer-entry-actions">
+          <span id="dashboardLayoutStatus" class="nb-layout-status" role="status" aria-live="polite"></span>
+          <button id="customizeDashboardButton" class="nb-customize-button" type="button" disabled>
+            <i class="bi bi-grid-3x3-gap"></i>
+            <span>Customize Dashboard</span>
+          </button>
+        </div>
+      </div>
+      <div id="dashboardEditorToolbar" class="nb-dashboard-editor-toolbar" hidden>
+        <div class="nb-editor-actions">
+          <button class="nb-editor-button" type="button" data-editor-action="exit">
+            <i class="bi bi-check2"></i> Done
+          </button>
+          <span class="nb-editor-divider" aria-hidden="true"></span>
+          <button class="nb-editor-button" type="button" data-editor-action="undo" aria-label="Undo" title="Undo" disabled>
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+          <button class="nb-editor-button" type="button" data-editor-action="redo" aria-label="Redo" title="Redo" disabled>
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <button class="nb-editor-button" type="button" data-editor-action="library" aria-expanded="false">
+            <i class="bi bi-plus-lg"></i> Widget Library
+          </button>
+          <button class="nb-editor-button" type="button" data-editor-action="reset">
+            <i class="bi bi-arrow-repeat"></i> Reset
+          </button>
+        </div>
+        <div class="nb-editor-actions">
+          <button class="nb-editor-button nb-editor-button--primary" type="button" data-editor-action="save">
+            <i class="bi bi-cloud-check"></i> Save Changes
+          </button>
+        </div>
+        <div id="dashboardLayoutConflict" class="nb-layout-conflict" hidden>
+          <span>Another session saved a newer layout.</span>
+          <button class="nb-editor-button" type="button" data-editor-action="reload-remote">Load latest</button>
+          <button class="nb-editor-button nb-editor-button--danger" type="button" data-editor-action="overwrite-remote">
+            Keep mine and overwrite
+          </button>
+        </div>
+      </div>
+      <aside id="dashboardWidgetLibrary" class="nb-widget-library" aria-label="Widget Library" hidden>
+        <div class="nb-library-heading">
+          <div>
+            <h2>Widget Library</h2>
+            <p>Add or restore widgets in your workspace.</p>
+          </div>
+          <button class="nb-library-close" type="button" data-editor-action="library" aria-label="Close widget library">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div id="dashboardWidgetLibraryList" class="nb-widget-library-list"></div>
+      </aside>
+      <div id="dashboardCanvas" class="nb-dashboard-canvas" aria-label="Dashboard canvas" hidden></div>
+    </div>
+
     <!-- ═══ PERSONALISED HERO ════════════════════════════════════════════ -->
     <section class="mb-4" aria-label="Welcome">
       <div class="nbs-hero-wrap">
@@ -584,6 +646,7 @@
   <script src="/js/shortcuts.js"></script>
   <script src="/search.js"></script>
   <script src="/js/dashboard.js"></script>
+  <script type="module" src="/js/dashboard-customization.js"></script>
 
   <!-- Dashboard: Today Date + Avatar + Thought of the Day -->
   <script type="module">

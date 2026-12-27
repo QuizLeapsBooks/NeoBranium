@@ -7,11 +7,17 @@ import {
   initializeTestEnvironment
 } from '@firebase/rules-unit-testing';
 import {
+  collection,
   deleteDoc,
+  documentId,
   doc,
+  getDocs,
   getDoc,
+  query,
+  runTransaction,
   setDoc,
-  updateDoc
+  updateDoc,
+  where
 } from 'firebase/firestore';
 import {
   deleteObject,
@@ -27,6 +33,27 @@ const emulatorReady =
   emulatorHostPattern.test(process.env.FIREBASE_STORAGE_EMULATOR_HOST || '');
 const firestoreRules = fs.readFileSync(new URL('./firestore.rules', import.meta.url), 'utf8');
 const storageRules = fs.readFileSync(new URL('./storage.rules', import.meta.url), 'utf8');
+const dashboardWidgetIds = [
+  'welcome', 'ai-usage', 'continue-learning', 'quick-actions',
+  'recommendations', 'study-tip', 'motivational-quote', 'neocalender',
+  'activity-calendar', 'tasks', 'learning-progress', 'class-quizzes'
+];
+
+function validDashboardLayout(widgetId, revision = 1) {
+  const widgetIndex = dashboardWidgetIds.indexOf(widgetId);
+  const position = Object.fromEntries(['desktop', 'tablet', 'mobile'].map((breakpoint) => [
+    breakpoint,
+    { x: 0, y: widgetIndex * 100, w: 1000, h: 100, visible: true, z: widgetIndex }
+  ]));
+  return {
+    schemaVersion: 1,
+    layoutVersion: 1,
+    revision,
+    widgetId,
+    layouts: position,
+    updatedAt: new Date()
+  };
+}
 
 test('Firestore and Storage rules enforce isolation and default-deny policies', {
   skip: emulatorReady ? false : 'Run using npm run test:firebase-rules and the local Firestore/Storage emulators.'
@@ -97,6 +124,61 @@ test('Firestore and Storage rules enforce isolation and default-deny policies', 
       await assertFails(updateDoc(doc(aliceDb, path), { forged: true }));
       await assertFails(deleteDoc(doc(aliceDb, path)));
     }
+  });
+
+  await t.test('dashboard layouts are owner-isolated and enforce widget schema, bounds, and revisions', async () => {
+    await seedUserData();
+
+    const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
+    const unauthenticatedDb = testEnv.unauthenticatedContext().firestore();
+    const aliceLayout = doc(aliceDb, 'users/alice/dashboard_layouts/welcome');
+    const bobReadingAlice = doc(bobDb, 'users/alice/dashboard_layouts/welcome');
+    const aliceLayouts = dashboardWidgetIds.map((widgetId) => (
+      doc(aliceDb, `users/alice/dashboard_layouts/${widgetId}`)
+    ));
+
+    await assertSucceeds(runTransaction(aliceDb, async (transaction) => {
+      const snapshots = await Promise.all(aliceLayouts.map((reference) => transaction.get(reference)));
+      assert.ok(snapshots.every((snapshot) => !snapshot.exists()));
+      for (const [index, widgetId] of dashboardWidgetIds.entries()) {
+        transaction.set(aliceLayouts[index], validDashboardLayout(widgetId));
+      }
+    }));
+    await assertSucceeds(getDoc(aliceLayout));
+    const ownedLayoutSnapshot = await assertSucceeds(getDocs(query(
+      collection(aliceDb, 'users/alice/dashboard_layouts'),
+      where(documentId(), 'in', dashboardWidgetIds)
+    )));
+    assert.equal(ownedLayoutSnapshot.size, dashboardWidgetIds.length);
+    await assertFails(getDoc(bobReadingAlice));
+    await assertFails(getDoc(doc(unauthenticatedDb, 'users/alice/dashboard_layouts/welcome')));
+    await assertFails(setDoc(bobReadingAlice, validDashboardLayout('welcome')));
+
+    await assertSucceeds(runTransaction(aliceDb, async (transaction) => {
+      const snapshots = await Promise.all(aliceLayouts.map((reference) => transaction.get(reference)));
+      assert.ok(snapshots.every((snapshot) => snapshot.data().revision === 1));
+      for (const [index, widgetId] of dashboardWidgetIds.entries()) {
+        transaction.set(aliceLayouts[index], validDashboardLayout(widgetId, 2));
+      }
+    }));
+    await assertFails(setDoc(aliceLayout, validDashboardLayout('welcome', 2)));
+
+    const unknownWidget = validDashboardLayout('untrusted');
+    await assertFails(setDoc(
+      doc(aliceDb, 'users/alice/dashboard_layouts/untrusted'),
+      unknownWidget
+    ));
+
+    const outOfBounds = validDashboardLayout('welcome', 3);
+    outOfBounds.layouts.mobile.x = 1;
+    outOfBounds.layouts.mobile.w = 1000;
+    await assertFails(setDoc(aliceLayout, outOfBounds));
+
+    const businessData = validDashboardLayout('welcome', 3);
+    businessData.learningRecords = [{ score: 10 }];
+    await assertFails(setDoc(aliceLayout, businessData));
+    await assertFails(deleteDoc(aliceLayout));
   });
 
   await t.test('Storage has no unauthenticated, owner, cross-user, or delete access', async () => {
