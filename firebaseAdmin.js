@@ -19,7 +19,8 @@ if (!admin.apps.length) {
           clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
           privateKey: privateKey,
         }),
-        databaseURL: process.env.FIREBASE_DATABASE_URL || 'https://neobranium-default-rtdb.firebaseio.com'
+        databaseURL: process.env.FIREBASE_DATABASE_URL || 'https://neobranium-default-rtdb.firebaseio.com',
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'neobranium.appspot.com'
       });
       console.log('✅ Firebase initialized successfully');
     } catch (error) {

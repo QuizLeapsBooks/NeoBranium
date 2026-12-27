@@ -1,338 +1,1493 @@
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
-import { auth } from '../../js/auth.js';
-import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
+import { auth, onAuthStateChanged, signOut, loadUserData, buildSignInUrl } from '/js/auth.js';
 import { AiHistorySDK } from '/js/ai-history-sdk.js';
+import { renderRichResponse } from './visual-renderer.js';
 
-// Configure marked for better code highlighting
-marked.setOptions({
-    breaks: true,
-    gfm: true,
-    highlight: function (code, lang) {
-        return code;
+class NsxWorkspace {
+  constructor() {
+    this.apiBaseUrl = this.resolveApiBaseUrl();
+    this.chatHistory = []; // { role: 'user' | 'assistant', content: string, attachments?: [], documentMeta?: {} }
+    this.conversations = [];
+    this.nextCursor = null;
+    this.hasMoreConversations = false;
+    this.activeConversationId = null;
+    this.activeTitle = 'New Chat';
+
+    this.isStreaming = false;
+    this.imageMode = false;
+    this.imageUsage = null;
+    this.abortController = null;
+    this.pendingImages = []; // { file, dataUrl, mimeType, name }
+    this.pendingDocument = null; // { fileName, fileType, text, charCount, truncated }
+    this.pendingDeleteId = null;
+    this.searchQuery = '';
+    this.autoScrollEnabled = true;
+
+    this.aiHistory = new AiHistorySDK({
+      feature: 'ai_assistant',
+      getAuthToken: () => auth.currentUser?.getIdToken()
+    });
+
+    this.cacheDom();
+    this.initTheme();
+    this.initSidebarState();
+    this.initVoiceInput();
+    this.bindEvents();
+    this.initAuth();
+  }
+
+  resolveApiBaseUrl() {
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return `http://${window.location.hostname}:3000/api`;
     }
-});
+    return 'https://neobranium.onrender.com/api';
+  }
 
-class ChatAssistant {
-    constructor() {
-        this.chatHistory = [];
-        this.userId = this.generateUserId();
-        this.API_BASE_URL = this.getApiBaseUrl();
-        this.genAI = null;
-        this.isProcessing = false;
-        this.aiHistory = null;
-        this.serverWakeRequested = false;
+  cacheDom() {
+    this.appEl = document.getElementById('nsx-app');
+    this.sidebarEl = document.getElementById('sidebar');
+    this.backdropEl = document.getElementById('sidebar-backdrop');
+    this.sidebarCollapseBtn = document.getElementById('sidebar-collapse-btn');
+    this.sidebarExpandBtn = document.getElementById('sidebar-expand-btn');
 
-        // DOM Elements
-        this.chatInput = document.querySelector('#chat-input');
-        this.sendButton = document.querySelector('#send-btn');
-        this.chatContainer = document.querySelector('#chat-body');
+    this.newChatBtn = document.getElementById('new-chat-btn');
+    this.topbarNewChatBtn = document.getElementById('topbar-new-chat-btn');
+    this.convSearchInput = document.getElementById('conv-search');
+    this.convSearchClear = document.getElementById('conv-search-clear');
+    this.convListEl = document.getElementById('conv-list');
+    this.convLoadMoreBtn = document.getElementById('conv-load-more');
 
-        this.init();
-    }
+    this.userAvatarEl = document.getElementById('user-avatar');
+    this.userNameEl = document.getElementById('user-name');
+    this.userSubEl = document.getElementById('user-sub');
+    this.authActionBtn = document.getElementById('auth-action-btn');
+    this.authActionIcon = document.getElementById('auth-action-icon');
+    this.authActionLabel = document.getElementById('auth-action-label');
+    this.authBannerEl = document.getElementById('auth-banner');
 
-    init() {
-        // Add welcome message
-        this.addWelcomeMessage();
+    this.activeConvTitleEl = document.getElementById('active-conv-title');
+    this.themeToggleBtn = document.getElementById('theme-toggle-btn');
+    this.topbarThemeBtn = document.getElementById('topbar-theme-btn');
+    this.themeToggleIcon = document.getElementById('theme-toggle-icon');
+    this.topbarThemeIcon = document.getElementById('topbar-theme-icon');
 
-        // Setup event listeners
-        this.setupEventListeners();
+    this.chatScrollEl = document.getElementById('chat-scroll-area');
+    this.welcomeEl = document.getElementById('welcome-screen');
+    this.chatBodyEl = document.getElementById('chat-body');
+    this.scrollBottomBtn = document.getElementById('scroll-bottom-btn');
 
-        this.chatInput.disabled = true;
-        this.chatInput.placeholder = 'Checking your sign-in...';
-        onAuthStateChanged(auth, user => {
-            const canUseAssistant = Boolean(user && !user.isAnonymous);
-            this.chatInput.disabled = !canUseAssistant;
-            this.chatInput.placeholder = canUseAssistant
-                ? 'Ask about science, math, or coding...'
-                : 'Sign in to use AI Assistant';
-            this.toggleSendButton();
-            if (!canUseAssistant) return;
+    this.attachmentStripEl = document.getElementById('attachment-strip');
+    this.attachImageBtn = document.getElementById('attach-image-btn');
+    this.attachDocBtn = document.getElementById('attach-doc-btn');
+    this.imageFileInput = document.getElementById('image-file-input');
+    this.docFileInput = document.getElementById('doc-file-input');
+    this.chatInput = document.getElementById('chat-input');
+    this.generateImageBtn = document.getElementById('generate-image-btn');
+    this.imageUsagePill = document.getElementById('image-usage-pill');
+    this.voiceBtn = document.getElementById('voice-btn');
+    this.sendBtn = document.getElementById('send-btn');
+    this.stopBtn = document.getElementById('stop-btn');
 
-            if (!this.serverWakeRequested) {
-                this.serverWakeRequested = true;
-                void this.wakeUpServer();
-            }
-            this.loadSessionHistory();
-            if (this.aiHistory) return;
-            this.aiHistory = new AiHistorySDK({
-                feature: 'ai_assistant',
-                getAuthToken: () => auth.currentUser?.getIdToken(),
-                onOpen: messages => {
-                    this.chatHistory = [];
-                    this.chatContainer.replaceChildren();
-                    messages.forEach(message => {
-                        if (message.role === 'user') {
-                            this.addMessage(this.escapeHtml(message.text), 'user', false, message.text);
-                        } else if (message.role === 'assistant') {
-                            this.addMessage(marked.parse(message.text), 'ai', false, message.text);
-                        }
-                    });
-                },
-                onNew: () => {
-                    this.chatHistory = [];
-                    sessionStorage.removeItem('chatHistory');
-                    this.chatContainer.replaceChildren();
-                    this.addWelcomeMessage();
-                },
-                onError: () => this.showHistoryError()
-            });
-            this.aiHistory.mountUI(document.body);
+    this.confirmModalEl = document.getElementById('confirm-modal');
+    this.confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+    this.confirmOkBtn = document.getElementById('confirm-ok-btn');
+
+    this.visualModalEl = document.getElementById('visual-modal');
+    this.visualModalTitle = document.getElementById('visual-modal-title');
+    this.visualModalBody = document.getElementById('visual-modal-body');
+    this.visualModalClose = document.getElementById('visual-modal-close');
+
+    this.toastEl = document.getElementById('nsx-toast');
+  }
+
+  /* ── Theme ──────────────────────────────────────────────────────────── */
+
+  isDark() {
+    return document.body.classList.contains('dark-mode');
+  }
+
+  initTheme() {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    const dark = saved ? saved === 'dark' : prefersDark;
+    document.body.classList.toggle('dark-mode', dark);
+    this.updateThemeIcons(dark);
+  }
+
+  toggleTheme() {
+    const nextDark = !this.isDark();
+    document.body.classList.toggle('dark-mode', nextDark);
+    localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+    this.updateThemeIcons(nextDark);
+    // Re-render AI messages so charts and Mermaid diagrams adopt the new theme
+    this.rerenderAiVisuals();
+  }
+
+  updateThemeIcons(dark) {
+    const icon = dark ? 'light_mode' : 'dark_mode';
+    if (this.themeToggleIcon) this.themeToggleIcon.textContent = icon;
+    if (this.topbarThemeIcon) this.topbarThemeIcon.textContent = icon;
+  }
+
+  async rerenderAiVisuals() {
+    const aiNodes = this.chatBodyEl.querySelectorAll('.nsx-msg-ai');
+    for (const node of aiNodes) {
+      const idx = Number(node.dataset.msgIndex);
+      const msg = this.chatHistory[idx];
+      const contentEl = node.querySelector('.nsx-msg-ai-render');
+      if (msg && msg.role === 'assistant' && contentEl) {
+        await renderRichResponse(contentEl, msg.content, {
+          isStreaming: false,
+          isDark: this.isDark(),
+          onFullscreen: (title, svgEl) => this.openVisualModal(title, svgEl)
         });
-
-        // Check input state
-        this.toggleSendButton();
+      }
     }
+  }
 
-    getApiBaseUrl() {
-        if (
-            window.location.hostname === 'localhost' ||
-            window.location.hostname === '127.0.0.1'
-        ) {
-            return 'http://localhost:3000/api';
+  /* ── Sidebar State ──────────────────────────────────────────────────── */
+
+  initSidebarState() {
+    if (localStorage.getItem('nsx_sidebar_collapsed') === '1') {
+      this.appEl.classList.add('sidebar-collapsed');
+    }
+  }
+
+  toggleSidebar(forceOpen = null) {
+    const isMobile = window.innerWidth <= 900;
+    if (isMobile) {
+      const open = forceOpen !== null ? forceOpen : !this.appEl.classList.contains('sidebar-mobile-open');
+      this.appEl.classList.toggle('sidebar-mobile-open', open);
+    } else {
+      const collapsed = forceOpen !== null ? !forceOpen : !this.appEl.classList.contains('sidebar-collapsed');
+      this.appEl.classList.toggle('sidebar-collapsed', collapsed);
+      localStorage.setItem('nsx_sidebar_collapsed', collapsed ? '1' : '0');
+    }
+  }
+
+  /* ── Events ─────────────────────────────────────────────────────────── */
+
+  bindEvents() {
+    this.sidebarCollapseBtn.addEventListener('click', () => this.toggleSidebar(false));
+    this.sidebarExpandBtn.addEventListener('click', () => this.toggleSidebar(true));
+    this.backdropEl.addEventListener('click', () => this.toggleSidebar(false));
+
+    this.newChatBtn.addEventListener('click', () => this.startNewChat());
+    this.topbarNewChatBtn.addEventListener('click', () => this.startNewChat());
+
+    this.themeToggleBtn.addEventListener('click', () => this.toggleTheme());
+    this.topbarThemeBtn.addEventListener('click', () => this.toggleTheme());
+
+    this.convSearchInput.addEventListener('input', () => {
+      this.searchQuery = this.convSearchInput.value.trim().toLowerCase();
+      this.convSearchClear.hidden = !this.searchQuery;
+      this.renderConversationList();
+    });
+
+    this.convSearchClear.addEventListener('click', () => {
+      this.convSearchInput.value = '';
+      this.searchQuery = '';
+      this.convSearchClear.hidden = true;
+      this.renderConversationList();
+    });
+
+    this.convLoadMoreBtn.addEventListener('click', () => this.loadConversations({ append: true }));
+
+    this.authActionBtn.addEventListener('click', async () => {
+      if (auth.currentUser && !auth.currentUser.isAnonymous) {
+        await signOut(auth);
+        sessionStorage.removeItem('isGuestMode');
+        window.location.href = buildSignInUrl();
+      } else {
+        window.location.href = buildSignInUrl();
+      }
+    });
+
+    // Starter prompt cards
+    document.getElementById('starter-grid').addEventListener('click', e => {
+      const card = e.target.closest('.nsx-starter-card');
+      if (!card) return;
+      const prompt = card.dataset.prompt;
+      if (!prompt) return;
+      this.chatInput.value = prompt;
+      this.autoResizeInput();
+      this.updateComposerButtons();
+      this.handleSend();
+    });
+
+    // Composer
+    this.chatInput.addEventListener('input', () => {
+      this.autoResizeInput();
+      this.updateComposerButtons();
+    });
+
+    this.chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        this.handleSend();
+      }
+    });
+
+    this.sendBtn.addEventListener('click', () => this.handleSend());
+    this.stopBtn.addEventListener('click', () => this.stopGeneration());
+
+    if (this.generateImageBtn) {
+      this.generateImageBtn.addEventListener('click', () => {
+        if (this.imageUsage && this.imageUsage.remainingGenerations <= 0) {
+          this.showToast('Daily image generation limit reached. Try again tomorrow.');
+          return;
         }
-
-        return 'https://neobranium.onrender.com/api';
+        this.imageMode = !this.imageMode;
+        this.updateImageModeUi();
+        this.chatInput.focus();
+      });
     }
 
-    // Ping server to wake it up (Render free tier goes to sleep)
-    async wakeUpServer() {
-        try {
-            await fetch(`${this.API_BASE_URL}/health`, {
-                method: 'GET',
-                signal: AbortSignal.timeout(5000)
-            });
-        } catch (_) {
-            // Ignore - just a wake-up ping
-        }
-    }
+    // Attachments
+    this.attachImageBtn.addEventListener('click', () => this.imageFileInput.click());
+    this.attachDocBtn.addEventListener('click', () => this.docFileInput.click());
 
-    generateUserId() {
-        return 'user_' + Math.random().toString(36).substr(2, 9);
-    }
+    this.imageFileInput.addEventListener('change', e => {
+      this.handleImageFiles(Array.from(e.target.files || []));
+      this.imageFileInput.value = '';
+    });
 
-    addWelcomeMessage() {
-        const welcomeMessage = `
-            <div class="message-content">
-                <p>✨ <strong>Welcome to NS-x AI Learning Assistant!</strong></p>
-                <p>I'm here to help you explore:</p>
-                <ul>
-                    <li>📐 Mathematics concepts</li>
-                    <li>🔬 Science explanations</li>
-                    <li>💻 Programming tutorials</li>
-                    <li>📚 Study tips & techniques</li>
-                </ul>
-                <p><em>What would you like to learn today?</em></p>
-            </div>
-        `;
-        this.addMessage(welcomeMessage, 'ai');
-    }
+    this.docFileInput.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (file) this.handleDocumentFile(file);
+      this.docFileInput.value = '';
+    });
 
-    setupEventListeners() {
-        // Send button click
-        this.sendButton.addEventListener('click', () => this.handleSend());
+    // Smart auto-scroll tracking
+    this.chatScrollEl.addEventListener('scroll', () => {
+      const distanceFromBottom = this.chatScrollEl.scrollHeight - this.chatScrollEl.scrollTop - this.chatScrollEl.clientHeight;
+      this.autoScrollEnabled = distanceFromBottom < 90;
+      this.scrollBottomBtn.hidden = distanceFromBottom < 180;
+    });
 
-        // Input events
-        this.chatInput.addEventListener('input', () => {
-            this.toggleSendButton();
-            this.autoResizeTextarea();
-        });
+    this.scrollBottomBtn.addEventListener('click', () => {
+      this.autoScrollEnabled = true;
+      this.scrollToBottom(true);
+    });
 
-        // Enter key (with Shift for new line)
-        this.chatInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                this.handleSend();
-            }
-        });
-    }
+    // Modals
+    this.confirmCancelBtn.addEventListener('click', () => this.closeDeleteModal());
+    this.confirmOkBtn.addEventListener('click', () => this.confirmDeleteConversation());
+    this.visualModalClose.addEventListener('click', () => this.closeVisualModal());
+    this.visualModalEl.addEventListener('click', e => {
+      if (e.target === this.visualModalEl) this.closeVisualModal();
+    });
+  }
 
-    autoResizeTextarea() {
-        this.chatInput.style.height = 'auto';
-        this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 150) + 'px';
-    }
+  /* ── Auth (NeoBranium /js/auth.js) ──────────────────────────────────── */
 
-    toggleSendButton() {
-        const hasText = this.chatInput.value.trim().length > 0;
-        const accountRequired = !auth.currentUser || auth.currentUser.isAnonymous;
-        this.sendButton.disabled = !hasText || this.isProcessing || accountRequired;
-    }
+  async initAuth() {
+    this.chatInput.disabled = true;
+    const bannerLink = this.authBannerEl.querySelector('.nsx-auth-banner-btn');
+    if (bannerLink) bannerLink.href = buildSignInUrl();
 
-    async handleSend() {
-        if (this.isProcessing) return;
+    const applyAuthState = async (user, prefetchedUserData = null) => {
+      const signedIn = Boolean(user && !user.isAnonymous);
+      this.chatInput.disabled = !signedIn;
+      this.attachImageBtn.disabled = !signedIn;
+      this.attachDocBtn.disabled = !signedIn;
+      this.authBannerEl.hidden = signedIn;
 
-        // Hardened Guest Check: Prevent bypass via DevTools
-        if (!auth.currentUser || auth.currentUser.isAnonymous) {
-            alert("You're in guest mode. Sign in to use the AI Assistant.");
-            return;
-        }
+      if (signedIn) {
+        const userData = prefetchedUserData || await loadUserData(user).catch(() => null);
+        const fullName = [userData?.fname, userData?.lname].filter(Boolean).join(' ').trim();
+        const displayName = fullName || userData?.username || user.displayName || user.email?.split('@')[0] || 'Student';
+        const photoUrl = userData?.profilePhotoUrl || userData?.photoURL || user.photoURL || '';
 
-        const userText = this.chatInput.value.trim();
-        if (!userText) return;
-
-        // Add user message
-        this.addMessage(this.escapeHtml(userText), 'user');
-        if (this.aiHistory) {
-            this.aiHistory.saveMessage({ role: 'user', text: userText })
-                .catch(() => this.showHistoryError());
-        }
-
-        // Clear input
-        this.chatInput.value = '';
-        this.autoResizeTextarea();
-        this.toggleSendButton();
-
-        // Get AI response
-        await this.getAIResponse(userText);
-        
-    }
-
-    addMessage(content, type, isThinking = false, rawContent = null) {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = `chat-message ${type}-message ${isThinking ? 'thinking-message' : ''}`;
-
-        if (isThinking) {
-            messageDiv.innerHTML = '<span>Thinking</span>';
+        this.userNameEl.textContent = displayName;
+        this.userSubEl.textContent = user.email || 'NeoBranium Account';
+        if (photoUrl) {
+          const img = document.createElement('img');
+          img.src = photoUrl;
+          img.alt = displayName;
+          this.userAvatarEl.replaceChildren(img);
         } else {
-            // Sanitize and render markdown
-            const cleanContent = DOMPurify.sanitize(content);
-            messageDiv.innerHTML = `<div class="message-content">${cleanContent}</div>`;
+          this.userAvatarEl.textContent = displayName.charAt(0).toUpperCase();
         }
+        this.authActionIcon.textContent = 'logout';
+        this.authActionLabel.textContent = 'Sign Out';
+        this.updateImageModeUi();
 
-        this.chatContainer.appendChild(messageDiv);
-        this.scrollToBottom();
-
-        // Store in history
-        if (!isThinking) {
-            this.chatHistory.push({
-                role: type === 'user' ? 'user' : 'assistant',
-                content: rawContent || content
-            });
-            this.saveSessionHistory();
+        this.wakeUpServer();
+        void this.fetchImageUsage();
+        if (!this.conversationsLoadedForUid || this.conversationsLoadedForUid !== user.uid) {
+          this.conversationsLoadedForUid = user.uid;
+          await this.loadConversations();
         }
+      } else {
+        this.conversationsLoadedForUid = null;
+        this.imageUsage = null;
+        this.imageMode = false;
+        this.updateImageUsageUi();
+        this.userNameEl.textContent = user?.isAnonymous ? 'Guest Mode' : 'Not Signed In';
+        this.userSubEl.textContent = 'Sign in required';
+        this.userAvatarEl.textContent = '?';
+        this.authActionIcon.textContent = 'login';
+        this.authActionLabel.textContent = 'Sign In';
+        this.chatInput.placeholder = 'Sign in to use NeoMind AI Workspace';
+        this.conversations = [];
+        this.convListEl.innerHTML = '<div class="nsx-conv-empty">Sign in to view your saved chats.</div>';
+        this.convLoadMoreBtn.hidden = true;
+      }
 
-        return messageDiv;
+      this.updateComposerButtons();
+    };
+
+    onAuthStateChanged(auth, user => {
+      void applyAuthState(user);
+    });
+
+    document.addEventListener('userLoaded', event => {
+      const { user, userData } = event.detail || {};
+      if (user) void applyAuthState(user, userData);
+    });
+
+    try {
+      await auth.authStateReady();
+      if (auth.currentUser) {
+        await applyAuthState(auth.currentUser);
+      }
+    } catch (_) {}
+  }
+
+  async wakeUpServer() {
+    try {
+      await fetch(`${this.apiBaseUrl}/health`, { signal: AbortSignal.timeout(5000) });
+    } catch (_) {}
+  }
+
+  /* ── Conversations Sidebar ──────────────────────────────────────────── */
+
+  async loadConversations({ append = false } = {}) {
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) return;
+
+    if (!append) {
+      this.nextCursor = null;
+      this.convListEl.innerHTML = '<div class="nsx-conv-empty">Loading chats...</div>';
+    } else {
+      this.convLoadMoreBtn.disabled = true;
     }
 
-    async getAIResponse(userText) {
-        this.isProcessing = true;
-        this.toggleSendButton();
+    try {
+      const token = await user.getIdToken();
+      const params = new URLSearchParams({ feature: 'ai_assistant', limit: '50' });
+      if (append && this.nextCursor) params.set('cursor', this.nextCursor);
 
-        // Show thinking indicator
-        const thinkingMsg = this.addMessage('', 'ai', true);
+      const res = await fetch(`${this.apiBaseUrl}/ai/conversations?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Failed to fetch conversations');
+      const data = await res.json();
+      const items = Array.isArray(data.conversations) ? data.conversations : [];
 
-        try {
-            const user = auth.currentUser;
-            if (!user || user.isAnonymous) {
-                throw new Error('Sign in to a full account to use the AI Assistant.');
-            }
-            const response = await fetch(`${this.API_BASE_URL}/chat`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...(auth.currentUser ? { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` } : {}),
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    message: userText,
-                       history: this.chatHistory.slice(-11, -1), // The current question is already in chatHistory; send only prior messages.
-                    userId: this.userId
-                })
-            });
+      this.conversations = append ? [...this.conversations, ...items] : items;
+      this.nextCursor = data.nextCursor || null;
+      this.hasMoreConversations = Boolean(data.hasMore);
+      this.convLoadMoreBtn.hidden = !this.hasMoreConversations;
+      this.convLoadMoreBtn.disabled = false;
+      this.renderConversationList();
+    } catch (err) {
+      console.error('Load conversations failed:', err);
+      if (!append) {
+        this.convListEl.innerHTML = '<div class="nsx-conv-empty">Could not load conversations.</div>';
+      }
+      this.convLoadMoreBtn.disabled = false;
+    }
+  }
 
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    throw new Error(data.error || data.reply || `The AI Assistant returned HTTP ${response.status}.`);
-                }
+  renderConversationList() {
+    const filtered = this.searchQuery
+      ? this.conversations.filter(c =>
+          (c.title || '').toLowerCase().includes(this.searchQuery) ||
+          (c.lastMessagePreview || '').toLowerCase().includes(this.searchQuery)
+        )
+      : this.conversations;
 
-            // Remove thinking message
-            thinkingMsg.remove();
-
-            // Add AI response
-            if (data.reply) {
-                const formattedResponse = marked.parse(data.reply);
-                this.addMessage(formattedResponse, 'ai', false, data.reply);
-                if (this.aiHistory) {
-                    this.aiHistory.saveMessage({ role: 'assistant', text: data.reply })
-                        .catch(() => this.showHistoryError());
-                }
-            } else {
-                this.addMessage('Sorry, I received an empty response. Please try again.', 'ai');
-            }
-
-        } catch (error) {
-            console.error('API Error:', error);
-
-            // Remove thinking message
-            thinkingMsg.remove();
-
-            this.chatInput.value = userText;
-            this.autoResizeTextarea();
-            const errorText = this.escapeHtml(
-                error?.message || 'The AI Assistant could not complete your request.'
-            );
-            const errorMessage = `<div class="message-content error-message">
-                <p>⚠️ <strong>AI Assistant could not respond.</strong></p>
-                <p>${errorText}</p>
-                <p>Your question is still in the input box. You can try again when the service is available.</p>
-            </div>`;
-            this.addMessage(errorMessage, 'ai');
-        } finally {
-            this.isProcessing = false;
-            this.toggleSendButton();
-        }
+    if (!filtered.length) {
+      this.convListEl.innerHTML = `<div class="nsx-conv-empty">${this.searchQuery ? 'No matching chats.' : 'No conversations yet. Start a new chat!'}</div>`;
+      return;
     }
 
-    escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+    const groups = { Today: [], Yesterday: [], 'Previous 7 Days': [], Older: [] };
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayMs = 86400000;
+
+    for (const conv of filtered) {
+      const ts = new Date(conv.updatedAt || conv.createdAt || Date.now()).getTime();
+      if (ts >= startOfToday) groups.Today.push(conv);
+      else if (ts >= startOfToday - dayMs) groups.Yesterday.push(conv);
+      else if (ts >= startOfToday - 7 * dayMs) groups['Previous 7 Days'].push(conv);
+      else groups.Older.push(conv);
     }
 
-    scrollToBottom() {
-        this.chatContainer.scrollTo({
-            top: this.chatContainer.scrollHeight,
-            behavior: 'smooth'
+    const frag = document.createDocumentFragment();
+    for (const [label, items] of Object.entries(groups)) {
+      if (!items.length) continue;
+      const groupHeader = document.createElement('div');
+      groupHeader.className = 'nsx-conv-group-label';
+      groupHeader.textContent = label;
+      frag.appendChild(groupHeader);
+
+      for (const conv of items) {
+        frag.appendChild(this.createConversationRow(conv));
+      }
+    }
+    this.convListEl.replaceChildren(frag);
+  }
+
+  createConversationRow(conv) {
+    const row = document.createElement('div');
+    row.className = `nsx-conv-item${conv.id === this.activeConversationId ? ' active' : ''}`;
+    row.dataset.id = conv.id;
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'nsx-conv-open-btn';
+    openBtn.textContent = conv.title || 'New Conversation';
+    openBtn.title = conv.title || 'New Conversation';
+    openBtn.addEventListener('click', () => this.openConversation(conv));
+
+    const actions = document.createElement('div');
+    actions.className = 'nsx-conv-actions';
+
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button';
+    renameBtn.className = 'nsx-conv-action-btn';
+    renameBtn.title = 'Rename';
+    renameBtn.setAttribute('aria-label', 'Rename conversation');
+    renameBtn.innerHTML = '<span class="material-symbols-rounded">edit</span>';
+    renameBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      this.startInlineRename(row, conv);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'nsx-conv-action-btn delete';
+    delBtn.title = 'Delete';
+    delBtn.setAttribute('aria-label', 'Delete conversation');
+    delBtn.innerHTML = '<span class="material-symbols-rounded">delete</span>';
+    delBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      this.openDeleteModal(conv.id);
+    });
+
+    actions.append(renameBtn, delBtn);
+    row.append(openBtn, actions);
+    return row;
+  }
+
+  startInlineRename(row, conv) {
+    const openBtn = row.querySelector('.nsx-conv-open-btn');
+    const actions = row.querySelector('.nsx-conv-actions');
+    if (!openBtn) return;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'nsx-conv-rename-input';
+    input.value = conv.title || 'New Conversation';
+    input.maxLength = 120;
+
+    openBtn.hidden = true;
+    if (actions) actions.hidden = true;
+    row.insertBefore(input, openBtn);
+    input.focus();
+    input.select();
+
+    let committed = false;
+    const commit = async () => {
+      if (committed) return;
+      committed = true;
+      const nextTitle = input.value.trim();
+      input.remove();
+      openBtn.hidden = false;
+      if (actions) actions.hidden = false;
+
+      if (!nextTitle || nextTitle === conv.title) return;
+      try {
+        const token = await auth.currentUser?.getIdToken();
+        if (!token) return;
+        const res = await fetch(`${this.apiBaseUrl}/ai/conversations`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            conversationId: conv.id,
+            feature: 'ai_assistant',
+            title: nextTitle
+          })
         });
+        if (!res.ok) throw new Error('Rename failed');
+        conv.title = nextTitle;
+        openBtn.textContent = nextTitle;
+        openBtn.title = nextTitle;
+        if (this.activeConversationId === conv.id) {
+          this.activeTitle = nextTitle;
+          this.activeConvTitleEl.textContent = nextTitle;
+        }
+      } catch (_) {
+        this.showToast('Could not rename conversation.');
+      }
+    };
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); commit(); }
+      if (e.key === 'Escape') { committed = true; input.remove(); openBtn.hidden = false; if (actions) actions.hidden = false; }
+    });
+    input.addEventListener('blur', commit);
+  }
+
+  openDeleteModal(conversationId) {
+    this.pendingDeleteId = conversationId;
+    this.confirmModalEl.hidden = false;
+    this.confirmOkBtn.focus();
+  }
+
+  closeDeleteModal() {
+    this.pendingDeleteId = null;
+    this.confirmModalEl.hidden = true;
+  }
+
+  async confirmDeleteConversation() {
+    const id = this.pendingDeleteId;
+    this.closeDeleteModal();
+    if (!id) return;
+
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) return;
+      const res = await fetch(`${this.apiBaseUrl}/ai/conversations/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Delete failed');
+
+      this.conversations = this.conversations.filter(c => c.id !== id);
+      if (this.activeConversationId === id) {
+        await this.startNewChat();
+      } else {
+        this.renderConversationList();
+      }
+      this.showToast('Conversation deleted.');
+    } catch (_) {
+      this.showToast('Could not delete conversation.');
+    }
+  }
+
+  async startNewChat() {
+    if (this.isStreaming) this.stopGeneration();
+    this.activeConversationId = null;
+    this.activeTitle = 'New Chat';
+    this.activeConvTitleEl.textContent = 'New Chat';
+    this.chatHistory = [];
+    this.chatBodyEl.replaceChildren();
+    this.welcomeEl.hidden = false;
+    this.pendingImages = [];
+    this.pendingDocument = null;
+    this.renderAttachmentStrip();
+    await this.aiHistory.newConversation();
+    this.renderConversationList();
+    if (window.innerWidth <= 900) this.toggleSidebar(false);
+    this.chatInput.focus();
+  }
+
+  async openConversation(conv) {
+    if (this.isStreaming) this.stopGeneration();
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) return;
+      const res = await fetch(
+        `${this.apiBaseUrl}/ai/conversations/${encodeURIComponent(conv.id)}/messages?limit=200&direction=desc`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!res.ok) throw new Error('Failed to load messages');
+      const data = await res.json();
+      const messages = Array.isArray(data.messages) ? data.messages : [];
+
+      await this.aiHistory.startConversation({ conversationId: conv.id });
+      this.activeConversationId = conv.id;
+      this.activeTitle = conv.title || 'Conversation';
+      this.activeConvTitleEl.textContent = this.activeTitle;
+
+      this.chatHistory = [];
+      this.chatBodyEl.replaceChildren();
+      this.welcomeEl.hidden = messages.length > 0;
+
+      for (const m of messages) {
+        if (m.role === 'user') {
+          this.appendUserMessage(m.text || '', {
+            attachments: m.attachments || [],
+            documentMeta: m.metadata?.document || null,
+            recordHistory: true
+          });
+        } else if (m.role === 'assistant') {
+          if (m.messageType === 'image' && m.metadata?.generatedImage?.url) {
+            const { renderTarget } = this.appendAiMessageShell(m.text || '', true);
+            this.renderGeneratedImageCard(renderTarget, m.metadata.generatedImage);
+          } else {
+            const { renderTarget } = this.appendAiMessageShell(m.text || '', true);
+            await renderRichResponse(renderTarget, m.text || '', {
+              isStreaming: false,
+              isDark: this.isDark(),
+              onFullscreen: (title, svgEl) => this.openVisualModal(title, svgEl)
+            });
+          }
+        }
+      }
+
+      this.renderConversationList();
+      this.scrollToBottom(false);
+      if (window.innerWidth <= 900) this.toggleSidebar(false);
+    } catch (err) {
+      console.error('Open conversation failed:', err);
+      this.showToast('Could not load conversation.');
+    }
+  }
+
+  /* ── Attachments (Images & Documents) ───────────────────────────────── */
+
+  handleImageFiles(files) {
+    const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    for (const file of files) {
+      if (this.pendingImages.length >= 4) {
+        this.showToast('Maximum 4 images per message.');
+        break;
+      }
+      if (!allowed.has(file.type)) {
+        this.showToast(`Unsupported image format: ${file.name}`);
+        continue;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        this.showToast(`${file.name} exceeds the 5 MiB image limit.`);
+        continue;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.pendingImages.push({
+          file,
+          dataUrl: reader.result,
+          mimeType: file.type,
+          name: file.name
+        });
+        this.renderAttachmentStrip();
+        this.updateComposerButtons();
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  async handleDocumentFile(file) {
+    if (file.size > 10 * 1024 * 1024) {
+      this.showToast('Document must be 10 MiB or smaller.');
+      return;
     }
 
-    saveSessionHistory() {
-        sessionStorage.setItem('chatHistory', JSON.stringify(this.chatHistory));
+    const lower = file.name.toLowerCase();
+    const isPlainText = /\.(txt|csv|md|json|py|js|ts|html|css)$/i.test(lower);
+
+    try {
+      if (isPlainText) {
+        const text = await file.text();
+        this.pendingDocument = {
+          fileName: file.name,
+          fileType: lower.split('.').pop() || 'text',
+          text: text.slice(0, 24000),
+          charCount: text.length,
+          truncated: text.length > 24000
+        };
+        this.renderAttachmentStrip();
+        this.updateComposerButtons();
+        return;
+      }
+
+      this.showToast(`Reading ${file.name}...`);
+      const base64 = await this.fileToBase64(file);
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Sign in required.');
+
+      const res = await fetch(`${this.apiBaseUrl}/ai/extract-document`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          base64,
+          fileName: file.name,
+          mimeType: file.type
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Could not read document.');
+      }
+
+      this.pendingDocument = {
+        fileName: file.name,
+        fileType: data.fileType,
+        text: data.text,
+        charCount: data.charCount,
+        truncated: data.truncated
+      };
+      this.renderAttachmentStrip();
+      this.updateComposerButtons();
+    } catch (err) {
+      this.showToast(err.message || 'Failed to attach document.');
+    }
+  }
+
+  fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Failed to read file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  renderAttachmentStrip() {
+    const hasAny = this.pendingImages.length > 0 || Boolean(this.pendingDocument);
+    this.attachmentStripEl.hidden = !hasAny;
+    if (!hasAny) {
+      this.attachmentStripEl.replaceChildren();
+      return;
     }
 
-    loadSessionHistory() {
-        const saved = sessionStorage.getItem('chatHistory');
-        if (saved) {
-            try {
-                this.chatHistory = JSON.parse(saved);
-                // Optionally restore messages to UI
-            } catch (e) {
-                console.warn('Failed to load chat history');
+    const frag = document.createDocumentFragment();
+
+    this.pendingImages.forEach((img, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'nsx-attach-chip';
+      const thumb = document.createElement('img');
+      thumb.src = img.dataUrl;
+      thumb.alt = img.name;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'nsx-attach-name';
+      nameSpan.textContent = img.name;
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'nsx-attach-remove';
+      rmBtn.setAttribute('aria-label', `Remove ${img.name}`);
+      rmBtn.innerHTML = '<span class="material-symbols-rounded">close</span>';
+      rmBtn.addEventListener('click', () => {
+        this.pendingImages.splice(idx, 1);
+        this.renderAttachmentStrip();
+        this.updateComposerButtons();
+      });
+      chip.append(thumb, nameSpan, rmBtn);
+      frag.appendChild(chip);
+    });
+
+    if (this.pendingDocument) {
+      const chip = document.createElement('div');
+      chip.className = 'nsx-attach-chip';
+      chip.innerHTML = '<span class="material-symbols-rounded">description</span>';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'nsx-attach-name';
+      nameSpan.textContent = this.pendingDocument.fileName;
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'nsx-attach-remove';
+      rmBtn.setAttribute('aria-label', `Remove ${this.pendingDocument.fileName}`);
+      rmBtn.innerHTML = '<span class="material-symbols-rounded">close</span>';
+      rmBtn.addEventListener('click', () => {
+        this.pendingDocument = null;
+        this.renderAttachmentStrip();
+        this.updateComposerButtons();
+      });
+      chip.append(nameSpan, rmBtn);
+      frag.appendChild(chip);
+    }
+
+    this.attachmentStripEl.replaceChildren(frag);
+  }
+
+  /* ── Voice Input ────────────────────────────────────────────────────── */
+
+  initVoiceInput() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    this.voiceBtn.hidden = false;
+    let recognition = null;
+    let listening = false;
+
+    this.voiceBtn.addEventListener('click', () => {
+      if (listening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      const baseText = this.chatInput.value;
+      recognition.onstart = () => {
+        listening = true;
+        this.voiceBtn.classList.add('recording');
+      };
+      recognition.onresult = event => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        this.chatInput.value = baseText ? `${baseText} ${transcript}` : transcript;
+        this.autoResizeInput();
+        this.updateComposerButtons();
+      };
+      recognition.onerror = () => {
+        listening = false;
+        this.voiceBtn.classList.remove('recording');
+      };
+      recognition.onend = () => {
+        listening = false;
+        this.voiceBtn.classList.remove('recording');
+      };
+      recognition.start();
+    });
+  }
+
+  /* ── Composer Helpers ───────────────────────────────────────────────── */
+
+  autoResizeInput() {
+    this.chatInput.style.height = 'auto';
+    this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 160) + 'px';
+  }
+
+  updateComposerButtons() {
+    const signedIn = Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
+    const hasContent = this.chatInput.value.trim().length > 0 || this.pendingImages.length > 0 || Boolean(this.pendingDocument);
+    this.sendBtn.hidden = this.isStreaming;
+    this.stopBtn.hidden = !this.isStreaming;
+    this.sendBtn.disabled = !signedIn || !hasContent || this.isStreaming;
+  }
+
+  /* ── Image Generation & Quota ──────────────────────────────────────── */
+
+  async fetchImageUsage() {
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) return;
+      const res = await fetch(`${this.apiBaseUrl}/ai/image-generation/usage`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success && data.usage) {
+        this.imageUsage = data.usage;
+        this.updateImageUsageUi();
+      }
+    } catch (_) {}
+  }
+
+  updateImageUsageUi() {
+    if (!this.imageUsagePill || !this.generateImageBtn) return;
+    const signedIn = Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
+    if (!signedIn) {
+      this.generateImageBtn.disabled = true;
+      this.imageUsagePill.textContent = 'Sign in for 5 daily AI images';
+      this.imageUsagePill.classList.remove('exhausted');
+      return;
+    }
+
+    const remaining = this.imageUsage ? Number(this.imageUsage.remainingGenerations) : 5;
+    const limit = this.imageUsage ? Number(this.imageUsage.dailyLimit) : 5;
+    const exhausted = remaining <= 0;
+
+    this.generateImageBtn.disabled = exhausted || this.isStreaming;
+    if (exhausted) {
+      this.imageMode = false;
+      this.updateImageModeUi();
+      this.imageUsagePill.textContent = 'Daily image generation limit reached. Try again tomorrow.';
+      this.imageUsagePill.classList.add('exhausted');
+    } else {
+      this.imageUsagePill.textContent = `${remaining}/${limit} images remaining today`;
+      this.imageUsagePill.classList.remove('exhausted');
+    }
+  }
+
+  updateImageModeUi() {
+    if (!this.generateImageBtn) return;
+    this.generateImageBtn.classList.toggle('active', this.imageMode);
+    if (auth.currentUser && !auth.currentUser.isAnonymous) {
+      this.chatInput.placeholder = this.imageMode
+        ? 'Describe the image you want NeoMind to generate...'
+        : 'Ask NeoMind anything — math, science, code, diagrams, images, or upload a file...';
+    }
+  }
+
+  isImageGenerationPrompt(text) {
+    if (!text) return false;
+    const lower = text.trim().toLowerCase();
+    if (/^\/(imagine|image)\b/.test(lower)) return true;
+    // Do not hijack structured chart/diagram/mindmap requests
+    if (/\b(flowchart|mind\s*map|mermaid|sequence\s+diagram|bar\s+chart|line\s+graph|pie\s+chart|scatter\s+plot|histogram|plot\s+y\s*=)\b/i.test(lower)) {
+      return false;
+    }
+    return /\b(generate|create|draw|make|paint|render|illustrate|design)\s+(an?\s+)?([a-z]+\s+){0,3}(image|picture|photo|photograph|illustration|artwork|painting|drawing|sketch|poster|wallpaper|portrait|scene)\b/i.test(lower) ||
+      /\b(image|picture|photo|illustration|drawing|tasveer|chitra)\s+(banao|banado|bana\s+do|generate\s+karo|create\s+karo)\b/i.test(lower);
+  }
+
+  async generateImageInChat(prompt) {
+    this.isStreaming = true;
+    this.autoScrollEnabled = true;
+    this.abortController = new AbortController();
+    this.updateComposerButtons();
+    this.updateImageUsageUi();
+
+    const { msgEl, renderTarget, actionsEl } = this.appendAiMessageShell('', false);
+    const loadingCard = document.createElement('div');
+    loadingCard.className = 'nsx-gen-image-card';
+    loadingCard.innerHTML = `
+      <div class="nsx-gen-image-loading">
+        <span class="material-symbols-rounded">auto_awesome</span>
+        <span>Generating image with NeoMind...</span>
+      </div>
+    `;
+    renderTarget.replaceChildren(loadingCard);
+    this.scrollToBottom(true);
+
+    const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `imgreq_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+    let finalMessageText = '';
+    let generatedImage = null;
+
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Sign in required.');
+
+      const cleanPrompt = prompt.replace(/^\/(imagine|image)\s+/i, '').trim();
+      const res = await fetch(`${this.apiBaseUrl}/ai/image-generation`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        signal: this.abortController.signal,
+        body: JSON.stringify({
+          prompt: cleanPrompt,
+          conversationId: this.activeConversationId,
+          idempotencyKey
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (data.usage) {
+        this.imageUsage = data.usage;
+      }
+
+      if (!res.ok || !data.success || !data.image) {
+        const msg = res.status === 404
+          ? 'Image generation endpoint not found on the backend. Restart your backend server (node server.js) so the new routes are loaded.'
+          : (data.error || 'Image generation failed.');
+        throw new Error(msg);
+      }
+
+      generatedImage = data.image;
+      finalMessageText = `Generated image for: "${cleanPrompt}"`;
+      this.renderGeneratedImageCard(renderTarget, generatedImage);
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        finalMessageText = '*Image generation cancelled.*';
+      } else {
+        finalMessageText = `> **Image generation failed:** ${err.message || 'Please try again.'}`;
+      }
+      await renderRichResponse(renderTarget, finalMessageText, {
+        isStreaming: false,
+        isDark: this.isDark()
+      });
+    } finally {
+      this.isStreaming = false;
+      this.imageMode = false;
+      this.abortController = null;
+      this.updateComposerButtons();
+      this.updateImageModeUi();
+      this.updateImageUsageUi();
+    }
+
+    const msgIndex = this.chatHistory.length;
+    this.chatHistory.push({
+      role: 'assistant',
+      content: finalMessageText,
+      generatedImage
+    });
+    msgEl.dataset.msgIndex = String(msgIndex);
+    actionsEl.hidden = false;
+    this.bindAiActions(actionsEl, msgIndex);
+
+    if (this.autoScrollEnabled) this.scrollToBottom(false);
+
+    if (this.activeConversationId && finalMessageText) {
+      this.aiHistory.saveMessage({
+        conversationId: this.activeConversationId,
+        role: 'assistant',
+        messageType: generatedImage ? 'image' : 'text',
+        text: finalMessageText,
+        metadata: generatedImage ? { generatedImage } : {}
+      }).catch(() => {});
+    }
+  }
+
+  renderGeneratedImageCard(container, imageRecord) {
+    const rawUrl = typeof imageRecord?.url === 'string' ? imageRecord.url : '';
+    const safeUrl = rawUrl.startsWith('https://') ? rawUrl : '';
+    if (!safeUrl) {
+      const errEl = document.createElement('div');
+      errEl.className = 'nsx-visual-error';
+      errEl.textContent = 'Generated image URL is unavailable.';
+      container.replaceChildren(errEl);
+      return;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'nsx-gen-image-card';
+
+    const img = document.createElement('img');
+    img.className = 'nsx-gen-image-media';
+    img.src = safeUrl;
+    img.alt = imageRecord.prompt || 'Generated AI image';
+    img.loading = 'lazy';
+
+    const openPreview = () => {
+      const previewImg = document.createElement('img');
+      previewImg.src = safeUrl;
+      previewImg.alt = imageRecord.prompt || 'Generated AI image';
+      previewImg.className = 'nsx-visual-modal-img';
+      this.openVisualModal(imageRecord.prompt || 'Generated Image', previewImg);
+    };
+    img.addEventListener('click', openPreview);
+
+    const footer = document.createElement('div');
+    footer.className = 'nsx-gen-image-footer';
+
+    const promptSpan = document.createElement('span');
+    promptSpan.className = 'nsx-gen-image-prompt';
+    promptSpan.textContent = imageRecord.prompt || 'Generated Image';
+    promptSpan.title = imageRecord.prompt || 'Generated Image';
+
+    const actions = document.createElement('div');
+    actions.className = 'nsx-gen-image-actions';
+
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'nsx-visual-tool-btn';
+    previewBtn.title = 'Preview larger image';
+    previewBtn.innerHTML = '<span class="material-symbols-rounded">zoom_in</span><span>Preview</span>';
+    previewBtn.addEventListener('click', openPreview);
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className = 'nsx-visual-tool-btn';
+    downloadBtn.title = 'Download image';
+    downloadBtn.innerHTML = '<span class="material-symbols-rounded">download</span><span>Download</span>';
+    downloadBtn.addEventListener('click', async () => {
+      try {
+        const resp = await fetch(safeUrl);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${(imageRecord.imageId || 'neomind-image')}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      } catch (_) {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+
+    actions.append(previewBtn, downloadBtn);
+    footer.append(promptSpan, actions);
+    card.append(img, footer);
+    container.replaceChildren(card);
+  }
+
+  /* ── Sending & Streaming ────────────────────────────────────────────── */
+
+  async handleSend(overridePrompt = null) {
+    if (this.isStreaming) return;
+    const user = auth.currentUser;
+    if (!user || user.isAnonymous) {
+      this.showToast('Please sign in to use NeoMind AI Workspace.');
+      return;
+    }
+
+    const userText = (overridePrompt !== null ? overridePrompt : this.chatInput.value).trim();
+    const imagesToSend = overridePrompt !== null ? [] : [...this.pendingImages];
+    const docToSend = overridePrompt !== null ? null : this.pendingDocument;
+
+    if (!userText && !imagesToSend.length && !docToSend) return;
+    const effectiveText = userText || (imagesToSend.length ? 'Analyze the attached image(s).' : `Summarize and explain ${docToSend.fileName}.`);
+    const shouldGenerateImage = (this.imageMode || this.isImageGenerationPrompt(effectiveText)) && !imagesToSend.length && !docToSend;
+
+    this.welcomeEl.hidden = true;
+    if (overridePrompt === null) {
+      this.chatInput.value = '';
+      this.autoResizeInput();
+      this.pendingImages = [];
+      this.pendingDocument = null;
+      this.renderAttachmentStrip();
+    }
+
+    // Ensure conversation exists before uploading images or saving messages
+    const isNewConv = !this.activeConversationId;
+    if (isNewConv) {
+      const autoTitle = `${effectiveText.slice(0, 48).trim()}${effectiveText.length > 48 ? '…' : ''}`;
+      try {
+        this.activeConversationId = await this.aiHistory.startConversation({ title: autoTitle });
+        this.activeTitle = autoTitle;
+        this.activeConvTitleEl.textContent = autoTitle;
+      } catch (err) {
+        this.showToast('Could not initialize conversation history.');
+      }
+    }
+
+    // Upload images to Cloudinary for persistence (best-effort)
+    const uploadedAttachments = [];
+    for (const img of imagesToSend) {
+      try {
+        const uploaded = await this.aiHistory.uploadImage(img.file, { conversationId: this.activeConversationId });
+        if (uploaded) uploadedAttachments.push(uploaded);
+      } catch (_) {}
+    }
+
+    const docMeta = docToSend ? { name: docToSend.fileName, fileType: docToSend.fileType, charCount: docToSend.charCount } : null;
+
+    this.appendUserMessage(effectiveText, {
+      attachments: imagesToSend.map(i => ({ url: i.dataUrl, name: i.name })),
+      documentMeta: docMeta,
+      recordHistory: true
+    });
+
+    if (this.activeConversationId) {
+      this.aiHistory.saveMessage({
+        conversationId: this.activeConversationId,
+        role: 'user',
+        text: effectiveText,
+        attachments: uploadedAttachments,
+        metadata: docMeta ? { document: docMeta } : {}
+      }).then(() => {
+        if (isNewConv) this.loadConversations();
+      }).catch(() => {});
+    }
+
+    if (shouldGenerateImage) {
+      await this.generateImageInChat(effectiveText);
+    } else {
+      await this.streamAssistantResponse(effectiveText, imagesToSend, docToSend);
+    }
+  }
+
+  async streamAssistantResponse(userText, imagesToSend = [], docToSend = null) {
+    this.isStreaming = true;
+    this.autoScrollEnabled = true;
+    this.abortController = new AbortController();
+    this.updateComposerButtons();
+
+    const { msgEl, renderTarget, actionsEl } = this.appendAiMessageShell('', false);
+    renderTarget.innerHTML = `<div class="nsx-thinking"><div class="nsx-thinking-dots"><span></span><span></span><span></span></div><span>Thinking...</span></div>`;
+    this.scrollToBottom(true);
+
+    let fullText = '';
+    let lastRenderTime = 0;
+    let renderPending = false;
+
+    const scheduleRender = (final = false) => {
+      const now = performance.now();
+      if (final || now - lastRenderTime >= 90) {
+        lastRenderTime = now;
+        renderPending = false;
+        renderRichResponse(renderTarget, fullText, {
+          isStreaming: !final,
+          isDark: this.isDark(),
+          onFullscreen: (title, svgEl) => this.openVisualModal(title, svgEl)
+        }).then(() => {
+          if (this.autoScrollEnabled) this.scrollToBottom(false);
+        });
+      } else if (!renderPending) {
+        renderPending = true;
+        setTimeout(() => {
+          if (renderPending) scheduleRender(false);
+        }, 90);
+      }
+    };
+
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Sign in required.');
+
+      const historyPayload = this.chatHistory
+        .slice(0, -1) // exclude current user message just pushed
+        .slice(-12)
+        .map(m => ({ role: m.role, content: m.content }));
+
+      const res = await fetch(`${this.apiBaseUrl}/chat/stream`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        credentials: 'include',
+        signal: this.abortController.signal,
+        body: JSON.stringify({
+          message: userText,
+          history: historyPayload,
+          images: imagesToSend.map(i => ({ base64: i.dataUrl, mimeType: i.mimeType })),
+          documentContext: docToSend ? { fileName: docToSend.fileName, text: docToSend.text } : null
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || errData.reply || `Server returned HTTP ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload) continue;
+          try {
+            const parsed = JSON.parse(payload);
+            if (parsed.error) throw new Error(parsed.error);
+            if (parsed.chunk) {
+              fullText += parsed.chunk;
+              scheduleRender(false);
             }
+          } catch (e) {
+            if (e.message && !e.message.includes('JSON')) throw e;
+          }
         }
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        if (!fullText) fullText = '*Generation stopped.*';
+      } else {
+        console.error('Stream error:', err);
+        if (!fullText) {
+          fullText = `> **Could not complete response:** ${err.message || 'Please try again.'}`;
+        }
+      }
+    } finally {
+      this.isStreaming = false;
+      this.abortController = null;
+      this.updateComposerButtons();
     }
 
-    showHistoryError() {
-        this.showToast('Conversation history could not be synced. Your current answer is still available.');
+    const msgIndex = this.chatHistory.length;
+    this.chatHistory.push({ role: 'assistant', content: fullText });
+    msgEl.dataset.msgIndex = String(msgIndex);
+
+    await renderRichResponse(renderTarget, fullText, {
+      isStreaming: false,
+      isDark: this.isDark(),
+      onFullscreen: (title, svgEl) => this.openVisualModal(title, svgEl)
+    });
+    actionsEl.hidden = false;
+    this.bindAiActions(actionsEl, msgIndex);
+
+    if (this.autoScrollEnabled) this.scrollToBottom(false);
+
+    if (this.activeConversationId && fullText) {
+      this.aiHistory.saveMessage({
+        conversationId: this.activeConversationId,
+        role: 'assistant',
+        text: fullText
+      }).catch(() => {});
+    }
+  }
+
+  stopGeneration() {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+  }
+
+  /* ── Message DOM Builders ───────────────────────────────────────────── */
+
+  appendUserMessage(text, { attachments = [], documentMeta = null, recordHistory = true } = {}) {
+    const idx = this.chatHistory.length;
+    if (recordHistory) {
+      this.chatHistory.push({ role: 'user', content: text, attachments, documentMeta });
     }
 
-    showToast(message) {
-        let toast = document.getElementById('ai-history-toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'ai-history-toast';
-            toast.setAttribute('role', 'status');
-            toast.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9100;padding:10px 16px;border-radius:8px;background:#28213d;color:#fff;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.3)';
-            document.body.appendChild(toast);
+    const msgEl = document.createElement('div');
+    msgEl.className = 'nsx-msg nsx-msg-user';
+    msgEl.dataset.msgIndex = String(idx);
+
+    const bubble = document.createElement('div');
+    bubble.className = 'nsx-msg-bubble-user';
+
+    if (attachments.length > 0 || documentMeta) {
+      const attWrap = document.createElement('div');
+      attWrap.className = 'nsx-msg-attachments';
+      for (const att of attachments) {
+        if (att.url) {
+          const img = document.createElement('img');
+          img.src = att.url;
+          img.alt = att.name || 'Uploaded image';
+          img.className = 'nsx-msg-img-thumb';
+          attWrap.appendChild(img);
         }
-        toast.textContent = message;
-        toast.hidden = false;
-        clearTimeout(this.historyToastTimer);
-        this.historyToastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+      }
+      if (documentMeta) {
+        const pill = document.createElement('div');
+        pill.className = 'nsx-msg-doc-pill';
+        pill.innerHTML = `<span class="material-symbols-rounded">description</span>`;
+        const span = document.createElement('span');
+        span.textContent = documentMeta.name || 'Document';
+        pill.appendChild(span);
+        attWrap.appendChild(pill);
+      }
+      bubble.appendChild(attWrap);
     }
+
+    const textNode = document.createElement('div');
+    textNode.textContent = text;
+    bubble.appendChild(textNode);
+
+    msgEl.appendChild(bubble);
+    this.chatBodyEl.appendChild(msgEl);
+    this.scrollToBottom(true);
+  }
+
+  appendAiMessageShell(initialText = '', finalized = false) {
+    const msgEl = document.createElement('div');
+    msgEl.className = 'nsx-msg nsx-msg-ai';
+
+    let msgIndex = -1;
+    if (finalized) {
+      msgIndex = this.chatHistory.length;
+      this.chatHistory.push({ role: 'assistant', content: initialText });
+      msgEl.dataset.msgIndex = String(msgIndex);
+    }
+
+    const avatar = document.createElement('div');
+    avatar.className = 'nsx-ai-avatar';
+    avatar.innerHTML = '<span class="material-symbols-rounded">psychology</span>';
+
+    const contentWrap = document.createElement('div');
+    contentWrap.className = 'nsx-msg-ai-content';
+
+    const renderTarget = document.createElement('div');
+    renderTarget.className = 'nsx-msg-ai-render';
+
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'nsx-msg-actions';
+    actionsEl.hidden = !finalized;
+    actionsEl.innerHTML = `
+      <button type="button" class="nsx-msg-action-btn" data-action="copy" title="Copy response">
+        <span class="material-symbols-rounded">content_copy</span><span>Copy</span>
+      </button>
+      <button type="button" class="nsx-msg-action-btn" data-action="regenerate" title="Regenerate response">
+        <span class="material-symbols-rounded">refresh</span><span>Regenerate</span>
+      </button>
+      <button type="button" class="nsx-msg-action-btn" data-action="up" title="Helpful">
+        <span class="material-symbols-rounded">thumb_up</span>
+      </button>
+      <button type="button" class="nsx-msg-action-btn" data-action="down" title="Needs improvement">
+        <span class="material-symbols-rounded">thumb_down</span>
+      </button>
+    `;
+
+    if (finalized) {
+      this.bindAiActions(actionsEl, msgIndex);
+    }
+
+    contentWrap.append(renderTarget, actionsEl);
+    msgEl.append(avatar, contentWrap);
+    this.chatBodyEl.appendChild(msgEl);
+
+    return { msgEl, renderTarget, actionsEl };
+  }
+
+  bindAiActions(actionsEl, msgIndex) {
+    actionsEl.addEventListener('click', async e => {
+      const btn = e.target.closest('.nsx-msg-action-btn');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const msg = this.chatHistory[msgIndex];
+      if (!msg) return;
+
+      if (action === 'copy') {
+        try {
+          await navigator.clipboard.writeText(msg.content);
+          this.showToast('Response copied to clipboard.');
+        } catch (_) {}
+      } else if (action === 'regenerate') {
+        if (this.isStreaming) return;
+        // Find preceding user message
+        for (let i = msgIndex - 1; i >= 0; i--) {
+          if (this.chatHistory[i].role === 'user') {
+            this.handleSend(this.chatHistory[i].content);
+            break;
+          }
+        }
+      } else if (action === 'up' || action === 'down') {
+        const upBtn = actionsEl.querySelector('[data-action="up"]');
+        const downBtn = actionsEl.querySelector('[data-action="down"]');
+        if (action === 'up') {
+          btn.classList.toggle('active');
+          downBtn?.classList.remove('active');
+        } else {
+          btn.classList.toggle('active');
+          upBtn?.classList.remove('active');
+        }
+        this.showToast('Thanks for your feedback!');
+      }
+    });
+  }
+
+  /* ── Modals & Scroll & Toast ────────────────────────────────────────── */
+
+  openVisualModal(title, svgEl) {
+    this.visualModalTitle.textContent = title || 'Visual View';
+    this.visualModalBody.replaceChildren(svgEl);
+    this.visualModalEl.hidden = false;
+  }
+
+  closeVisualModal() {
+    this.visualModalEl.hidden = true;
+    this.visualModalBody.replaceChildren();
+  }
+
+  scrollToBottom(smooth = false) {
+    this.chatScrollEl.scrollTo({
+      top: this.chatScrollEl.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto'
+    });
+  }
+
+  showToast(message) {
+    this.toastEl.textContent = message;
+    this.toastEl.hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.toastEl.hidden = true;
+    }, 3500);
+  }
 }
 
-// Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-    new ChatAssistant();
+  new NsxWorkspace();
 });

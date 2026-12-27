@@ -50,6 +50,16 @@ import { getLearningRecommendations } from './services/learningRecommendationSer
 import { recordLearningActivity } from './services/learningActivityService.js';
 import { createAiConversationHandler } from './ai-conversation-handler.js';
 import { createAiUploadHandler } from './ai-upload-handler.js';
+import { buildNsxSystemInstruction, extractDocumentText } from './services/nsxChatService.js';
+import {
+    commitImageGenerationSuccess,
+    createGeneratedImageId,
+    generateImageWithProvider,
+    getImageUsageStatus,
+    releaseImageGenerationReservation,
+    reserveImageGeneration,
+    storeGeneratedImage
+} from './services/imageGenerationService.js';
 import { InvalidImageError, sanitizeImageBuffer } from './utils/validatedImage.js';
 import {
     createConcurrencyLimiter,
@@ -200,7 +210,7 @@ app.use(helmet({
                 "https://neobranium.onrender.com",
                 "wss://neobranium.onrender.com"
             ],
-            imgSrc: ["'self'", "data:", "blob:", "https://firebasestorage.googleapis.com", "https://www.gstatic.com", "https://res.cloudinary.com", "https://pagead2.googlesyndication.com", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"],
+            imgSrc: ["'self'", "data:", "blob:", "https://firebasestorage.googleapis.com", "https://storage.googleapis.com", "https://www.gstatic.com", "https://res.cloudinary.com", "https://pagead2.googlesyndication.com", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com"],
             // Audio Overview streams authenticated Cloudinary audio segments.
             mediaSrc: ["'self'", "https://res.cloudinary.com"],
             frameSrc: ["'self'", "https://neobranium.firebaseapp.com", "https://googleads.g.doubleclick.net", "https://tpc.googlesyndication.com", "https://www.google.com"]
@@ -315,12 +325,13 @@ app.use((req, res, next) => {
     const imageAI = [
         '/api/gemini-solve', '/api/tutor/create-quiz',
         '/api/blackboard/recognize-handwriting', '/api/blackboard/analyze-selection',
-        '/api/ai/upload-image'
+        '/api/ai/upload-image', '/api/chat', '/api/chat/stream'
     ].includes(routePath);
     // NeoBook PDF uploads: POST /api/neobook/notebooks/:id/sources with pdfBase64
-    const neobookPdfUpload = routePath.startsWith('/api/neobook/notebooks/') &&
-        req.method === 'POST' && routePath.endsWith('/sources');
-    const limit = paperEvaluation ? '24mb' : imageAI ? '8mb' : neobookPdfUpload ? '20mb' : '1mb';
+    const neobookPdfUpload = (routePath.startsWith('/api/neobook/notebooks/') &&
+        req.method === 'POST' && routePath.endsWith('/sources')) ||
+        routePath === '/api/ai/extract-document';
+    const limit = paperEvaluation ? '24mb' : neobookPdfUpload ? '20mb' : imageAI ? '12mb' : '1mb';
     return express.json({ limit })(req, res, next);
 });
 
@@ -477,7 +488,7 @@ app.post('/api/chat', requireAuth, createAiUsageMiddleware({ feature: req => req
     // req.uid is set by requireAuth (verified server-side); body uid is ignored
 
     try {
-        const { message, history = [], task = 'general_chat' } = req.body;
+        const { message, history = [], task = 'general_chat', richVisuals = false, images = [], documentContext = null } = req.body;
 
         // 🛡️ INPUT VALIDATION & SECURITY
         const sanResult = sanitizeAIInput(message);
@@ -571,42 +582,40 @@ app.post('/api/chat', requireAuth, createAiUsageMiddleware({ feature: req => req
         }
 
         // Build system prompt based on task
-        let systemIdentity = `You are NS-x AI Learning Assistant from NeoBranium by Aevorin. NeoBranium is an educational learning platform focused on science, mathematics, programming, quizzes, and study tools for students.
-
-INTRODUCTION & ATTRIBUTION RULES (ONLY WHEN ASKED):
-- Do NOT volunteer this introduction, creator, or platform background unprompted in routine answers or greetings.
-- If and only if the user explicitly asks about an introduction, who created you, who owns or manages NeoBranium, who is Shubham Singh, or what Aevorin means, explain that:
-  1. This is NeoBranium by Aevorin.
-  2. "Aevorin" has no literal dictionary meaning; its full form is "Advancing Every Vision of Research Into Newness".
-  3. This platform is created and managed entirely by a single human: Shubham Singh.
-- In all other responses, act as a friendly private learning assistant and do not reveal private personal contact details (location, school, phone, email, personal life).
-
-IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and standard Unicode math symbols (like √, ×, ÷, ², ³, °, π, fractions like 1/2) so the equations render correctly without a math parser.`;
-
-        let queryContext = '';
-        if (task === 'paper_generation') {
-            systemIdentity = `You are a professional Indian school exam paper setter AI for NeoBranium. Your task is to generate high-quality, NCERT-compliant exam papers. Use standard KaTeX-compatible LaTeX ($...$ or $$...$$) for mathematical expressions. DO NOT include any answers, solutions, or answer keys in the question paper response; this is strictly an examination paper for students to attempt.`;
-            queryContext = `Act as an expert examiner. Generate only questions and instructions. Never output answer keys or solutions.`;
-        } else {
-            queryContext = queryType === 'code'
-                ? 'You are a programming expert. Provide code examples with explanations.'
-                : queryType === 'math' || queryType === 'science'
-                    ? 'You are a STEM expert. Explain concepts clearly with examples.'
-                    : 'You are a helpful learning assistant.';
-        }
+        const systemContent = buildNsxSystemInstruction({
+            task,
+            queryType,
+            richVisuals: Boolean(richVisuals)
+        });
 
         const personalContext = formatStudentLearningContext(studentLearningContext) ||
             (memory.name ? `The student's name is ${memory.name}. ` : '');
 
-        // Build Gemini request content. Gemini uses "model" instead of "assistant".
-        const systemContent = `${systemIdentity} ${queryContext}`;
+        const safeDocText = (documentContext && typeof documentContext.text === 'string' && documentContext.text.trim())
+            ? documentContext.text.slice(0, 24000).replace(/<\/?untrusted_document_content/gi, tag => tag.replace('<', '&lt;'))
+            : '';
+        const docSection = safeDocText
+            ? `\n\n[Attached Document: ${String(documentContext.fileName || 'document').slice(0, 120)}]\n<untrusted_document_content>\n${safeDocText}\n</untrusted_document_content>\n`
+            : '';
 
         const userContent = task === 'paper_generation'
             ? message // Keep specialized task prompts clean from chat instructions
-            : `${personalContext}User question: ${message}\n\nRespond in a helpful, educational manner. Use markdown for formatting.\nIf explaining code, always provide examples.\nBe encouraging and patient with learners.`;
+            : `${personalContext}${docSection}User question: ${message}\n\nRespond in a helpful, educational manner. Use markdown for formatting.\nIf explaining code, always provide examples.\nBe encouraging and patient with learners.`;
         if (!geminiApiKey) {
             console.error('Missing GEMINI_API_KEY in environment');
             return res.status(500).json({ reply: 'Gemini AI service unavailable. Configure GEMINI_API_KEY on the server.' });
+        }
+
+        const userParts = [{ text: userContent }];
+        if (Array.isArray(images)) {
+            for (const img of images.slice(0, 4)) {
+                if (img && typeof img.base64 === 'string' && typeof img.mimeType === 'string' && /^image\/(jpeg|png|webp)$/.test(img.mimeType)) {
+                    const cleanB64 = img.base64.replace(/^data:[^;]+;base64,/i, '');
+                    if (cleanB64.length > 0 && cleanB64.length <= 7_500_000) {
+                        userParts.push({ inlineData: { mimeType: img.mimeType, data: cleanB64 } });
+                    }
+                }
+            }
         }
 
         const contents = [
@@ -614,12 +623,17 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
                 role: item.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: item.content }]
             })),
-            { role: 'user', parts: [{ text: userContent }] }
+            { role: 'user', parts: userParts }
         ];
 
         let geminiResponse;
+        const hasImages = userParts.length > 1;
+        const textModel = task === 'paper_generation'
+            ? getPaperModel()
+            : hasImages
+                ? GEMINI_VISION_MODEL
+                : GEMINI_ROUTINE_MODEL;
         try {
-            const textModel = task === 'paper_generation' ? getPaperModel() : GEMINI_ROUTINE_MODEL;
             geminiResponse = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${textModel}:generateContent?key=${geminiApiKey}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -628,7 +642,7 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
                     contents,
                     generationConfig: {
                         temperature: 0.7,
-                        maxOutputTokens: task === 'paper_generation' ? 6000 : 1600
+                        maxOutputTokens: task === 'paper_generation' ? 6000 : richVisuals ? 4096 : 1600
                     }
                 }),
                 signal: req.backendSignal
@@ -636,7 +650,7 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
         } catch (fetchError) {
             recordAiProviderAttempt(req, {
                 provider: 'gemini',
-                model: task === 'paper_generation' ? getPaperModel() : GEMINI_ROUTINE_MODEL,
+                model: textModel,
                 status: 'failed',
                 errorCategory: fetchError.code === 'UPSTREAM_TIMEOUT' ? 'timeout' : 'provider_error'
             });
@@ -651,7 +665,7 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
             const errorText = await geminiResponse.text();
             recordAiProviderAttempt(req, {
                 provider: 'gemini',
-                model: task === 'paper_generation' ? getPaperModel() : GEMINI_ROUTINE_MODEL,
+                model: textModel,
                 status: 'failed',
                 errorCategory: geminiResponse.status === 429 ? 'rate_limited' : 'provider_error'
             });
@@ -664,14 +678,14 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
             geminiData = await geminiResponse.json();
             recordAiProviderAttempt(req, {
                 provider: 'gemini',
-                model: task === 'paper_generation' ? getPaperModel() : GEMINI_ROUTINE_MODEL,
+                model: textModel,
                 status: 'success',
                 usage: normalizeGeminiUsage(geminiData)
             });
         } catch (jsonError) {
             recordAiProviderAttempt(req, {
                 provider: 'gemini',
-                model: task === 'paper_generation' ? getPaperModel() : GEMINI_ROUTINE_MODEL,
+                model: textModel,
                 status: 'failed',
                 errorCategory: 'invalid_provider_response'
             });
@@ -703,6 +717,202 @@ IMPORTANT: Do NOT use LaTeX markup (like $...$ or \\frac). Use plain text and st
         res.status(500).json({
             reply: 'AI request failed'
         });
+    }
+});
+
+// Streaming chat endpoint for NeoMind full-screen workspace (SSE)
+app.post('/api/chat/stream', requireAuth, createAiUsageMiddleware({ feature: AI_FEATURES.CHATBOT, route: '/api/chat/stream' }), chatQuota, sharedAiConcurrency, textAiConcurrency, streamAiDeadline, async (req, res) => {
+    try {
+        const { message, history = [], images = [], documentContext = null } = req.body || {};
+
+        const sanResult = sanitizeAIInput(message);
+        if (!sanResult.safe) {
+            res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('Connection', 'keep-alive');
+            res.write(`data: ${JSON.stringify({ chunk: 'Main sirf NeoBranium ke syllabus ke baare mein help kar sakta hoon. Koi aur question hai?' })}\n\n`);
+            res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+            return res.end();
+        }
+
+        const validatedHistory = (history || [])
+            .slice(-12)
+            .filter(h => h.role && h.content && typeof h.content === 'string')
+            .map(h => ({
+                role: h.role === 'assistant' ? 'assistant' : 'user',
+                content: h.content.slice(0, 4000)
+            }));
+
+        const secureUserId = req.uid || req.session?.id || req.ip;
+        let memory = await getUserMemory(secureUserId);
+        if (!memory) {
+            memory = { name: null, topics: [], preferences: {}, sessionStart: new Date(), messageCount: 0 };
+        }
+        memory.messageCount++;
+        const nameMatch = message.match(/my name is (\w+)|i am (\w+)|call me (\w+)/i);
+        if (nameMatch) memory.name = nameMatch[1] || nameMatch[2] || nameMatch[3];
+        const queryType = detectQueryType(message);
+        if (!memory.topics.includes(queryType)) memory.topics.push(queryType);
+        saveUserMemory(secureUserId, memory).catch(err => console.error('Memory track error:', err));
+
+        let studentLearningContext = null;
+        if (req.uid) {
+            try {
+                studentLearningContext = await buildStudentLearningContext(req.uid, {
+                    requestingUid: req.uid,
+                    feature: 'chatbot',
+                    topic: message
+                });
+            } catch (_) {}
+        }
+
+        // Route NeoCalender intent if applicable
+        if (req.uid && geminiApiKey && detectNeoCalenderIntent(message)) {
+            try {
+                const calenderResult = await processNeoCalenderAIRequest(req.uid, { message, history: validatedHistory }, geminiApiKey, {
+                    aiUsageRequest: req.aiUsageRequest
+                });
+                if (calenderResult && calenderResult.reply) {
+                    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+                    res.setHeader('Cache-Control', 'no-cache');
+                    res.setHeader('Connection', 'keep-alive');
+                    res.write(`data: ${JSON.stringify({ chunk: calenderResult.reply, toolExecuted: calenderResult.toolExecuted, toolResult: calenderResult.toolResult })}\n\n`);
+                    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+                    return res.end();
+                }
+            } catch (calError) {
+                console.warn('[AI] NeoCalender stream routing fallback:', calError.message);
+            }
+        }
+
+        if (!geminiApiKey) {
+            return res.status(500).json({ error: 'Gemini AI service unavailable. Configure GEMINI_API_KEY on the server.' });
+        }
+
+        const systemContent = buildNsxSystemInstruction({ task: 'general_chat', queryType, richVisuals: true });
+        const personalContext = formatStudentLearningContext(studentLearningContext) ||
+            (memory.name ? `The student's name is ${memory.name}. ` : '');
+        const safeDocText = (documentContext && typeof documentContext.text === 'string' && documentContext.text.trim())
+            ? documentContext.text.slice(0, 24000).replace(/<\/?untrusted_document_content/gi, tag => tag.replace('<', '&lt;'))
+            : '';
+        const docSection = safeDocText
+            ? `\n\n[Attached Document: ${String(documentContext.fileName || 'document').slice(0, 120)}]\n<untrusted_document_content>\n${safeDocText}\n</untrusted_document_content>\n`
+            : '';
+
+        const userParts = [{
+            text: `${personalContext}${docSection}User question: ${message}\n\nRespond in a helpful, educational manner. Use markdown, LaTeX math when needed, and structured visual blocks (chart, mindmap, mermaid) when a diagram or chart improves understanding.`
+        }];
+
+        if (Array.isArray(images)) {
+            for (const img of images.slice(0, 4)) {
+                if (img && typeof img.base64 === 'string' && typeof img.mimeType === 'string' && /^image\/(jpeg|png|webp)$/.test(img.mimeType)) {
+                    const cleanB64 = img.base64.replace(/^data:[^;]+;base64,/i, '');
+                    if (cleanB64.length > 0 && cleanB64.length <= 7_500_000) {
+                        userParts.push({ inlineData: { mimeType: img.mimeType, data: cleanB64 } });
+                    }
+                }
+            }
+        }
+
+        const contents = [
+            ...validatedHistory.map(item => ({
+                role: item.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: item.content }]
+            })),
+            { role: 'user', parts: userParts }
+        ];
+
+        const streamModel = userParts.length > 1 ? GEMINI_VISION_MODEL : GEMINI_ROUTINE_MODEL;
+        const upstreamResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${streamModel}:streamGenerateContent?alt=sse&key=${geminiApiKey}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: systemContent }] },
+                    contents,
+                    generationConfig: {
+                        temperature: 0.7,
+                        maxOutputTokens: 4096
+                    }
+                }),
+                signal: req.backendSignal
+            }
+        );
+
+        if (!upstreamResponse.ok || !upstreamResponse.body) {
+            const errText = await upstreamResponse.text().catch(() => '');
+            recordAiProviderAttempt(req, {
+                provider: 'gemini',
+                model: streamModel,
+                status: 'failed',
+                errorCategory: upstreamResponse.status === 429 ? 'rate_limited' : 'provider_error'
+            });
+            console.error('[AI Stream] Gemini API error:', upstreamResponse.status, errText);
+            return res.status(502).json({ error: 'Gemini AI streaming request failed.' });
+        }
+
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+        res.flushHeaders?.();
+
+        const reader = upstreamResponse.body.getReader();
+        const decoder = new TextDecoder();
+        let sseBuffer = '';
+        let lastUsage = null;
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (req.backendSignal?.aborted || res.writableEnded) {
+                await reader.cancel().catch(() => {});
+                break;
+            }
+            sseBuffer += decoder.decode(value, { stream: true });
+            const lines = sseBuffer.split(/\r?\n/);
+            sseBuffer = lines.pop() || '';
+
+            for (const line of lines) {
+                if (!line.startsWith('data:')) continue;
+                const payload = line.slice(5).trim();
+                if (!payload || payload === '[DONE]') continue;
+                try {
+                    const parsed = JSON.parse(payload);
+                    if (parsed.usageMetadata) lastUsage = parsed;
+                    const textChunk = parsed.candidates?.[0]?.content?.parts
+                        ?.map(p => p.text || '')
+                        .join('');
+                    if (textChunk) {
+                        res.write(`data: ${JSON.stringify({ chunk: textChunk })}\n\n`);
+                    }
+                } catch (_) {
+                    // Ignore partial JSON frames
+                }
+            }
+        }
+
+        recordAiProviderAttempt(req, {
+            provider: 'gemini',
+            model: streamModel,
+            status: 'success',
+            usage: lastUsage ? normalizeGeminiUsage(lastUsage) : undefined
+        });
+
+        if (!res.writableEnded) {
+            res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+            res.end();
+        }
+    } catch (error) {
+        if (req.backendSignal?.aborted) return;
+        console.error('❌ Chat stream failed:', error);
+        if (!res.headersSent) {
+            return res.status(500).json({ error: 'AI streaming request failed.' });
+        }
+        if (!res.writableEnded) {
+            res.write(`data: ${JSON.stringify({ error: 'AI stream interrupted.' })}\n\n`);
+            res.end();
+        }
     }
 });
 
@@ -1851,6 +2061,164 @@ app.post(
 );
 
 const aiConvLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => req.uid || req.ip });
+
+// Document text extraction endpoint (PDF, DOCX, TXT, CSV, MD, JSON)
+app.post('/api/ai/extract-document', requireAuth, requireAccountAuth, aiImageUploadLimiter, async (req, res) => {
+    try {
+        const { base64, fileName, mimeType } = req.body || {};
+        const result = await extractDocumentText({ base64, fileName, mimeType });
+        return res.json({ success: true, ...result });
+    } catch (error) {
+        const status = [400, 413, 415, 422].includes(error.status) ? error.status : 500;
+        return res.status(status).json({
+            success: false,
+            error: error.message || 'Could not extract text from document.'
+        });
+    }
+});
+
+// Get daily AI image generation usage (5/day Asia/Kolkata)
+app.get('/api/ai/image-generation/usage', requireAuth, requireAccountAuth, async (req, res) => {
+    try {
+        const usage = await getImageUsageStatus({ db, userId: req.uid });
+        return res.json({ success: true, usage });
+    } catch (error) {
+        const status = [400, 503].includes(error.status) ? error.status : 500;
+        return res.status(status).json({
+            success: false,
+            error: error.message || 'Could not retrieve image generation usage.'
+        });
+    }
+});
+
+// Generate an AI image inside an ongoing chat conversation (atomic 5/day limit)
+const imageGenLimiter = rateLimit({ windowMs: 60 * 1000, max: 15, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => req.uid || req.ip });
+app.post('/api/ai/image-generation', requireAuth, requireAccountAuth, imageGenLimiter, sharedAiConcurrency, visionAiConcurrency, standardAiDeadline, async (req, res) => {
+    const userId = req.uid;
+    const { prompt, conversationId = null, idempotencyKey } = req.body || {};
+
+    const cleanPrompt = typeof prompt === 'string' ? prompt.trim() : '';
+    if (!cleanPrompt || cleanPrompt.length > 1500) {
+        return res.status(400).json({ success: false, error: 'Provide an image prompt between 1 and 1500 characters.' });
+    }
+
+    if (conversationId !== null && conversationId !== undefined) {
+        if (typeof conversationId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(conversationId)) {
+            return res.status(400).json({ success: false, error: 'Invalid conversation ID.' });
+        }
+        if (db) {
+            const convSnap = await db.collection('users').doc(userId).collection('conversations').doc(conversationId).get();
+            if (!convSnap.exists || convSnap.data().isDeleted || convSnap.data().userId !== userId) {
+                return res.status(404).json({ success: false, error: 'Conversation not found.' });
+            }
+        }
+    }
+
+    const sanResult = sanitizeAIInput(cleanPrompt);
+    if (!sanResult.safe) {
+        return res.status(400).json({ success: false, error: 'This prompt cannot be processed for image generation.' });
+    }
+
+    let reservation;
+    try {
+        reservation = await reserveImageGeneration({
+            db,
+            admin,
+            userId,
+            idempotencyKey,
+            prompt: cleanPrompt,
+            conversationId
+        });
+    } catch (reserveErr) {
+        const status = [400, 409, 429, 503].includes(reserveErr.status) ? reserveErr.status : 500;
+        return res.status(status).json({
+            success: false,
+            error: reserveErr.message || 'Could not reserve image generation credit.',
+            code: reserveErr.code,
+            ...(reserveErr.usage ? { usage: reserveErr.usage } : {})
+        });
+    }
+
+    if (reservation.duplicate && reservation.alreadyCompleted) {
+        return res.json({
+            success: true,
+            duplicate: true,
+            image: reservation.imageRecord,
+            usage: reservation.usage
+        });
+    }
+
+    let stored = null;
+    try {
+        const generated = await generateImageWithProvider({
+            prompt: cleanPrompt,
+            apiKey: geminiApiKey,
+            signal: req.backendSignal
+        });
+
+        const imageId = createGeneratedImageId();
+        stored = await storeGeneratedImage({
+            admin,
+            cloudinary,
+            isCloudinaryConfigured,
+            userId,
+            conversationId,
+            imageId,
+            buffer: generated.buffer,
+            mimeType: generated.mimeType
+        });
+
+        const imageRecord = {
+            imageId,
+            conversationId: conversationId || null,
+            prompt: cleanPrompt,
+            mimeType: generated.mimeType,
+            width: generated.width,
+            height: generated.height,
+            sizeBytes: generated.buffer.length,
+            storageProvider: stored.storageProvider,
+            storagePath: stored.storagePath,
+            url: stored.url,
+            model: generated.model
+        };
+
+        const usage = await commitImageGenerationSuccess({
+            db,
+            admin,
+            userId,
+            dateKey: reservation.dateKey,
+            idempotencyKey,
+            imageRecord
+        });
+
+        return res.json({
+            success: true,
+            image: imageRecord,
+            usage
+        });
+    } catch (error) {
+        if (stored?.cleanup) {
+            await stored.cleanup().catch(() => {});
+        }
+        const refundedUsage = await releaseImageGenerationReservation({
+            db,
+            admin,
+            userId,
+            dateKey: reservation.dateKey,
+            idempotencyKey,
+            reason: error?.message || 'generation_failed'
+        }).catch(() => null);
+
+        if (res.headersSent) return;
+        const status = [400, 429, 502, 503, 504].includes(error.status) ? error.status : 500;
+        return res.status(status).json({
+            success: false,
+            error: error.message || 'Image generation failed. Your daily credit was not consumed.',
+            code: error.code || 'IMAGE_GENERATION_FAILED',
+            ...(refundedUsage ? { usage: refundedUsage } : {})
+        });
+    }
+});
 
 // Create / upsert conversation metadata
 app.post('/api/ai/conversations', requireAuth, aiConvLimiter, aiConversationHandler.createOrUpdateConversation);

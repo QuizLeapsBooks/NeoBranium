@@ -309,6 +309,23 @@ service cloud.firestore {
         allow write: if false; // Admin SDK only
       }
 
+      // ── AI Image Generation Usage & Metadata ────────────────────────────
+      // Enforced exclusively via Admin SDK transactions (5/day Asia/Kolkata).
+      match /imageGenerationUsage/{date} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      match /imageGenerationRequests/{requestId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      match /generatedImages/{imageId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
       // User-owned dashboard presentation settings only; widget business data is not stored here.
       match /dashboard_layouts/{widgetId} {
         allow read: if isOwner(userId) && widgetId in [
@@ -549,6 +566,9 @@ service cloud.firestore {
           && subCollection != 'learning_activity_events'
           && subCollection != 'learning_activity_daily'
           && subCollection != 'neoexam_mistake_reviews'
+          && subCollection != 'imageGenerationUsage'
+          && subCollection != 'imageGenerationRequests'
+          && subCollection != 'generatedImages'
           && subCollection != 'dashboard_layouts'
           && subCollection != 'neocalender_tasks'
           && subCollection != 'neocalender_lists'
