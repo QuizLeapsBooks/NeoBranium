@@ -205,6 +205,44 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ── EvoLive AI Interview data (owner-only, server-authored) ─────────────
+    // Interview setup, private resume metadata, sessions, turns, reports,
+    // and rolling quota are owned by the authenticated UID. Clients can read
+    // only their own records; all writes use the verified backend/Admin SDK.
+    match /evotalk_users/{uid} {
+      allow read, write: if false;
+
+      match /evoLiveProfile/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /evoLiveResume/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /evoLiveInterviews/{interviewId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+
+        match /turns/{turnId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+        }
+      }
+
+      match /evoLiveInterviewReports/{interviewId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /evoLiveInterviewUsage/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
     // ── WhatsApp Queue (Admin SDK only) ──────────────────────────────────────
     match /whatsapp_queue/{docId} {
       allow read, write: if false;
