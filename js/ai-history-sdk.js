@@ -121,7 +121,8 @@ export class AiHistorySDK {
                 mimeType,
                 feature: this._feature,
                 conversationId,
-                uploadId
+                uploadId,
+                filename: file.name
             }, token);
             return {
                 url: data.secure_url,

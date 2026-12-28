@@ -194,12 +194,17 @@ export async function commitImageGenerationSuccess({
   const usageRef = userRef.collection('imageGenerationUsage').doc(dateKey);
   const reqRef = userRef.collection('imageGenerationRequests').doc(idempotencyKey);
   const imageRef = userRef.collection('generatedImages').doc(imageRecord.imageId);
+  const libraryRef = userRef.collection('imageLibrary').doc(imageRecord.imageId);
   const serverTs = admin?.firestore?.FieldValue?.serverTimestamp
     ? admin.firestore.FieldValue.serverTimestamp()
     : new Date();
 
   return db.runTransaction(async transaction => {
     const usageSnap = await transaction.get(usageRef);
+    const requestSnap = await transaction.get(reqRef);
+    if (requestSnap.exists && requestSnap.data().status === 'completed') {
+      return buildUsageSummary(userId, dateKey, usageSnap.exists ? usageSnap.data() : null);
+    }
     const data = usageSnap.exists ? usageSnap.data() : {};
     const successful = Math.max(0, Number(data.successfulGenerations || 0)) + 1;
     const reserved = Math.max(0, Number(data.reservedGenerations || 1) - 1);
@@ -217,11 +222,18 @@ export async function commitImageGenerationSuccess({
     };
 
     transaction.set(usageRef, updatedUsage, { merge: true });
-    transaction.set(imageRef, {
+    const storedRecord = {
       ...imageRecord,
       userId,
-      createdAt: serverTs
-    });
+      ownerUid: userId,
+      filename: imageRecord.filename || `${imageRecord.imageId}.${imageRecord.mimeType === 'image/jpeg' ? 'jpg' : imageRecord.mimeType === 'image/webp' ? 'webp' : 'png'}`,
+      imageType: 'generated',
+      hidden: false,
+      createdAt: serverTs,
+      updatedAt: serverTs
+    };
+    transaction.set(imageRef, storedRecord);
+    transaction.set(libraryRef, storedRecord);
     transaction.set(reqRef, {
       status: 'completed',
       imageRecord,
@@ -686,8 +698,7 @@ export async function generateImageWithProvider({
 }
 
 /**
- * Stores a generated image in Firebase Storage (primary) under user-specific paths,
- * or Cloudinary (fallback when Firebase Storage bucket is unavailable).
+ * Stores a generated image in the user's Cloudinary folder.
  * Returns { storageProvider, storagePath, url, cleanup }.
  */
 export async function storeGeneratedImage({
@@ -700,48 +711,9 @@ export async function storeGeneratedImage({
   buffer,
   mimeType
 }) {
-  const ext = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/webp' ? 'webp' : 'png';
   const rawConv = typeof conversationId === 'string' ? conversationId.trim() : '';
   const convSegment = /^[A-Za-z0-9_-]{1,128}$/.test(rawConv) ? rawConv : 'general';
-  const storagePath = `users/${userId}/generated-images/${convSegment}/${imageId}.${ext}`;
-
-  // Try Firebase Storage first if Admin Storage is configured
-  const bucketName = process.env.FIREBASE_STORAGE_BUCKET || admin?.apps?.[0]?.options?.storageBucket;
-  if (admin?.storage && bucketName) {
-    try {
-      const bucket = admin.storage().bucket(bucketName);
-      const file = bucket.file(storagePath);
-      await file.save(buffer, {
-        metadata: {
-          contentType: mimeType,
-          metadata: {
-            userId,
-            conversationId: convSegment,
-            imageId
-          }
-        },
-        resumable: false
-      });
-
-      const [signedUrl] = await file.getSignedUrl({
-        action: 'read',
-        expires: Date.now() + 365 * 24 * 60 * 60 * 1000 // 1 year
-      });
-
-      return {
-        storageProvider: 'firebase_storage',
-        storagePath,
-        url: signedUrl,
-        cleanup: async () => {
-          await file.delete({ ignoreNotFound: true }).catch(() => { });
-        }
-      };
-    } catch (storageErr) {
-      console.warn('[ImageGen] Firebase Storage upload failed, checking Cloudinary fallback:', storageErr.message);
-    }
-  }
-
-  // Fallback to Cloudinary if configured
+  // Generated assets use the same Cloudinary library as user uploads.
   if (isCloudinaryConfigured?.() && cloudinary?.uploader) {
     const folder = `neobranium/users/${userId}/ai/ai_assistant/conversations/${convSegment}`;
     const uploaded = await cloudinary.uploader.upload(
@@ -765,7 +737,7 @@ export async function storeGeneratedImage({
   }
 
   throw Object.assign(
-    new Error('No image storage backend (Firebase Storage or Cloudinary) is configured.'),
+    new Error('Cloudinary image storage is not configured.'),
     { status: 503, code: 'STORAGE_UNAVAILABLE' }
   );
 }

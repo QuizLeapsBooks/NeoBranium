@@ -66,6 +66,10 @@
           <span class="material-symbols-rounded">add</span>
           <span>New Chat</span>
         </button>
+        <button type="button" class="nsx-new-chat-btn" id="open-image-library-btn" disabled>
+          <span class="material-symbols-rounded">imagesmode</span>
+          <span>Images</span>
+        </button>
 
         <div class="nsx-search-box">
           <span class="material-symbols-rounded nsx-search-icon" aria-hidden="true">search</span>
@@ -143,6 +147,7 @@
         <span class="material-symbols-rounded" aria-hidden="true">lock</span>
         <span>Sign in with your NeoBranium account to chat, upload files, and save conversation history.</span>
         <a href="/htmls/sign.html" class="nsx-auth-banner-btn">Sign In</a>
+        <a href="/htmls/sign.html?mode=signup" class="nsx-auth-banner-btn" id="create-account-link">Create Account</a>
       </div>
 
       <!-- Scrollable Conversation Viewport -->
@@ -274,6 +279,28 @@
       </div>
       <div class="nsx-visual-modal-body" id="visual-modal-body"></div>
     </div>
+  </div>
+
+  <div class="nsx-modal-overlay" id="image-library-modal" role="dialog" aria-modal="true" aria-labelledby="image-library-title" hidden>
+    <section class="nsx-image-library">
+      <header class="nsx-image-library-header">
+        <div>
+          <h2 id="image-library-title">Image Library</h2>
+          <p>Images you uploaded and generated with NeoMind.</p>
+        </div>
+        <button type="button" class="nsx-icon-btn" id="image-library-close" aria-label="Close image library">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </header>
+      <div class="nsx-image-library-toolbar">
+        <div class="nsx-image-library-tabs" role="tablist" aria-label="Image type">
+          <button type="button" class="nsx-image-library-tab active" id="uploaded-images-tab" role="tab" aria-selected="true" data-image-type="uploaded">Uploaded Images</button>
+          <button type="button" class="nsx-image-library-tab" id="generated-images-tab" role="tab" aria-selected="false" data-image-type="generated">Generated Images</button>
+        </div>
+        <input type="search" id="image-library-search" placeholder="Search by filename..." aria-label="Search images by filename">
+      </div>
+      <div class="nsx-image-library-grid" id="image-library-grid" aria-live="polite"></div>
+    </section>
   </div>
 
   <!-- Toast Notification -->

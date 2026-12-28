@@ -316,7 +316,22 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      match /imageUploadUsage/{date} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      match /imageUploadRequests/{requestId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
       match /imageGenerationRequests/{requestId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      match /imageLibrary/{imageId} {
         allow read: if isOwner(userId);
         allow write: if false;
       }
@@ -567,8 +582,11 @@ service cloud.firestore {
           && subCollection != 'learning_activity_daily'
           && subCollection != 'neoexam_mistake_reviews'
           && subCollection != 'imageGenerationUsage'
+          && subCollection != 'imageUploadUsage'
+          && subCollection != 'imageUploadRequests'
           && subCollection != 'imageGenerationRequests'
           && subCollection != 'generatedImages'
+          && subCollection != 'imageLibrary'
           && subCollection != 'dashboard_layouts'
           && subCollection != 'neocalender_tasks'
           && subCollection != 'neocalender_lists'
@@ -923,6 +941,181 @@ service cloud.firestore {
         resource.data.ownerKey == 'uid_' + request.auth.uid
       );
       allow write: if false;
+    }
+
+    // ── EvoTalk user profiles ────────────────────────────────────────────────
+    function isValidEvoTalkUser(data, uid) {
+      return data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'product', 'accountStatus',
+          'authProvider', 'termsAccepted', 'usernameCustomized',
+          'preferences', 'aiPreferences', 'notificationPreferences',
+          'createdAt', 'updatedAt', 'lastLoginAt'
+        ])
+        && data.keys().hasAll([
+          'uid', 'displayName', 'email', 'product', 'accountStatus',
+          'authProvider', 'termsAccepted', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.product == 'evotalk'
+        && data.accountStatus == 'active'
+        && data.authProvider in ['password', 'google']
+        && data.termsAccepted is bool
+        && (!('usernameCustomized' in data) || data.usernameCustomized is bool)
+        && (!('preferences' in data) || (
+          data.preferences is map
+          && (!('theme' in data.preferences) || data.preferences.theme in ['dark', 'light', 'system'])
+          && (!('language' in data.preferences) || data.preferences.language in ['en'])
+          && (!('timezone' in data.preferences) || (data.preferences.timezone is string && data.preferences.timezone.size() >= 1 && data.preferences.timezone.size() <= 64))
+          && (!('dateFormat' in data.preferences) || data.preferences.dateFormat in ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'])
+          && (!('layoutDensity' in data.preferences) || data.preferences.layoutDensity in ['comfortable', 'compact'])
+          && (!('reducedMotion' in data.preferences) || data.preferences.reducedMotion is bool)
+        ))
+        && (!('aiPreferences' in data) || (
+          data.aiPreferences is map
+          && (!('responseStyle' in data.aiPreferences) || data.aiPreferences.responseStyle in ['balanced', 'concise', 'detailed'])
+          && (!('responseTone' in data.aiPreferences) || data.aiPreferences.responseTone in ['friendly', 'professional', 'casual', 'neutral'])
+          && (!('customInstructions' in data.aiPreferences) || (data.aiPreferences.customInstructions is string && data.aiPreferences.customInstructions.size() <= 1000))
+        ))
+        && (!('notificationPreferences' in data) || (
+          data.notificationPreferences is map
+          && (!('usageWarnings' in data.notificationPreferences) || data.notificationPreferences.usageWarnings is bool)
+          && (!('browserNotifications' in data.notificationPreferences) || data.notificationPreferences.browserNotifications is bool)
+          && (!('productUpdates' in data.notificationPreferences) || data.notificationPreferences.productUpdates is bool)
+          && (!('accountNotifications' in data.notificationPreferences) || data.notificationPreferences.accountNotifications is bool)
+          && (!('warningThresholds' in data.notificationPreferences) || data.notificationPreferences.warningThresholds is map)
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp);
+    }
+
+    function isValidEvoTalkChat(data, chatId) {
+      return data.keys().hasOnly([
+          'chatId', 'title', 'chatType', 'utterId', 'utterName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'chatId', 'title', 'chatType', 'createdAt', 'updatedAt'
+        ])
+        && data.chatId is string && data.chatId == chatId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.chatType == 'normal'
+        && (!('utterId' in data) || data.utterId == null || (data.utterId is string && data.utterId.size() <= 128))
+        && (!('utterName' in data) || data.utterName == null || (data.utterName is string && data.utterName.size() <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvoTalkChatMessage(data) {
+      return data.keys().hasOnly([
+          'role', 'text', 'hasImage', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'role', 'text', 'hasImage', 'createdAt'
+        ])
+        && data.role in ['user', 'model']
+        && data.text is string && data.text.size() <= 16000
+        && data.hasImage is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEvoTalkUtter(data, utterId) {
+      return data.keys().hasOnly([
+          'utterId', 'utterName', 'personName', 'relationship', 'folderId',
+          'personality', 'communicationStyle', 'background',
+          'currentContext', 'additionalContext', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'utterId', 'utterName', 'personName', 'relationship', 'createdAt', 'updatedAt'
+        ])
+        && data.utterId is string && data.utterId == utterId
+        && data.utterName is string && data.utterName.size() >= 1 && data.utterName.size() <= 80
+        && data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 80
+        && data.relationship is string && data.relationship.size() >= 1 && data.relationship.size() <= 80
+        && (!('folderId' in data) || data.folderId == null || (data.folderId is string && data.folderId.size() <= 128))
+        && (!('personality' in data) || (data.personality is string && data.personality.size() <= 1000))
+        && (!('communicationStyle' in data) || (data.communicationStyle is string && data.communicationStyle.size() <= 1000))
+        && (!('background' in data) || (data.background is string && data.background.size() <= 2000))
+        && (!('currentContext' in data) || (data.currentContext is string && data.currentContext.size() <= 2000))
+        && (!('additionalContext' in data) || (data.additionalContext is string && data.additionalContext.size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvoTalkUtterFolder(data, folderId) {
+      return data.keys().hasOnly([
+          'folderId', 'folderName', 'description', 'icon', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'folderId', 'folderName', 'createdAt', 'updatedAt'
+        ])
+        && data.folderId is string && data.folderId == folderId
+        && data.folderName is string && data.folderName.size() >= 1 && data.folderName.size() <= 60
+        && (!('description' in data) || (data.description is string && data.description.size() <= 300))
+        && (!('icon' in data) || (data.icon is string && data.icon.size() <= 32))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /evotalk_users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidEvoTalkUser(request.resource.data, uid);
+      allow update: if isOwner(uid)
+        && isValidEvoTalkUser(request.resource.data, uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.product == resource.data.product
+        && request.resource.data.accountStatus == resource.data.accountStatus
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      match /chats/{chatId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidEvoTalkChat(request.resource.data, chatId);
+        allow update: if isOwner(uid)
+          && isValidEvoTalkChat(request.resource.data, chatId)
+          && request.resource.data.chatId == resource.data.chatId
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
+
+        match /messages/{messageId} {
+          allow read: if isOwner(uid);
+          allow create: if isOwner(uid) && isValidEvoTalkChatMessage(request.resource.data);
+          allow update: if false;
+          allow delete: if isOwner(uid);
+        }
+      }
+
+      match /utters/{utterId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidEvoTalkUtter(request.resource.data, utterId);
+        allow update: if isOwner(uid)
+          && isValidEvoTalkUtter(request.resource.data, utterId)
+          && request.resource.data.utterId == resource.data.utterId
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
+      }
+
+      match /utter_folders/{folderId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidEvoTalkUtterFolder(request.resource.data, folderId);
+        allow update: if isOwner(uid)
+          && isValidEvoTalkUtterFolder(request.resource.data, folderId)
+          && request.resource.data.folderId == resource.data.folderId
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
+      }
+
+      // Daily AI usage summaries & request logs (written exclusively by Admin SDK backend)
+      match /ai_usage/{date} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+
+        match /requests/{requestId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+        }
+      }
     }
 
     // ── Default: deny all unmatched paths ────────────────────────────────────

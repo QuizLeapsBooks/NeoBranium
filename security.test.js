@@ -314,6 +314,8 @@ test('Criterion 12: WebSocket /ws/live proxy authenticates via query token and r
 test('Criterion 13: logSecurityEvent logs structured security data with timestamps', async () => {
   let loggedMessage = '';
   const originalWarn = console.warn;
+  const previousIpHmacKey = process.env.IP_QUOTA_HMAC_KEY;
+  process.env.IP_QUOTA_HMAC_KEY = 'test_ip_quota_hmac_secret_at_least_32_chars_long';
   console.warn = (...args) => {
     loggedMessage = args.join(' ');
   };
@@ -321,10 +323,13 @@ test('Criterion 13: logSecurityEvent logs structured security data with timestam
   try {
     await logSecurityEvent('test_auth_audit', { ip: '192.168.1.1', reason: 'test reason' });
     assert.ok(loggedMessage.includes('[SECURITY] test_auth_audit'), 'Must log structured tag');
-    assert.ok(loggedMessage.includes('192.168.1.1'), 'Must include sanitized metadata');
+    assert.ok(loggedMessage.includes('ipHash'), 'Must include an HMAC-based IP identifier');
+    assert.ok(!loggedMessage.includes('192.168.1.1'), 'Must not log a raw IP address');
     assert.ok(loggedMessage.includes('timestamp'), 'Must include ISO timestamp');
   } finally {
     console.warn = originalWarn;
+    if (previousIpHmacKey === undefined) delete process.env.IP_QUOTA_HMAC_KEY;
+    else process.env.IP_QUOTA_HMAC_KEY = previousIpHmacKey;
   }
 });
 

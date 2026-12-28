@@ -8,7 +8,8 @@ import {
   getKolkataDateKey,
   isEducationalSolutionImagePrompt,
   releaseImageGenerationReservation,
-  reserveImageGeneration
+  reserveImageGeneration,
+  storeGeneratedImage
 } from './imageGenerationService.js';
 
 /**
@@ -59,6 +60,7 @@ function createMockFirestore() {
   }
 
   return {
+    store,
     collection(name) {
       return collectionRef(name);
     },
@@ -133,6 +135,10 @@ test('enforces 5 images per user per day, rejects 6th, and resets next IST day',
   // Next Asia/Kolkata day resets alice's quota to 5/5
   const aliceNextDay = await getImageUsageStatus({ db, userId: 'alice', now: day2 });
   assert.equal(aliceNextDay.remainingGenerations, 5);
+  const savedGenerated = db.store.get('users/alice/imageLibrary/img_1');
+  assert.equal(savedGenerated.imageType, 'generated');
+  assert.equal(savedGenerated.ownerUid, 'alice');
+  assert.equal(savedGenerated.hidden, false);
 });
 
 test('concurrent reservation requests never exceed daily limit of 5', async () => {
@@ -172,6 +178,7 @@ test('failed or cancelled generation releases reservation without consuming cred
     prompt: 'Atom diagram',
     now
   });
+
   assert.equal(res.usage.remainingGenerations, 4);
   assert.equal(res.usage.reservedGenerations, 1);
 
@@ -185,6 +192,38 @@ test('failed or cancelled generation releases reservation without consuming cred
   assert.equal(refunded.remainingGenerations, 5);
   assert.equal(refunded.reservedGenerations, 0);
   assert.equal(refunded.successfulGenerations, 0);
+});
+
+test('generated image storage uses Cloudinary and never falls back to Firebase Storage', async () => {
+  let cloudinaryUploads = 0;
+  const result = await storeGeneratedImage({
+    admin: {
+      apps: [{ options: { storageBucket: 'test-bucket' } }],
+      storage() {
+        throw new Error('Firebase Storage must not be used for library images');
+      }
+    },
+    cloudinary: {
+      uploader: {
+        async upload(_data, options) {
+          cloudinaryUploads += 1;
+          return {
+            public_id: `${options.folder}/${options.public_id}`,
+            secure_url: 'https://res.cloudinary.com/demo/image/upload/generated.png'
+          };
+        }
+      }
+    },
+    isCloudinaryConfigured: () => true,
+    userId: 'alice',
+    conversationId: 'conversation-1',
+    imageId: 'img_test',
+    buffer: Buffer.from('png'),
+    mimeType: 'image/png'
+  });
+  assert.equal(cloudinaryUploads, 1);
+  assert.equal(result.storageProvider, 'cloudinary');
+  assert.equal(result.url, 'https://res.cloudinary.com/demo/image/upload/generated.png');
 });
 
 test('idempotencyKey prevents duplicate requests from consuming multiple credits', async () => {

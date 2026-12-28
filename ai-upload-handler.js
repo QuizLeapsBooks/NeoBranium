@@ -1,5 +1,10 @@
 import crypto from 'crypto';
 import { InvalidImageError, sanitizeImageBuffer } from './utils/validatedImage.js';
+import {
+    commitImageUploadSuccess,
+    releaseImageUploadReservation,
+    reserveImageUpload
+} from './services/imageUploadUsageService.js';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -52,7 +57,7 @@ function isDocumentId(value) {
     return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 }
 
-export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigured, cloudinary }) {
+export function createAiUploadHandler({ verifyAuthToken, db, admin, isCloudinaryConfigured, cloudinary }) {
     return async function uploadAiImage(req, res) {
         try {
             let userId = req.uid;
@@ -77,7 +82,7 @@ export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigu
                 return res.status(503).json({ success: false, error: 'Cloudinary image storage is unavailable.' });
             }
 
-            const { image, mimeType, feature, conversationId, uploadId } = req.body || {};
+            const { image, mimeType, feature, conversationId, uploadId, filename } = req.body || {};
             if (!ALLOWED_FEATURES.has(feature) || !isDocumentId(conversationId)) {
                 return res.status(400).json({ success: false, error: 'A valid feature and conversation are required.' });
             }
@@ -118,6 +123,38 @@ export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigu
             const folder = `neobranium/users/${userId}/ai/${feature}/conversations/${conversationId}`;
             const expectedPublicId = `${folder}/${safeUploadId}`;
 
+            let reservation;
+            try {
+                reservation = await reserveImageUpload({
+                    db,
+                    admin,
+                    userId,
+                    idempotencyKey: safeUploadId,
+                    conversationId
+                });
+            } catch (error) {
+                return res.status(error.status || 500).json({
+                    success: false,
+                    error: error.message || 'Could not reserve an image upload.',
+                    code: error.status === 429 ? 'IMAGE_UPLOAD_QUOTA_EXCEEDED' : undefined,
+                    ...(error.usage ? { usage: error.usage } : {})
+                });
+            }
+
+            if (reservation.alreadyCompleted) {
+                return res.json({
+                    success: true,
+                    duplicate: true,
+                    secure_url: reservation.imageRecord.secure_url,
+                    public_id: reservation.imageRecord.public_id,
+                    width: reservation.imageRecord.width,
+                    height: reservation.imageRecord.height,
+                    format: reservation.imageRecord.format,
+                    uploadId: safeUploadId,
+                    usage: reservation.usage
+                });
+            }
+
             let uploaded;
             try {
                 uploaded = await cloudinary.uploader.upload(
@@ -137,6 +174,14 @@ export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigu
                 );
             } catch (error) {
                 console.error('[AI Upload] Cloudinary upload failed.', error.http_code || error.name || 'unknown');
+                await releaseImageUploadReservation({
+                    db,
+                    admin,
+                    userId,
+                    dateKey: reservation.dateKey,
+                    idempotencyKey: safeUploadId,
+                    reason: 'cloudinary_upload_failed'
+                }).catch(() => {});
                 return res.status(502).json({
                     success: false,
                     error: 'The image could not be uploaded to Cloudinary. Please try again.'
@@ -149,21 +194,60 @@ export function createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigu
                 !uploaded.secure_url.startsWith('https://res.cloudinary.com/')
             ) {
                 console.error('[AI Upload] Cloudinary returned an unexpected asset reference.');
+                await releaseImageUploadReservation({
+                    db,
+                    admin,
+                    userId,
+                    dateKey: reservation.dateKey,
+                    idempotencyKey: safeUploadId,
+                    reason: 'invalid_cloudinary_asset_reference'
+                }).catch(() => {});
                 return res.status(502).json({
                     success: false,
                     error: 'The image could not be stored safely. Please try again.'
                 });
             }
 
-            return res.json({
-                success: true,
+            const imageRecord = {
                 secure_url: uploaded.secure_url,
                 public_id: uploaded.public_id,
                 width: uploaded.width,
                 height: uploaded.height,
                 format: uploaded.format,
-                uploadId: safeUploadId
-            });
+                filename: typeof filename === 'string' && filename.trim()
+                    ? filename.trim().replace(/[\\/\0-\x1f\x7f]/g, '_').slice(0, 200)
+                    : `image.${uploaded.format || 'img'}`,
+                mimeType: sanitizedImage.mimeType,
+                conversationId,
+                feature,
+                createdAt: new Date().toISOString()
+            };
+            try {
+                const usage = await commitImageUploadSuccess({
+                    db,
+                    admin,
+                    userId,
+                    dateKey: reservation.dateKey,
+                    idempotencyKey: safeUploadId,
+                    imageRecord
+                });
+                return res.json({
+                    success: true,
+                    ...imageRecord,
+                    uploadId: safeUploadId,
+                    usage
+                });
+            } catch (error) {
+                await releaseImageUploadReservation({
+                    db,
+                    admin,
+                    userId,
+                    dateKey: reservation.dateKey,
+                    idempotencyKey: safeUploadId,
+                    reason: 'usage_commit_failed'
+                }).catch(() => {});
+                throw error;
+            }
         } catch (error) {
             console.error('[AI Upload] Unexpected upload handler failure:', error.message);
             return res.status(500).json({ success: false, error: 'Server error processing image upload.' });

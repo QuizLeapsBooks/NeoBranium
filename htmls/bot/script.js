@@ -15,6 +15,10 @@ class NsxWorkspace {
     this.isStreaming = false;
     this.imageMode = false;
     this.imageUsage = null;
+    this.imageUploadUsage = null;
+    this.imageLibraryType = 'uploaded';
+    this.imageLibraryItems = [];
+    this.imageLibraryLoadSequence = 0;
     this.abortController = null;
     this.pendingImages = []; // { file, dataUrl, mimeType, name }
     this.pendingDocument = null; // { fileName, fileType, text, charCount, truncated }
@@ -50,6 +54,12 @@ class NsxWorkspace {
     this.sidebarExpandBtn = document.getElementById('sidebar-expand-btn');
 
     this.newChatBtn = document.getElementById('new-chat-btn');
+    this.openImageLibraryBtn = document.getElementById('open-image-library-btn');
+    this.imageLibraryModal = document.getElementById('image-library-modal');
+    this.imageLibraryCloseBtn = document.getElementById('image-library-close');
+    this.imageLibraryGrid = document.getElementById('image-library-grid');
+    this.imageLibrarySearch = document.getElementById('image-library-search');
+    this.imageLibraryTabs = [...document.querySelectorAll('.nsx-image-library-tab')];
     this.topbarNewChatBtn = document.getElementById('topbar-new-chat-btn');
     this.convSearchInput = document.getElementById('conv-search');
     this.convSearchClear = document.getElementById('conv-search-clear');
@@ -173,6 +183,21 @@ class NsxWorkspace {
 
     this.newChatBtn.addEventListener('click', () => this.startNewChat());
     this.topbarNewChatBtn.addEventListener('click', () => this.startNewChat());
+    this.openImageLibraryBtn.addEventListener('click', () => this.openImageLibrary());
+    this.imageLibraryCloseBtn.addEventListener('click', () => { this.imageLibraryModal.hidden = true; });
+    this.imageLibraryModal.addEventListener('click', event => {
+      if (event.target === this.imageLibraryModal) this.imageLibraryModal.hidden = true;
+    });
+    this.imageLibraryTabs.forEach(tab => tab.addEventListener('click', () => {
+      this.imageLibraryType = tab.dataset.imageType;
+      this.imageLibraryTabs.forEach(item => {
+        const selected = item === tab;
+        item.classList.toggle('active', selected);
+        item.setAttribute('aria-selected', String(selected));
+      });
+      void this.loadImageLibrary();
+    }));
+    this.imageLibrarySearch.addEventListener('input', () => void this.loadImageLibrary());
 
     this.themeToggleBtn.addEventListener('click', () => this.toggleTheme());
     this.topbarThemeBtn.addEventListener('click', () => this.toggleTheme());
@@ -291,6 +316,7 @@ class NsxWorkspace {
       this.attachImageBtn.disabled = !signedIn;
       this.attachDocBtn.disabled = !signedIn;
       this.authBannerEl.hidden = signedIn;
+      this.openImageLibraryBtn.disabled = !signedIn;
 
       if (signedIn) {
         const userData = prefetchedUserData || await loadUserData(user).catch(() => null);
@@ -320,6 +346,8 @@ class NsxWorkspace {
         }
       } else {
         this.conversationsLoadedForUid = null;
+        this.imageLibraryItems = [];
+        this.imageLibraryModal.hidden = true;
         this.imageUsage = null;
         this.imageMode = false;
         this.updateImageUsageUi();
@@ -652,6 +680,175 @@ class NsxWorkspace {
     }
   }
 
+  async openImageLibrary() {
+    if (!auth.currentUser || auth.currentUser.isAnonymous) {
+      this.showToast('Sign in to open your image library.');
+      return;
+    }
+    this.imageLibraryModal.hidden = false;
+    await this.loadImageLibrary();
+  }
+
+  async loadImageLibrary() {
+    if (!auth.currentUser || auth.currentUser.isAnonymous) return;
+    const loadSequence = ++this.imageLibraryLoadSequence;
+    this.imageLibraryGrid.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'nsx-image-library-state';
+    loading.textContent = 'Loading images...';
+    this.imageLibraryGrid.append(loading);
+
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const params = new URLSearchParams({
+        type: this.imageLibraryType,
+        q: this.imageLibrarySearch.value.trim()
+      });
+      const response = await fetch(`${this.apiBaseUrl}/ai/images?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Could not load images.');
+      if (loadSequence !== this.imageLibraryLoadSequence) return;
+      this.imageLibraryItems = Array.isArray(data.images) ? data.images : [];
+      this.renderImageLibrary();
+    } catch (error) {
+      if (loadSequence !== this.imageLibraryLoadSequence) return;
+      this.imageLibraryGrid.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'nsx-image-library-state';
+      message.textContent = error.message || 'Could not load images.';
+      this.imageLibraryGrid.append(message);
+    }
+  }
+
+  renderImageLibrary() {
+    const fragment = document.createDocumentFragment();
+    for (const image of this.imageLibraryItems) {
+      const rawUrl = image.url || image.secure_url;
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(rawUrl);
+      } catch {
+        continue;
+      }
+      if (parsedUrl.protocol !== 'https:') continue;
+
+      const card = document.createElement('article');
+      card.className = 'nsx-image-library-card';
+      const thumbnailButton = document.createElement('button');
+      thumbnailButton.type = 'button';
+      thumbnailButton.className = 'nsx-image-library-thumb';
+      thumbnailButton.setAttribute('aria-label', `Preview ${image.filename || 'image'}`);
+      const img = document.createElement('img');
+      img.src = parsedUrl.href;
+      img.alt = image.filename || (image.imageType === 'generated' ? 'Generated image' : 'Uploaded image');
+      img.loading = 'lazy';
+      thumbnailButton.append(img);
+      thumbnailButton.addEventListener('click', () => {
+        const preview = document.createElement('img');
+        preview.src = parsedUrl.href;
+        preview.alt = img.alt;
+        preview.className = 'nsx-visual-modal-img';
+        this.openVisualModal(img.alt, preview);
+      });
+
+      const detail = document.createElement('div');
+      detail.className = 'nsx-image-library-detail';
+      const name = document.createElement('strong');
+      name.textContent = image.filename || img.alt;
+      const date = document.createElement('time');
+      const createdAt = image.createdAt ? new Date(image.createdAt) : null;
+      date.textContent = createdAt && !Number.isNaN(createdAt.getTime())
+        ? createdAt.toLocaleString()
+        : 'Date unavailable';
+      detail.append(name, date);
+
+      const actions = document.createElement('div');
+      actions.className = 'nsx-image-library-actions';
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.className = 'nsx-image-library-action';
+      download.textContent = 'Download';
+      download.addEventListener('click', async () => {
+        try {
+          const response = await fetch(parsedUrl.href);
+          if (!response.ok) throw new Error('Image download failed.');
+          const blobUrl = URL.createObjectURL(await response.blob());
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = image.filename || 'neomind-image';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+        } catch {
+          window.open(parsedUrl.href, '_blank', 'noopener,noreferrer');
+        }
+      });
+      actions.append(download);
+      if (image.conversationId) {
+        const conversation = this.conversations.find(item => item.id === image.conversationId);
+        const openChat = document.createElement('button');
+        openChat.type = 'button';
+        openChat.className = 'nsx-image-library-action';
+        openChat.textContent = 'Open chat';
+        openChat.addEventListener('click', async () => {
+          this.imageLibraryModal.hidden = true;
+          let targetConversation = conversation;
+          if (!targetConversation) {
+            try {
+              const token = await auth.currentUser?.getIdToken();
+              const response = await fetch(`${this.apiBaseUrl}/ai/conversations/${encodeURIComponent(image.conversationId)}`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              const data = await response.json();
+              if (response.ok && data.conversation) targetConversation = data.conversation;
+            } catch (_) {}
+          }
+          if (targetConversation) await this.openConversation(targetConversation);
+          else this.showToast('The originating conversation could not be loaded.');
+        });
+        actions.append(openChat);
+      }
+      const hide = document.createElement('button');
+      hide.type = 'button';
+      hide.className = 'nsx-image-library-action danger';
+      hide.textContent = 'Hide';
+      hide.title = 'Hide from your library. The Cloudinary image and chat attachment remain unchanged.';
+      hide.addEventListener('click', () => void this.hideLibraryImage(image.imageId));
+      actions.append(hide);
+
+      card.append(thumbnailButton, detail, actions);
+      fragment.append(card);
+    }
+    this.imageLibraryGrid.replaceChildren(fragment);
+    if (!this.imageLibraryItems.length) {
+      const empty = document.createElement('p');
+      empty.className = 'nsx-image-library-state';
+      empty.textContent = this.imageLibrarySearch.value.trim()
+        ? 'No images match that filename.'
+        : 'No images here yet.';
+      this.imageLibraryGrid.append(empty);
+    }
+  }
+
+  async hideLibraryImage(imageId) {
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Sign in to manage your image library.');
+      const response = await fetch(`${this.apiBaseUrl}/ai/images/${encodeURIComponent(imageId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Could not hide image.');
+      this.imageLibraryItems = this.imageLibraryItems.filter(image => image.imageId !== imageId);
+      this.renderImageLibrary();
+      this.showToast('Image hidden from your library. Its Cloudinary asset and chat history are unchanged.');
+    } catch (error) {
+      this.showToast(error.message || 'Could not hide image.');
+    }
+  }
+
   /* ── Attachments (Images & Documents) ───────────────────────────────── */
 
   handleImageFiles(files) {
@@ -877,15 +1074,20 @@ class NsxWorkspace {
     try {
       const token = await auth.currentUser?.getIdToken();
       if (!token) return;
-      const res = await fetch(`${this.apiBaseUrl}/ai/image-generation/usage`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.success && data.usage) {
-        this.imageUsage = data.usage;
-        this.updateImageUsageUi();
+      const headers = { Authorization: `Bearer ${token}` };
+      const [generationRes, uploadRes] = await Promise.all([
+        fetch(`${this.apiBaseUrl}/ai/image-generation/usage`, { headers }),
+        fetch(`${this.apiBaseUrl}/ai/upload-image/usage`, { headers })
+      ]);
+      if (generationRes.ok) {
+        const data = await generationRes.json();
+        if (data.success && data.usage) this.imageUsage = data.usage;
       }
+      if (uploadRes.ok) {
+        const data = await uploadRes.json();
+        if (data.success && data.usage) this.imageUploadUsage = data.usage;
+      }
+      this.updateImageUsageUi();
     } catch (_) {}
   }
 
@@ -894,13 +1096,15 @@ class NsxWorkspace {
     const signedIn = Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
     if (!signedIn) {
       this.generateImageBtn.disabled = true;
-      this.imageUsagePill.textContent = 'Sign in for 5 daily AI images';
+      this.imageUsagePill.textContent = 'Sign in for 5 daily AI image uploads and generations';
       this.imageUsagePill.classList.remove('exhausted');
       return;
     }
 
     const remaining = this.imageUsage ? Number(this.imageUsage.remainingGenerations) : 5;
     const limit = this.imageUsage ? Number(this.imageUsage.dailyLimit) : 5;
+    const uploadRemaining = this.imageUploadUsage ? Number(this.imageUploadUsage.remainingUploads) : 5;
+    const uploadLimit = this.imageUploadUsage ? Number(this.imageUploadUsage.dailyLimit) : 5;
     const exhausted = remaining <= 0;
 
     this.generateImageBtn.disabled = exhausted || this.isStreaming;
@@ -910,7 +1114,7 @@ class NsxWorkspace {
       this.imageUsagePill.textContent = 'Daily image generation limit reached. Try again tomorrow.';
       this.imageUsagePill.classList.add('exhausted');
     } else {
-      this.imageUsagePill.textContent = `${remaining}/${limit} images remaining today`;
+      this.imageUsagePill.textContent = `${uploadRemaining}/${uploadLimit} image uploads remaining · ${remaining}/${limit} generations remaining today`;
       this.imageUsagePill.classList.remove('exhausted');
     }
   }
@@ -1160,6 +1364,7 @@ class NsxWorkspace {
         if (uploaded) uploadedAttachments.push(uploaded);
       } catch (_) {}
     }
+    if (imagesToSend.length) void this.fetchImageUsage();
 
     const docMeta = docToSend ? { name: docToSend.fileName, fileType: docToSend.fileType, charCount: docToSend.charCount } : null;
 

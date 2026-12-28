@@ -52,7 +52,10 @@ function createMinimalDocxBuffer(xmlText) {
 test('buildNsxSystemInstruction preserves legacy non-LaTeX mode and enables richVisuals mode', () => {
   const legacy = buildNsxSystemInstruction({ richVisuals: false });
   assert.ok(legacy.includes('Do NOT use LaTeX markup'));
-  assert.ok(legacy.includes('NeoBranium by Aevorin'));
+  assert.ok(legacy.includes('NeoMind'));
+  assert.ok(legacy.includes('NeoBranium'));
+  assert.ok(legacy.includes('Shubham Singh'));
+  assert.ok(legacy.includes('Never claim to be ChatGPT'));
 
   const rich = buildNsxSystemInstruction({ richVisuals: true, queryType: 'math' });
   assert.ok(rich.includes('KaTeX-compatible LaTeX'));

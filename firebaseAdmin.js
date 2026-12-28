@@ -1,4 +1,5 @@
 import admin from './firebaseAdminCompat.js';
+import crypto from 'node:crypto';
 
 // Initialize Firebase Admin SDK
 const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
@@ -122,10 +123,20 @@ export async function verifyAuthToken(req) {
  * @param {object} details   - Sanitized details (never include full tokens or passwords)
  */
 export async function logSecurityEvent(eventType, details = {}) {
+  const sanitizedDetails = { ...details };
+  if (typeof sanitizedDetails.ip === 'string') {
+    const secret = process.env.IP_QUOTA_HMAC_KEY || process.env.SESSION_SECRET;
+    if (secret) {
+      sanitizedDetails.ipHash = crypto.createHmac('sha256', secret)
+        .update(sanitizedDetails.ip.trim().toLowerCase().replace(/^::ffff:/, ''))
+        .digest('hex');
+    }
+    delete sanitizedDetails.ip;
+  }
   const entry = {
     eventType,
     timestamp: new Date().toISOString(),
-    ...details
+    ...sanitizedDetails
   };
 
   // Always log to console for Render log drain

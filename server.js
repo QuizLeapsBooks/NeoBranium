@@ -50,6 +50,7 @@ import { getLearningRecommendations } from './services/learningRecommendationSer
 import { recordLearningActivity } from './services/learningActivityService.js';
 import { createAiConversationHandler } from './ai-conversation-handler.js';
 import { createAiUploadHandler } from './ai-upload-handler.js';
+import { createImageLibraryHandler } from './image-library-handler.js';
 import { buildNsxSystemInstruction, extractDocumentText } from './services/nsxChatService.js';
 import {
     commitImageGenerationSuccess,
@@ -78,6 +79,12 @@ import {
     recordAiProviderAttempt
 } from './services/aiUsageTracker.js';
 import { startAiUsagePersistence } from './services/aiUsagePersistence.js';
+import {
+    commitImageUploadSuccess,
+    getImageUploadUsageStatus,
+    releaseImageUploadReservation,
+    reserveImageUpload
+} from './services/imageUploadUsageService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -484,6 +491,9 @@ function sanitizeAIInput(message) {
 
 // Main chat endpoint — requires Firebase auth and per-UID daily quota
 app.post('/api/chat', requireAuth, createAiUsageMiddleware({ feature: req => req.body?.task === 'paper_generation' ? AI_FEATURES.QUESTION_PAPER : AI_FEATURES.CHATBOT, route: '/api/chat' }), chatQuota, sharedAiConcurrency, textAiConcurrency, chatDeadline, async (req, res) => {
+    if (req.isGuest === true) {
+        return res.status(403).json({ success: false, error: 'Create or sign in to a full account to use NeoMind.', code: 'ACCOUNT_REQUIRED' });
+    }
     const isProd = process.env.NODE_ENV === 'production';
     // req.uid is set by requireAuth (verified server-side); body uid is ignored
 
@@ -722,6 +732,9 @@ app.post('/api/chat', requireAuth, createAiUsageMiddleware({ feature: req => req
 
 // Streaming chat endpoint for NeoMind full-screen workspace (SSE)
 app.post('/api/chat/stream', requireAuth, createAiUsageMiddleware({ feature: AI_FEATURES.CHATBOT, route: '/api/chat/stream' }), chatQuota, sharedAiConcurrency, textAiConcurrency, streamAiDeadline, async (req, res) => {
+    if (req.isGuest === true) {
+        return res.status(403).json({ success: false, error: 'Create or sign in to a full account to use NeoMind.', code: 'ACCOUNT_REQUIRED' });
+    }
     try {
         const { message, history = [], images = [], documentContext = null } = req.body || {};
 
@@ -2056,11 +2069,15 @@ const aiImageUploadLimiter = rateLimit({ windowMs: 60 * 1000, max: 20, standardH
 app.post(
     '/api/ai/upload-image',
     requireAuth,
+    requireAccountAuth,
     aiImageUploadLimiter,
-    createAiUploadHandler({ verifyAuthToken, db, isCloudinaryConfigured, cloudinary })
+    createAiUploadHandler({ verifyAuthToken, db, admin, isCloudinaryConfigured, cloudinary })
 );
 
 const aiConvLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => req.uid || req.ip });
+const imageLibraryHandler = createImageLibraryHandler({ db, admin });
+app.get('/api/ai/images', requireAuth, requireAccountAuth, aiConvLimiter, imageLibraryHandler.list);
+app.delete('/api/ai/images/:imageId', requireAuth, requireAccountAuth, aiConvLimiter, imageLibraryHandler.hide);
 
 // Document text extraction endpoint (PDF, DOCX, TXT, CSV, MD, JSON)
 app.post('/api/ai/extract-document', requireAuth, requireAccountAuth, aiImageUploadLimiter, async (req, res) => {
@@ -2073,6 +2090,19 @@ app.post('/api/ai/extract-document', requireAuth, requireAccountAuth, aiImageUpl
         return res.status(status).json({
             success: false,
             error: error.message || 'Could not extract text from document.'
+        });
+    }
+});
+
+// Get daily image upload usage (5/day Asia/Kolkata)
+app.get('/api/ai/upload-image/usage', requireAuth, requireAccountAuth, async (req, res) => {
+    try {
+        const usage = await getImageUploadUsageStatus({ db, userId: req.uid });
+        return res.json({ success: true, usage });
+    } catch (error) {
+        return res.status(error.status || 500).json({
+            success: false,
+            error: error.message || 'Could not retrieve image upload usage.'
         });
     }
 });
@@ -2178,7 +2208,10 @@ app.post('/api/ai/image-generation', requireAuth, requireAccountAuth, imageGenLi
             sizeBytes: generated.buffer.length,
             storageProvider: stored.storageProvider,
             storagePath: stored.storagePath,
+            public_id: stored.storageProvider === 'cloudinary' ? stored.storagePath : null,
+            secure_url: stored.url,
             url: stored.url,
+            filename: `${imageId}.${generated.mimeType === 'image/jpeg' ? 'jpg' : generated.mimeType === 'image/webp' ? 'webp' : 'png'}`,
             model: generated.model
         };
 
@@ -2221,19 +2254,19 @@ app.post('/api/ai/image-generation', requireAuth, requireAccountAuth, imageGenLi
 });
 
 // Create / upsert conversation metadata
-app.post('/api/ai/conversations', requireAuth, aiConvLimiter, aiConversationHandler.createOrUpdateConversation);
+app.post('/api/ai/conversations', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.createOrUpdateConversation);
 // List all conversations (optionally filter by feature)
-app.get('/api/ai/conversations', requireAuth, aiConvLimiter, aiConversationHandler.listConversations);
+app.get('/api/ai/conversations', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.listConversations);
 // Get a single conversation
-app.get('/api/ai/conversations/:conversationId', requireAuth, aiConvLimiter, aiConversationHandler.getConversation);
+app.get('/api/ai/conversations/:conversationId', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.getConversation);
 // Add a message to a conversation
-app.post('/api/ai/conversations/:conversationId/messages', requireAuth, aiConvLimiter, aiConversationHandler.addMessage);
+app.post('/api/ai/conversations/:conversationId/messages', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.addMessage);
 // Get messages in a conversation
-app.get('/api/ai/conversations/:conversationId/messages', requireAuth, aiConvLimiter, aiConversationHandler.getMessages);
+app.get('/api/ai/conversations/:conversationId/messages', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.getMessages);
 // Soft-delete a whole conversation
-app.delete('/api/ai/conversations/:conversationId', requireAuth, aiConvLimiter, aiConversationHandler.softDeleteConversation);
+app.delete('/api/ai/conversations/:conversationId', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.softDeleteConversation);
 // Soft-delete an individual message
-app.delete('/api/ai/conversations/:conversationId/messages/:messageId', requireAuth, aiConvLimiter, aiConversationHandler.softDeleteMessage);
+app.delete('/api/ai/conversations/:conversationId/messages/:messageId', requireAuth, requireAccountAuth, aiConvLimiter, aiConversationHandler.softDeleteMessage);
 
 // Profile Photo Remove Endpoint
 app.post('/api/profile/remove-photo', async (req, res) => {

@@ -19,22 +19,47 @@ async function setup({ ownerId = 'alice', feature = 'neolens', configured = true
             background: { r: 12, g: 34, b: 56 }
         }
     }).png().toBuffer();
+    const store = new Map();
+    const docRef = path => ({
+        path,
+        async get() {
+            if (path.endsWith(`/conversations/conversation-1`)) {
+                return {
+                    exists: true,
+                    data: () => ({ userId: ownerId, feature, isDeleted: false })
+                };
+            }
+            const value = store.get(path);
+            return { exists: value !== undefined, data: () => value ? { ...value } : undefined };
+        },
+        async set() {},
+        async update() {}
+    });
     const db = {
         collection: name => ({
-            doc: userId => ({
-                collection: subcollection => ({
-                    doc: conversationId => ({
-                        get: async () => ({
-                            exists: true,
-                            data: () => ({
-                                userId: ownerId,
-                                feature,
-                                isDeleted: false
-                            })
-                        })
+            doc: userId => {
+                const root = `${name}/${userId}`;
+                return {
+                    collection: subcollection => ({
+                        doc: id => {
+                            const ref = docRef(`${root}/${subcollection}/${id}`);
+                            ref.collection = nested => ({ doc: nestedId => docRef(`${root}/${subcollection}/${id}/${nested}/${nestedId}`) });
+                            return ref;
+                        }
                     })
-                })
-            })
+                };
+            }
+        }),
+        runTransaction: async fn => fn({
+            get: ref => ref.get(),
+            set: (ref, data) => {
+                store.set(ref.path, { ...(store.get(ref.path) || {}), ...data });
+                return ref;
+            },
+            update: (ref, data) => {
+                store.set(ref.path, { ...(store.get(ref.path) || {}), ...data });
+                return ref;
+            }
         })
     };
     const cloudinary = {
@@ -80,7 +105,7 @@ async function setup({ ownerId = 'alice', feature = 'neolens', configured = true
             uploadId: '12345678-1234'
         }
     };
-    return { handler, response, request, get uploadCalls() { return uploadCalls; } };
+    return { handler, response, request, store, get uploadCalls() { return uploadCalls; } };
 }
 
 test('AI image parser verifies image bytes and enforces the size limit', () => {
@@ -99,6 +124,12 @@ test('AI image uploads are scoped to the authenticated user conversation', async
     assert.equal(state.response.statusCode, 200);
     assert.equal(state.uploadCalls, 1);
     assert.equal(state.response.body.public_id, 'neobranium/users/alice/ai/neolens/conversations/conversation-1/12345678-1234');
+    const savedImage = state.store.get('users/alice/imageLibrary/12345678-1234');
+    assert.equal(savedImage.ownerUid, 'alice');
+    assert.equal(savedImage.imageType, 'uploaded');
+    assert.equal(savedImage.filename, 'image.png');
+    assert.equal(savedImage.conversationId, 'conversation-1');
+    assert.equal(savedImage.hidden, false);
 });
 
 test('AI image upload rejects another owner, bad bytes, and missing Cloudinary config', async () => {

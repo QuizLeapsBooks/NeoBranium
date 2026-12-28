@@ -17,7 +17,7 @@ In `server.js`, we use this to select the perfect persona:
 ```javascript
 const systemIdentity = task === 'paper_generation' 
   ? "You are a professional Indian exam paper setter." 
-  : "You are the NS-x AI Learning Assistant...";
+  : "You are the NeoMind AI Learning Assistant...";
 ```
 
 ### 2. Precise Regex for Query Type (Solution for #2)
