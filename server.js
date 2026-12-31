@@ -85,6 +85,7 @@ import {
     releaseImageUploadReservation,
     reserveImageUpload
 } from './services/imageUploadUsageService.js';
+import { consumeDocumentUpload } from './services/documentUploadUsageService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2108,9 +2109,10 @@ app.post('/api/ai/extract-document', requireAuth, requireAccountAuth, aiImageUpl
     try {
         const { base64, fileName, mimeType } = req.body || {};
         const result = await extractDocumentText({ base64, fileName, mimeType });
-        return res.json({ success: true, ...result });
+        const usage = await consumeDocumentUpload({ db, admin, userId: req.uid });
+        return res.json({ success: true, ...result, usage });
     } catch (error) {
-        const status = [400, 413, 415, 422].includes(error.status) ? error.status : 500;
+        const status = [400, 413, 415, 422, 429, 503].includes(error.status) ? error.status : 500;
         return res.status(status).json({
             success: false,
             error: error.message || 'Could not extract text from document.'

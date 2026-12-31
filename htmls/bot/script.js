@@ -888,23 +888,8 @@ class NsxWorkspace {
     }
 
     const lower = file.name.toLowerCase();
-    const isPlainText = /\.(txt|csv|md|json|py|js|ts|html|css)$/i.test(lower);
 
     try {
-      if (isPlainText) {
-        const text = await file.text();
-        this.pendingDocument = {
-          fileName: file.name,
-          fileType: lower.split('.').pop() || 'text',
-          text: text.slice(0, 24000),
-          charCount: text.length,
-          truncated: text.length > 24000
-        };
-        this.renderAttachmentStrip();
-        this.updateComposerButtons();
-        return;
-      }
-
       this.showToast(`Reading ${file.name}...`);
       const base64 = await this.fileToBase64(file);
       const token = await auth.currentUser?.getIdToken();
@@ -924,7 +909,7 @@ class NsxWorkspace {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Could not read document.');
+        throw new Error(data.error || (res.status === 429 ? 'Daily document attachment limit reached. Try again tomorrow.' : 'Could not read document.'));
       }
 
       this.pendingDocument = {
