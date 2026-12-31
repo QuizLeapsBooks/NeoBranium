@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 const page = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Christmas effects are explicitly opted into selected pages', () => {
+test('Christmas decorations are not loaded by app pages', () => {
   for (const route of [
     'index.html',
     'htmls/dashboard.html',
@@ -13,17 +13,14 @@ test('Christmas effects are explicitly opted into selected pages', () => {
     'NeoBook/index.html'
   ]) {
     const html = page(route);
-    assert.match(html, /\/CSS\/christmas-theme\.css/);
-    assert.match(html, /\/js\/christmas-theme\.js/);
-    assert.match(html, /data-christmas-page=/);
+    assert.doesNotMatch(html, /christmas-theme|data-christmas-/);
   }
 
   const board = page('NeoBoard/board.html');
-  assert.match(board, /\/CSS\/christmas-theme\.css/);
-  assert.doesNotMatch(board, /\/js\/christmas-theme\.js/);
+  assert.doesNotMatch(board, /christmas-theme|data-christmas-/);
 
   for (const route of ['NeoCalender/index.html', 'NeoBoard/board.html']) {
-    assert.match(page(route), /data-christmas-page=/);
+    assert.doesNotMatch(page(route), /christmas-theme|data-christmas-/);
   }
 });
 
@@ -39,8 +36,3 @@ test('study, quiz and question-solving pages do not load Christmas decorations',
   }
 });
 
-test('Christmas decoration is click-through and respects reduced motion', () => {
-  const css = page('CSS/christmas-theme.css');
-  assert.match(css, /pointer-events:\s*none/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-});
