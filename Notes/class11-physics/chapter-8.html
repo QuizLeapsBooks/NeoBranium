@@ -189,7 +189,7 @@
   <!-- Header -->
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../../index.html'">
+      <div class="logo" data-href="../../index.html">
         <img src="/favicon-192x192.png" alt="NeoBranium Logo">
         <span>NeoBranium</span>
       </div>
@@ -645,26 +645,8 @@
   </footer>
 
   <!-- Scripts -->
-  <script>
-    // Preloader
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { 
-        setTimeout(() => { 
-          preloader.style.opacity = '0'; 
-          setTimeout(() => preloader.style.display = 'none', 500); 
-        }, 800); 
-      }
-    });
-
-    // Mobile Menu Toggle
-    document.querySelector('.menu-toggle').addEventListener('click', function() {
-      const nav = document.querySelector('.nav-menu');
-      const expanded = this.getAttribute('aria-expanded') === 'true';
-      this.setAttribute('aria-expanded', !expanded);
-      nav.classList.toggle('active');
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
   <script src="../../search.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

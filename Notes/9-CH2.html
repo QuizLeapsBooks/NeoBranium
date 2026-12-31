@@ -97,7 +97,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -286,12 +286,12 @@
         </div>
         <div id="sortPool" style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
            <p style="font-weight:bold; margin-top:0;">Items to sort:</p>
-           <button class="sort-item" onclick="sortItem(this, 'pure')" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Water (H₂O)</button>
-           <button class="sort-item" onclick="sortItem(this, 'mix')" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Air</button>
-           <button class="sort-item" onclick="sortItem(this, 'pure')" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Gold (Au)</button>
-           <button class="sort-item" onclick="sortItem(this, 'mix')" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Milk</button>
-           <button class="sort-item" onclick="sortItem(this, 'mix')" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Blood</button>
-           <button class="sort-item" onclick="sortItem(this, 'pure')" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Oxygen (O₂)</button>
+           <button class="sort-item" data-fn="sortItem" data-args="[&quot;$this&quot;,&quot;pure&quot;]" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Water (H₂O)</button>
+           <button class="sort-item" data-fn="sortItem" data-args="[&quot;$this&quot;,&quot;mix&quot;]" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Air</button>
+           <button class="sort-item" data-fn="sortItem" data-args="[&quot;$this&quot;,&quot;pure&quot;]" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Gold (Au)</button>
+           <button class="sort-item" data-fn="sortItem" data-args="[&quot;$this&quot;,&quot;mix&quot;]" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Milk</button>
+           <button class="sort-item" data-fn="sortItem" data-args="[&quot;$this&quot;,&quot;mix&quot;]" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Blood</button>
+           <button class="sort-item" data-fn="sortItem" data-args="[&quot;$this&quot;,&quot;pure&quot;]" style="margin:5px; padding:5px 10px; border-radius:15px; border:1px solid #cbd5e1; cursor:pointer;">Oxygen (O₂)</button>
         </div>
       </div>
 
@@ -384,29 +384,7 @@
     </div>
   </footer>
 
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-
-    function sortItem(btn, type) {
-      const pureBin = document.getElementById('pureItems');
-      const mixBin = document.getElementById('mixItems');
-      
-      if(type === 'pure') {
-        btn.style.background = '#bbf7d0';
-        btn.style.borderColor = '#16a34a';
-        pureBin.appendChild(btn);
-      } else {
-        btn.style.background = '#fecaca';
-        btn.style.borderColor = '#dc2626';
-        mixBin.appendChild(btn);
-      }
-      btn.onclick = null;
-      btn.style.cursor = 'default';
-      btn.disabled = true;
-    }
-  </script>
+  <script src="/js/pages/notes-9-ch2-html-ebe93a59e3c3.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

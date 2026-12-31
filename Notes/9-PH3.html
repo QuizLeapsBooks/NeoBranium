@@ -102,7 +102,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -549,77 +549,13 @@
     </div>
   </footer>
   
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
   
   <!-- Projectile Motion Script -->
-  <script>
-    const pCanv = document.getElementById('projCanvas');
-    const pCtx = pCanv.getContext('2d');
-    
-    function drawProj() {
-      let v = parseInt(document.getElementById('vRange').value);
-      let ang = parseInt(document.getElementById('angRange').value);
-      document.getElementById('vVal').innerText = v;
-      document.getElementById('angVal').innerText = ang;
-      
-      pCtx.clearRect(0,0,500,300);
-      
-      // Draw grid
-      pCtx.strokeStyle = "#e2e8f0"; pCtx.lineWidth = 1;
-      for(let i=0; i<500; i+=50) { pCtx.beginPath(); pCtx.moveTo(i, 0); pCtx.lineTo(i, 300); pCtx.stroke(); }
-      
-      // Draw ground
-      pCtx.fillStyle = "#22c55e"; pCtx.fillRect(0, 290, 500, 10);
-      
-      // Draw trajectory
-      pCtx.beginPath();
-      pCtx.moveTo(10, 290);
-      let rad = ang * Math.PI / 180;
-      let g = 9.8;
-      for(let t=0; t<20; t+=0.1) {
-        let x = 10 + (v * Math.cos(rad) * t);
-        let y = 290 - (v * Math.sin(rad) * t - 0.5 * g * t * t);
-        if (y > 290 && t > 0.1) {
-          pCtx.lineTo(x, 290);
-          break;
-        }
-        pCtx.lineTo(x, y);
-      }
-      pCtx.strokeStyle = '#ef4444'; 
-      pCtx.lineWidth = 3;
-      pCtx.stroke();
-    }
-    
-    document.getElementById('vRange').oninput = drawProj;
-    document.getElementById('angRange').oninput = drawProj;
-    drawProj();
-  </script>
+  <script src="/js/pages/notes-9-ph3-html-691ab75a94be.js"></script>
 
   <!-- Gravitational Force Calculator Script -->
-  <script>
-    function updateGravity() {
-      let M = parseFloat(document.getElementById('m1Range').value) * Math.pow(10, 24);
-      let m = parseFloat(document.getElementById('m2Range').value);
-      let d = parseFloat(document.getElementById('dRange').value) * Math.pow(10, 6);
-      let G = 6.67e-11;
-      
-      let F = G * M * m / (d * d);
-      
-      document.getElementById('m1Val').innerText = (M / 1e24).toFixed(0);
-      document.getElementById('m2Val').innerText = m;
-      document.getElementById('dVal').innerText = (d / 1e6).toFixed(1);
-      document.getElementById('forceResult').innerText = F.toFixed(2);
-    }
-    
-    document.getElementById('m1Range').oninput = updateGravity;
-    document.getElementById('m2Range').oninput = updateGravity;
-    document.getElementById('dRange').oninput = updateGravity;
-    updateGravity();
-  </script>
+  <script src="/js/pages/notes-9-ph3-html-a94fc6fec65d.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

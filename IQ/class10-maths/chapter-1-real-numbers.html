@@ -18,7 +18,7 @@
     content="Most expected CBSE Class 10 Mathematics Chapter 1 Real Numbers board exam questions with detailed stepwise answers, previous year questions (PYQs) and exam tips.">
   <meta name="robots" content="index, follow">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-002PB7F4H4"></script>
-  <script> window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-002PB7F4H4'); </script>
+  <script src="/js/gtag-init.js"></script>
   <style>
     /* ── Chapter Expected Questions CSS ── */
     .chapter-hero {
@@ -652,20 +652,20 @@
   <main class="content-container" id="main-content"> <!-- Toolbar: Filters & Actions -->
     <div class="toolbar-section">
       <div class="filter-group"> <span class="filter-lbl"><i class="fas fa-filter"></i> Filter by Marks:</span> <button
-          class="filter-pill active" onclick="filterMarks('all', this)">All Questions</button> <button
-          class="filter-pill" onclick="filterMarks('1', this)">1 Mark (MCQ)</button> <button class="filter-pill"
-          onclick="filterMarks('2,3', this)">2 &amp; 3 Marks</button> <button class="filter-pill"
-          onclick="filterMarks('4,5', this)">4 &amp; 5 Marks</button> </div>
-      <div class="action-group"> <button class="action-btn" id="toggleAllBtn" onclick="toggleAllAnswers()"> <i
+          class="filter-pill active" data-fn="filterMarks" data-args="[&quot;all&quot;,&quot;$this&quot;]">All Questions</button> <button
+          class="filter-pill" data-fn="filterMarks" data-args="[1,&quot;$this&quot;]">1 Mark (MCQ)</button> <button class="filter-pill"
+          data-fn="filterMarks" data-args="[&quot;2,3&quot;,&quot;$this&quot;]">2 &amp; 3 Marks</button> <button class="filter-pill"
+          data-fn="filterMarks" data-args="[&quot;4,5&quot;,&quot;$this&quot;]">4 &amp; 5 Marks</button> </div>
+      <div class="action-group"> <button class="action-btn" id="toggleAllBtn" data-fn="toggleAllAnswers"> <i
             class="fas fa-expand-alt"></i> <span id="toggleAllText">Expand All</span> </button> <button
-          class="action-btn" onclick="window.print()"> <i class="fas fa-print"></i> Print </button> </div>
+          class="action-btn" data-action="print"> <i class="fas fa-print"></i> Print </button> </div>
     </div> <!-- Questions List -->
     <div class="questions-wrapper">
       <article class="eq-card" data-marks="1" data-type="MCQ">
         <div class="eq-card-header">
           <div class="eq-badge-group"> <span class="q-number">Q1</span> <span class="badge marks-1">1 Mark</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2024, 2022</span> <span
-              class="badge badge-type">MCQ</span> </div> <button class="toggle-btn" onclick="toggleAnswer('q1', this)"
+              class="badge badge-type">MCQ</span> </div> <button class="toggle-btn" data-fn="toggleAnswer" data-args="[&quot;q1&quot;,&quot;$this&quot;]"
             aria-expanded="false" aria-controls="q1"> <span class="btn-text">View Answer</span> <i
               class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
@@ -701,7 +701,7 @@
         <div class="eq-card-header">
           <div class="eq-badge-group"> <span class="q-number">Q2</span> <span class="badge marks-1">1 Mark</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2023, 2020</span> <span
-              class="badge badge-type">MCQ</span> </div> <button class="toggle-btn" onclick="toggleAnswer('q2', this)"
+              class="badge badge-type">MCQ</span> </div> <button class="toggle-btn" data-fn="toggleAnswer" data-args="[&quot;q2&quot;,&quot;$this&quot;]"
             aria-expanded="false" aria-controls="q2"> <span class="btn-text">View Answer</span> <i
               class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
@@ -733,7 +733,7 @@
         <div class="eq-card-header">
           <div class="eq-badge-group"> <span class="q-number">Q3</span> <span class="badge marks-1">1 Mark</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2024, 2021</span> <span
-              class="badge badge-type">MCQ</span> </div> <button class="toggle-btn" onclick="toggleAnswer('q3', this)"
+              class="badge badge-type">MCQ</span> </div> <button class="toggle-btn" data-fn="toggleAnswer" data-args="[&quot;q3&quot;,&quot;$this&quot;]"
             aria-expanded="false" aria-controls="q3"> <span class="btn-text">View Answer</span> <i
               class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
@@ -767,7 +767,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q4</span> <span class="badge marks-2">2 Marks</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2024, 2021</span> <span
               class="badge badge-type">Short Answer</span> </div> <button class="toggle-btn"
-            onclick="toggleAnswer('q4', this)" aria-expanded="false" aria-controls="q4"> <span class="btn-text">View
+            data-fn="toggleAnswer" data-args="[&quot;q4&quot;,&quot;$this&quot;]" aria-expanded="false" aria-controls="q4"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
         <div class="eq-question">
@@ -805,7 +805,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q5</span> <span class="badge marks-2">2 Marks</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2023, 2019</span> <span
               class="badge badge-type">Short Answer</span> </div> <button class="toggle-btn"
-            onclick="toggleAnswer('q5', this)" aria-expanded="false" aria-controls="q5"> <span class="btn-text">View
+            data-fn="toggleAnswer" data-args="[&quot;q5&quot;,&quot;$this&quot;]" aria-expanded="false" aria-controls="q5"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
         <div class="eq-question">
@@ -837,7 +837,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q6</span> <span class="badge marks-3">3 Marks</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2024, 2023, 2020</span> <span
               class="badge badge-type">Proof of Irrationality</span> </div> <button class="toggle-btn"
-            onclick="toggleAnswer('q6', this)" aria-expanded="false" aria-controls="q6"> <span class="btn-text">View
+            data-fn="toggleAnswer" data-args="[&quot;q6&quot;,&quot;$this&quot;]" aria-expanded="false" aria-controls="q6"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
         <div class="eq-question">
@@ -882,7 +882,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q7</span> <span class="badge marks-3">3 Marks</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2024, 2022</span> <span
               class="badge badge-type">Proof of Irrationality</span> </div> <button class="toggle-btn"
-            onclick="toggleAnswer('q7', this)" aria-expanded="false" aria-controls="q7"> <span class="btn-text">View
+            data-fn="toggleAnswer" data-args="[&quot;q7&quot;,&quot;$this&quot;]" aria-expanded="false" aria-controls="q7"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
         <div class="eq-question">
@@ -915,7 +915,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q8</span> <span class="badge marks-3">3 Marks</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2023</span> <span
               class="badge badge-type">Application / HCF-LCM</span> </div> <button class="toggle-btn"
-            onclick="toggleAnswer('q8', this)" aria-expanded="false" aria-controls="q8"> <span class="btn-text">View
+            data-fn="toggleAnswer" data-args="[&quot;q8&quot;,&quot;$this&quot;]" aria-expanded="false" aria-controls="q8"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
         <div class="eq-question">
@@ -951,7 +951,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q9</span> <span class="badge marks-4">4 Marks</span> <span
               class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2023 Sample Paper</span> <span
               class="badge badge-type">Case Study / Application</span> </div> <button class="toggle-btn"
-            onclick="toggleAnswer('q9', this)" aria-expanded="false" aria-controls="q9"> <span class="btn-text">View
+            data-fn="toggleAnswer" data-args="[&quot;q9&quot;,&quot;$this&quot;]" aria-expanded="false" aria-controls="q9"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
         <div class="eq-question">
@@ -995,7 +995,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q10</span> <span class="badge marks-4">4 Marks</span>
             <span class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2022</span> <span
               class="badge badge-type">Case Study / Application</span>
-          </div> <button class="toggle-btn" onclick="toggleAnswer('q10', this)" aria-expanded="false"
+          </div> <button class="toggle-btn" data-fn="toggleAnswer" data-args="[&quot;q10&quot;,&quot;$this&quot;]" aria-expanded="false"
             aria-controls="q10"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
@@ -1033,7 +1033,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q11</span> <span class="badge marks-5">5 Marks</span>
             <span class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2020, 2019</span> <span
               class="badge badge-type">Long Answer / HOTS</span>
-          </div> <button class="toggle-btn" onclick="toggleAnswer('q11', this)" aria-expanded="false"
+          </div> <button class="toggle-btn" data-fn="toggleAnswer" data-args="[&quot;q11&quot;,&quot;$this&quot;]" aria-expanded="false"
             aria-controls="q11"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
@@ -1078,7 +1078,7 @@
           <div class="eq-badge-group"> <span class="q-number">Q12</span> <span class="badge marks-5">5 Marks</span>
             <span class="badge badge-pyq"><i class="fas fa-history"></i> CBSE 2021, 2018</span> <span
               class="badge badge-type">Long Answer / HOTS</span>
-          </div> <button class="toggle-btn" onclick="toggleAnswer('q12', this)" aria-expanded="false"
+          </div> <button class="toggle-btn" data-fn="toggleAnswer" data-args="[&quot;q12&quot;,&quot;$this&quot;]" aria-expanded="false"
             aria-controls="q12"> <span class="btn-text">View
               Answer</span> <i class="fas fa-chevron-down toggle-icon"></i> </button>
         </div>
@@ -1175,7 +1175,8 @@
   </footer>
   <script src="/index.js"></script>
   <script src="/search.js"></script>
-  <script> // Toggle individual answer function toggleAnswer(id, btn) { const container = document.getElementById(id); const isOpen = container.classList.contains('open'); if (isOpen) { container.classList.remove('open'); btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.querySelector('.btn-text').textContent = 'View Answer'; } else { container.classList.add('open'); btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); btn.querySelector('.btn-text').textContent = 'Hide Answer'; } } // Toggle All answers let allExpanded = false; function toggleAllAnswers() { allExpanded = !allExpanded; const containers = document.querySelectorAll('.eq-answer-container'); const buttons = document.querySelectorAll('.toggle-btn'); const toggleAllText = document.getElementById('toggleAllText'); containers.forEach(c => { if (allExpanded) c.classList.add('open'); else c.classList.remove('open'); }); buttons.forEach(b => { if (allExpanded) { b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); b.querySelector('.btn-text').textContent = 'Hide Answer'; } else { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); b.querySelector('.btn-text').textContent = 'View Answer'; } }); toggleAllText.textContent = allExpanded ? 'Collapse All' : 'Expand All'; } // Filter by marks function filterMarks(filter, btn) { document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); const cards = document.querySelectorAll('.eq-card'); cards.forEach(card => { const marks = card.getAttribute('data-marks'); if (filter === 'all') { card.classList.remove('hidden'); } else if (filter === '2,3') { card.classList.toggle('hidden', marks !== '2' && marks !== '3'); } else if (filter === '4,5') { card.classList.toggle('hidden', marks !== '4' && marks !== '5'); } else { card.classList.toggle('hidden', marks !== filter); } }); } // Mobile nav const menuToggle = document.querySelector('.menu-toggle'); const navMenu = document.querySelector('header .nav-menu'); if (menuToggle && navMenu) { menuToggle.addEventListener('click', () => { navMenu.classList.toggle('open'); menuToggle.setAttribute('aria-expanded', navMenu.classList.contains('open')); }); } document.getElementById('copyright-year').textContent = new Date().getFullYear(); </script>
+  <script src="/js/pages/iq-class10-maths-chapter-1-real-numbers-html-1e4d572e3a0f.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 
 </html>

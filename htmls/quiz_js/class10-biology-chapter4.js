@@ -461,7 +461,7 @@ function checkAnswers(level) {
         <p>Percentage: ${percentage}%</p>
         <p>${feedback}</p>
         <p class="text-muted mt-2"><small>✨ Includes Previous Year Questions from CBSE Board Exams 2019-2024 ✨</small></p>
-        <button class="btn btn-secondary mt-3" onclick="location.reload()">Try Again 🔄</button>
+        <button class="btn btn-secondary mt-3" data-action="reload">Try Again 🔄</button>
       </div>
     `;
         resultDiv.className = "result animate__animated animate__bounceIn";

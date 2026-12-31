@@ -140,7 +140,7 @@
 
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'">
+      <div class="logo" data-href="../index.html">
         <img src="/online-graduation_16847316.png" alt="NeoBranium Logo">
         <span>NeoBranium</span>
       </div>
@@ -1374,18 +1374,9 @@
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.js"></script>
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      setTimeout(() => {
-        if (preloader) {
-          preloader.style.opacity = '0';
-          setTimeout(() => preloader.style.display = 'none', 500);
-        }
-      }, 1000);
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
   <script src="/search.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 
 </html>

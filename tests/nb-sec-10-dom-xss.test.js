@@ -118,8 +118,12 @@ function createSyntheticEnv(initialStorage = {}) {
 }
 
 describe('NB-SEC-10: DOM-Based XSS Remediation & Real DOM Execution', () => {
-  const profileHtml = fs.readFileSync(path.resolve('htmls/profile.html'), 'utf-8');
-  const dashboardHtml = fs.readFileSync(path.resolve('htmls/dashboard.html'), 'utf-8');
+  const profileHtmlRaw = fs.readFileSync(path.resolve('htmls/profile.html'), 'utf-8');
+  const dashboardHtmlRaw = fs.readFileSync(path.resolve('htmls/dashboard.html'), 'utf-8');
+  const profileSrc = profileHtmlRaw.match(/src="(\/js\/pages\/htmls-profile-[^"]+\.js)"/)?.[1];
+  const dashboardSrc = dashboardHtmlRaw.match(/src="(\/js\/pages\/htmls-dashboard-[^"]+\.js)"/)?.[1];
+  const profileHtml = profileSrc ? fs.readFileSync(path.resolve(profileSrc.slice(1)), 'utf-8') : profileHtmlRaw;
+  const dashboardHtml = dashboardSrc ? fs.readFileSync(path.resolve(dashboardSrc.slice(1)), 'utf-8') : dashboardHtmlRaw;
   const myLearningJs = fs.readFileSync(path.resolve('js/my-learning.js'), 'utf-8');
 
   it('profile.html does not assign unescaped bookmarks to container.innerHTML', () => {

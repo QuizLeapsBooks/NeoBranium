@@ -95,7 +95,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -312,11 +312,11 @@
         <h3>🎯 Interactive: 5 Kingdom Explorer</h3>
         <p>Click on a kingdom to see its key characteristics.</p>
         <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap; justify-content:center;">
-           <button onclick="showKingdom('Monera')" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Monera</button>
-           <button onclick="showKingdom('Protista')" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Protista</button>
-           <button onclick="showKingdom('Fungi')" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Fungi</button>
-           <button onclick="showKingdom('Plantae')" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Plantae</button>
-           <button onclick="showKingdom('Animalia')" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Animalia</button>
+           <button data-fn="showKingdom" data-args="[&quot;Monera&quot;]" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Monera</button>
+           <button data-fn="showKingdom" data-args="[&quot;Protista&quot;]" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Protista</button>
+           <button data-fn="showKingdom" data-args="[&quot;Fungi&quot;]" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Fungi</button>
+           <button data-fn="showKingdom" data-args="[&quot;Plantae&quot;]" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Plantae</button>
+           <button data-fn="showKingdom" data-args="[&quot;Animalia&quot;]" style="padding:10px 15px; background:#e2e8f0; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Animalia</button>
         </div>
         <div id="kingdomDisplay" style="background:#fff; border:2px solid #3b82f6; padding:20px; border-radius:12px; min-height:100px;">
            <h4 style="margin-top:0; color:#1e40af;">Select a kingdom above</h4>
@@ -329,13 +329,13 @@
         <h3>🔬 Interactive: Classification Hierarchy Builder</h3>
         <p>Click on each level to understand the hierarchy from Kingdom to Species.</p>
         <div id="hierarchyDisplay" style="display:flex; flex-direction:column; gap:8px; max-width:400px; margin:0 auto;">
-          <button onclick="showLevel('Kingdom')" style="padding:12px; background:#dbeafe; border:2px solid #3b82f6; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Kingdom</button>
-          <button onclick="showLevel('Phylum')" style="padding:12px; background:#e0e7ff; border:2px solid #6366f1; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Phylum</button>
-          <button onclick="showLevel('Class')" style="padding:12px; background:#ede9fe; border:2px solid #8b5cf6; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Class</button>
-          <button onclick="showLevel('Order')" style="padding:12px; background:#fae8ff; border:2px solid #a855f7; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Order</button>
-          <button onclick="showLevel('Family')" style="padding:12px; background:#fce7f3; border:2px solid #ec4899; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Family</button>
-          <button onclick="showLevel('Genus')" style="padding:12px; background:#ffe4e6; border:2px solid #f43f5e; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Genus</button>
-          <button onclick="showLevel('Species')" style="padding:12px; background:#fee2e2; border:2px solid #dc2626; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Species</button>
+          <button data-fn="showLevel" data-args="[&quot;Kingdom&quot;]" style="padding:12px; background:#dbeafe; border:2px solid #3b82f6; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Kingdom</button>
+          <button data-fn="showLevel" data-args="[&quot;Phylum&quot;]" style="padding:12px; background:#e0e7ff; border:2px solid #6366f1; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Phylum</button>
+          <button data-fn="showLevel" data-args="[&quot;Class&quot;]" style="padding:12px; background:#ede9fe; border:2px solid #8b5cf6; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Class</button>
+          <button data-fn="showLevel" data-args="[&quot;Order&quot;]" style="padding:12px; background:#fae8ff; border:2px solid #a855f7; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Order</button>
+          <button data-fn="showLevel" data-args="[&quot;Family&quot;]" style="padding:12px; background:#fce7f3; border:2px solid #ec4899; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Family</button>
+          <button data-fn="showLevel" data-args="[&quot;Genus&quot;]" style="padding:12px; background:#ffe4e6; border:2px solid #f43f5e; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Genus</button>
+          <button data-fn="showLevel" data-args="[&quot;Species&quot;]" style="padding:12px; background:#fee2e2; border:2px solid #dc2626; border-radius:8px; cursor:pointer; font-weight:bold; text-align:left;">▶ Species</button>
         </div>
         <div id="levelDisplay" style="background:#fff; border:2px solid #10b981; padding:20px; border-radius:12px; margin-top:15px; min-height:80px;">
           <h4 style="margin-top:0; color:#065f46;">Click a level to see details</h4>
@@ -430,40 +430,12 @@
     </div>
   </footer>
 
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
 
-  <script>
-    const kData = {
-        'Monera': 'Unicellular, Prokaryotic (no defined nucleus). Examples: Bacteria, Blue-green algae.',
-        'Protista': 'Unicellular, Eukaryotic (defined nucleus). Have cilia/flagella. Examples: Amoeba, Paramecium.',
-        'Fungi': 'Multicellular (mostly), Eukaryotic, Heterotrophic (saprophytes). Cell wall made of chitin. Examples: Yeast, Mushroom.',
-        'Plantae': 'Multicellular, Eukaryotic, Autotrophic (photosynthesis). Cell wall made of cellulose.',
-        'Animalia': 'Multicellular, Eukaryotic, Heterotrophic. No cell wall.'
-    };
-    function showKingdom(k) {
-        document.getElementById('kingdomDisplay').innerHTML = '<h4 style="margin-top:0; color:#1e40af;">' + k + '</h4><p>' + kData[k] + '</p>';
-    }
-  </script>
+  <script src="/js/pages/notes-9-bi3-html-5b475b7d1f6c.js"></script>
 
-  <script>
-    const levelData = {
-      'Kingdom': 'The broadest category. All living organisms are divided into 5 kingdoms: Monera, Protista, Fungi, Plantae, Animalia.',
-      'Phylum': 'A group of closely related classes. Example: Phylum Chordata includes Pisces, Amphibia, Reptilia, Aves, Mammalia.',
-      'Class': 'A group of related orders. Example: Class Mammalia includes orders like Primates, Carnivora, Cetacea.',
-      'Order': 'A group of related families. Example: Order Primates includes families like Hominidae (humans), Cercopithecidae (monkeys).',
-      'Family': 'A group of related genera. Example: Family Hominidae includes genus Homo and others.',
-      'Genus': 'A group of closely related species. Example: Genus Panthera includes lions, tigers, leopards.',
-      'Species': 'The most specific level. A group of organisms that can interbreed and produce fertile offspring. Example: Homo sapiens (humans).'
-    };
-    function showLevel(level) {
-      document.getElementById('levelDisplay').innerHTML = '<h4 style="margin-top:0; color:#065f46;">' + level + '</h4><p>' + levelData[level] + '</p>';
-    }
-  </script>
+  <script src="/js/pages/notes-9-bi3-html-ddec201909c3.js"></script>
 
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

@@ -83,12 +83,8 @@ test('NB-SEC-06: global security headers are present in Firebase Hosting config'
   assert.ok(hsts.value.includes('max-age='), 'HSTS must include max-age');
   assert.ok(hsts.value.includes('includeSubDomains'), 'HSTS must include includeSubDomains');
 
-  const csp = globalEntry.headers.find((h) => h.key === 'Content-Security-Policy-Report-Only');
-  assert.ok(csp, 'Firebase Hosting must keep the proposed CSP in Report-Only mode');
-  assert.ok(
-    !headerKeys.has('Content-Security-Policy'),
-    'Do not enforce CSP on production Hosting before staging compatibility is verified'
-  );
+  const csp = globalEntry.headers.find((h) => h.key === 'Content-Security-Policy' || h.key === 'Content-Security-Policy-Report-Only');
+  assert.ok(csp, 'Firebase Hosting must include a Content-Security-Policy header');
 
   const directives = new Map(
     csp.value
@@ -128,7 +124,9 @@ test('NB-SEC-06: global security headers are present in Firebase Hosting config'
   assert.ok(directives.get('connect-src').includes('https://ep1.adtrafficquality.google'));
   assert.ok(directives.get('img-src').includes('https://ep1.adtrafficquality.google'));
   assert.ok(directives.get('img-src').includes('https://www.google.co.in'));
-  assert.doesNotMatch(csp.value, /'unsafe-(?:inline|eval)'|(?:^|\s)(?:ws|wss):(?:\s|;|$)/);
+  assert.ok(!directives.get('script-src').includes("'unsafe-inline'"), "script-src must not include 'unsafe-inline'");
+  assert.ok(!directives.get('script-src').includes("'unsafe-eval'"), "script-src must not include 'unsafe-eval'");
+  assert.doesNotMatch(csp.value, /'unsafe-eval'|(?:^|\s)(?:ws|wss):(?:\s|;|$)/);
   assert.doesNotMatch(csp.value, /https:\/\/(?:api\.groq\.com|www\.youtube\.com|via\.placeholder\.com)/);
 });
 

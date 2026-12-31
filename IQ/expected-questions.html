@@ -30,12 +30,7 @@
   </script>
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-002PB7F4H4"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-002PB7F4H4');
-  </script>
+  <script src="/js/gtag-init.js"></script>
 
   <style>
     /* ── Page-specific styles ── */
@@ -353,7 +348,7 @@
 </head>
 
 <body>
-  <a href="#main-content" style="position:absolute;left:-9999px;top:0;z-index:9999;padding:8px 16px;background:#1a2233;color:white;border-radius:4px;font-size:14px;" onfocus="this.style.left='0'" onblur="this.style.left='-9999px'">Skip to main content</a>
+  <a href="#main-content" style="position:absolute;left:-9999px;top:0;z-index:9999;padding:8px 16px;background:#1a2233;color:white;border-radius:4px;font-size:14px;" data-focus-left="0" data-blur-left="-9999px">Skip to main content</a>
 
   <div class="free-access-banner">
     <span class="badge"><i class="fas fa-sparkles"></i> 100% Free Access</span>
@@ -437,23 +432,23 @@
 
   <!-- Class Tabs -->
   <div class="class-tab-bar" role="tablist" aria-label="Select Class">
-    <button class="class-tab active" role="tab" aria-selected="true" aria-controls="panel-9" onclick="switchClass('9',this)">
+    <button class="class-tab active" role="tab" aria-selected="true" aria-controls="panel-9" data-fn="switchClass" data-args="[9,&quot;$this&quot;]">
       <i class="fas fa-book-bookmark" style="margin-right:6px;"></i>Class 9
     </button>
-    <button class="class-tab" role="tab" aria-selected="false" aria-controls="panel-10" onclick="switchClass('10',this)">
+    <button class="class-tab" role="tab" aria-selected="false" aria-controls="panel-10" data-fn="switchClass" data-args="[10,&quot;$this&quot;]">
       <i class="fas fa-graduation-cap" style="margin-right:6px;"></i>Class 10
     </button>
   </div>
 
   <!-- Subject Filter -->
   <div class="subject-toggle" role="group" aria-label="Filter by subject">
-    <button class="subj-btn" id="btn-all" onclick="filterSubject('all')">
+    <button class="subj-btn" id="btn-all" data-fn="filterSubject" data-args="[&quot;all&quot;]">
       <i class="fas fa-layer-group"></i> All Subjects
     </button>
-    <button class="subj-btn" id="btn-maths" onclick="filterSubject('maths')">
+    <button class="subj-btn" id="btn-maths" data-fn="filterSubject" data-args="[&quot;maths&quot;]">
       <i class="fas fa-square-root-alt" style="color:#7c3aed;"></i> Mathematics
     </button>
-    <button class="subj-btn" id="btn-science" onclick="filterSubject('science')">
+    <button class="subj-btn" id="btn-science" data-fn="filterSubject" data-args="[&quot;science&quot;]">
       <i class="fas fa-flask" style="color:#0ea5e9;"></i> Science
     </button>
   </div>
@@ -1032,82 +1027,12 @@
       <div id="cs-chapter-name" style="color:#f59e0b;font-size:0.82rem;margin-bottom:3px;font-weight:700;"></div>
       Expected questions coming soon! Stay tuned &#127919;
     </div>
-    <span onclick="hideToast()" style="margin-left:auto;cursor:pointer;font-size:1rem;color:#94a3b8;padding:4px;">&#10005;</span>
+    <span data-fn="hideToast" style="margin-left:auto;cursor:pointer;font-size:1rem;color:#94a3b8;padding:4px;">&#10005;</span>
   </div>
 
   <script src="/index.js"></script>
   <script src="/search.js"></script>
-  <script>
-    // Preloader
-    window.addEventListener('load', function() {
-      var p = document.getElementById('preloader');
-      if (p) { p.style.opacity = '0'; setTimeout(function(){ p.style.display='none'; }, 500); }
-    });
-
-    // Mobile menu
-    var menuToggle = document.querySelector('.menu-toggle');
-    var navMenuEl = document.querySelector('header .nav-menu');
-    if (menuToggle && navMenuEl) {
-      menuToggle.addEventListener('click', function() {
-        navMenuEl.classList.toggle('open');
-        menuToggle.setAttribute('aria-expanded', navMenuEl.classList.contains('open'));
-      });
-    }
-
-    // Class tab switching
-    function switchClass(cls, btn) {
-      document.querySelectorAll('.class-panel').forEach(function(p){ p.classList.remove('active'); });
-      document.querySelectorAll('.class-tab').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
-      document.getElementById('panel-' + cls).classList.add('active');
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected','true');
-    }
-
-    // Subject filter
-    var currentSubject = 'all';
-    function filterSubject(subj) {
-      currentSubject = subj;
-      var allBtn   = document.getElementById('btn-all');
-      var mathBtn  = document.getElementById('btn-maths');
-      var sciBtn   = document.getElementById('btn-science');
-      [allBtn, mathBtn, sciBtn].forEach(function(b){
-        b.style.background = ''; b.style.color = ''; b.style.borderColor = '';
-      });
-      if (subj === 'all') {
-        allBtn.style.background = 'var(--primary)'; allBtn.style.color = '#fff'; allBtn.style.borderColor = 'var(--primary)';
-      } else if (subj === 'maths') {
-        mathBtn.style.background = '#7c3aed'; mathBtn.style.color = '#fff'; mathBtn.style.borderColor = '#7c3aed';
-      } else {
-        sciBtn.style.background = '#0ea5e9'; sciBtn.style.color = '#fff'; sciBtn.style.borderColor = '#0ea5e9';
-      }
-      document.querySelectorAll('.subject-section').forEach(function(sec){
-        if (subj === 'all') sec.classList.remove('hidden');
-        else if (subj === 'maths') sec.classList.toggle('hidden', sec.id.indexOf('maths') === -1);
-        else sec.classList.toggle('hidden', sec.id.indexOf('science') === -1);
-      });
-    }
-
-    // Init "All" button style
-    document.addEventListener('DOMContentLoaded', function(){
-      filterSubject('all');
-    });
-
-    // Coming Soon Toast
-    var toastTimer = null;
-    function comingSoon(e, chapterName) {
-      e.preventDefault();
-      document.getElementById('cs-chapter-name').textContent = chapterName + ' – Class ' + (document.getElementById('panel-9').classList.contains('active') ? '9' : '10');
-      var toast = document.getElementById('cs-toast');
-      toast.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 4000);
-    }
-    function hideToast() {
-      document.getElementById('cs-toast').classList.remove('show');
-    }
-
-    // Copyright year
-    document.getElementById('copyright-year').textContent = new Date().getFullYear();
-  </script>
+  <script src="/js/pages/iq-expected-questions-html-772cc4222a05.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

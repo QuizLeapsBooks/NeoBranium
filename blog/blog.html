@@ -322,12 +322,12 @@
 
     <div class="section-container">
       <div class="blog-filters animate__animated animate__fadeIn">
-        <button class="filter-btn active" onclick="filterBlogs('all', this)">All Posts</button>
-        <button class="filter-btn" onclick="filterBlogs('science', this)">Science</button>
-        <button class="filter-btn" onclick="filterBlogs('maths', this)">Mathematics</button>
-        <button class="filter-btn" onclick="filterBlogs('strategy', this)">Strategy</button>
-        <button class="filter-btn" onclick="filterBlogs('mindset', this)">Mindset</button>
-        <button class="filter-btn" onclick="filterBlogs('class11-12', this)">Class 11 &amp; 12</button>
+        <button class="filter-btn active" data-fn="filterBlogs" data-args="[&quot;all&quot;,&quot;$this&quot;]">All Posts</button>
+        <button class="filter-btn" data-fn="filterBlogs" data-args="[&quot;science&quot;,&quot;$this&quot;]">Science</button>
+        <button class="filter-btn" data-fn="filterBlogs" data-args="[&quot;maths&quot;,&quot;$this&quot;]">Mathematics</button>
+        <button class="filter-btn" data-fn="filterBlogs" data-args="[&quot;strategy&quot;,&quot;$this&quot;]">Strategy</button>
+        <button class="filter-btn" data-fn="filterBlogs" data-args="[&quot;mindset&quot;,&quot;$this&quot;]">Mindset</button>
+        <button class="filter-btn" data-fn="filterBlogs" data-args="[&quot;class11-12&quot;,&quot;$this&quot;]">Class 11 &amp; 12</button>
       </div>
 
       <div class="blog-grid-full" id="blogGrid">
@@ -341,7 +341,7 @@
             <div class="blog-badge">Class 11 Guide</div>
             <h2>Surviving the Class 11 Jump: Why It Hits Hard and How to Cope</h2>
             <p class="blog-intro">Class 11 is the steepest academic transition in school. Physics, Chemistry, and Maths suddenly feel completely different. Here is a practical, concept-first roadmap.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i></div>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i></div>
             <div class="blog-full-content">
               <p>Every year, thousands of students who scored 90%+ in Class 10 boards find their marks dipping in Class 11. This is completely normal — the curriculum shifts from direct recall to rigorous conceptual derivation.</p>
               <h3>Why Class 11 Feels So Challenging</h3>
@@ -378,7 +378,7 @@
             <div class="blog-badge">Class 12 Boards</div>
             <h2>Class 12 Board Exam Countdown: Subject-Wise Strategy That Actually Works</h2>
             <p class="blog-intro">With CBSE Class 12 board examinations approaching, here is a targeted blueprint covering high-weightage topics, official marking schemes, and derivation strategies.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i></div>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i></div>
             <div class="blog-full-content">
               <p>Class 12 board preparation requires strategic prioritization rather than brute-force memorization. CBSE blueprints follow consistent chapter weightage patterns. Here is how to conquer each core subject.</p>
               <h3>Physics: Derivations &amp; Numericals</h3>
@@ -415,7 +415,7 @@
             <div class="blog-badge">AI Study Tools</div>
             <h2>How to Solve Any Textbook Doubt in 30 Seconds Using NeoLens</h2>
             <p class="blog-intro">Get instant, step-by-step breakdowns for complex diagrams, organic chemistry mechanisms, and multi-step math problems using NeoBranium's NeoLens vision AI.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i></div>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i></div>
             <div class="blog-full-content">
               <p>Late night study session and stuck on a puzzling question? NeoLens lets you snap a photo of any textbook problem or handwritten solution and receive an instant, pedagogy-first breakdown.</p>
               <h3>Core Capabilities of NeoLens</h3>
@@ -445,7 +445,7 @@
             <div class="blog-badge">CBSE Exam Pattern</div>
             <h2>How to Tackle CBSE Case-Study Questions: A Proven 4-Step Framework</h2>
             <p class="blog-intro">Competency-based and source-based questions account for 50% of the total paper. Learn how to extract clues, connect syllabus concepts, and secure full marks.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i></div>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i></div>
             <div class="blog-full-content">
               <p>Under the National Education Policy (NEP) guidelines, CBSE has elevated competency-focused questions to 50% across Class 10 and Class 12 board examinations. Rote memorization no longer guarantees a top score.</p>
               <h3>What Evaluators Look For</h3>
@@ -478,7 +478,7 @@
             <h2>Competency-Based Questions: The 50% Shift in 2026 Boards</h2>
             <p class="blog-intro">CBSE has increased competency-based questions to 50%. Here's how to shift your focus
               from rote learning to application-based excellence.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>The 2026 board exams are not about how much you can remember, but how well you can apply.
@@ -509,7 +509,7 @@
             <h2>Double Board Exams: Understanding the New CBSE Two-Term System</h2>
             <p class="blog-intro">Two board exams in one year? Don't panic. Learn how this system actually reduces
               stress and gives you a second chance at success.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>CBSE is implementing a two-exam system to reduce the "high-stakes" pressure of a single final exam.
@@ -540,7 +540,7 @@
             <h2>Tackling Case Study Questions in Science & Maths</h2>
             <p class="blog-intro">Case studies provide a story or data and ask you to derive answers. Master the art of
               scanning information and connecting it to theory.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Case study questions are often the highest-scoring sections if you know the trick. They give you all
@@ -570,7 +570,7 @@
             <h2>AI & Computational Thinking: Why They Are Your New Best Friends</h2>
             <p class="blog-intro">With CBSE's new focus on AI, learning how to "think like a computer" is becoming a
               core skill for every Class 9 & 10 student.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Artificial Intelligence isn't just a subject; it's a tool that's changing how we learn. CBSE is now
@@ -600,7 +600,7 @@
             <h2>Effective Revision: Stop Memorizing, Start Applying</h2>
             <p class="blog-intro">Struggling to remember what you studied? Scientific revision techniques like Active
               Recall can double your retention rate.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Revision shouldn't be passive reading. If your eyes are just moving across the page, you aren't
@@ -629,7 +629,7 @@
             <h2>Beyond the Grades: What to do when you feel like giving up</h2>
             <p class="blog-intro">We've all been there—staring at a pile of books, wondering if it's all worth it. If
               you're feeling exhausted, here's why your journey matters more than your marks.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Dear student, take a deep breath. Your worth is not defined by a number on a spreadsheet. While exams
@@ -661,7 +661,7 @@
             <h2>The Spark Within: Finding your true passion through curiosity</h2>
             <p class="blog-intro">Why do some things make your eyes light up while others feel like a chore? The answer
               lies in your natural curiosity.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Curiosity is the compass of the soul. It leads you to the things that make you feel alive. If you
@@ -693,7 +693,7 @@
             <h2>The Beauty of Falling: Why failure is your best teacher</h2>
             <p class="blog-intro">Society teaches us to fear failure, but what if failure is actually the secret
               ingredient to success?</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Failure isn't the opposite of success; it's a part of it. Every time you fall, you learn something
@@ -725,7 +725,7 @@
             <h2>Matter in Our Surroundings: Simplified</h2>
             <p class="blog-intro">Everything around us is matter. But what is it exactly? Let's break down the physical
               nature and states of matter in the simplest way possible.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Matter is anything that has mass and occupies space. From the air we breathe to the water we drink,
@@ -756,7 +756,7 @@
             <h2>Mastering Linear Equations in Two Variables</h2>
             <p class="blog-intro">An equation like ax + by + c = 0 might look scary, but it's just a way to represent a
               straight line on a graph. Let's master it!</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>A linear equation in two variables has infinitely many solutions. Every solution represents a point on
@@ -787,7 +787,7 @@
             <h2>Newton's Laws of Motion: Made Easy</h2>
             <p class="blog-intro">Why do we fall forward when a bus stops suddenly? Newton had the answers 300 years
               ago!</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Newton gave three laws that describe how objects move. They are the foundation of physics.</p>
@@ -816,7 +816,7 @@
             <h2>How to Score 95% in Class 10 Boards</h2>
             <p class="blog-intro">It's not about studying 15 hours a day. It's about studying smart. Here is a roadmap
               to that 95% mark.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Board exams can be stressful, but with a plan, you can ace them easily.</p>
@@ -847,7 +847,7 @@
             <h2>Atoms and Molecules: The Building Blocks</h2>
             <p class="blog-intro">If you keep cutting a piece of gold, eventually you'll reach a point where you can't
               cut it anymore. That's an atom.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Atoms are the smallest unit of matter. Molecules are groups of atoms bonded together.</p>
@@ -876,7 +876,7 @@
             <h2>Everything You Need to Know About Polynomials</h2>
             <p class="blog-intro">Polynomials are just algebraic expressions with powers. Let's learn about zeroes and
               remainders.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Polynomials are expressions like x^2 + 2x + 1. The highest power is called the 'degree'.</p>
@@ -903,7 +903,7 @@
             <h2>Life Processes: How Our Body Works</h2>
             <p class="blog-intro">Nutrition, Respiration, Transportation, and Excretion. These are the 4 pillars that
               keep you alive.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Biological processes are necessary for an organism to survive and maintain its life.</p>
@@ -931,7 +931,7 @@
             <h2>Trigonometry: No More Fear!</h2>
             <p class="blog-intro">Sin, Cos, Tan... they are just ratios of sides of a right-angled triangle. Let's
               simplify the table.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Trigonometry is the study of the relationship between angles and sides of triangles.</p>
@@ -960,7 +960,7 @@
             <h2>Gravitation: Why Things Fall Down</h2>
             <p class="blog-intro">Gravity is the invisible force that pulls everything together. Newton saw an apple,
               and the rest is history.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Every object in the universe attracts every other object with a force called gravitation.</p>
@@ -988,7 +988,7 @@
             <h2>The Perfect Study Timetable for Students</h2>
             <p class="blog-intro">Tired of making timetables and not following them? Here's a flexible schedule that
               actually works.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>A good timetable should be balanced and realistic.</p>
@@ -1016,7 +1016,7 @@
             <h2>Chemical Reactions and Equations: Balancing Act</h2>
             <p class="blog-intro">Rusting of iron, curdling of milk, and digestion of food - they are all chemical
               reactions. Let's learn to balance them.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>A chemical reaction involves breaking and making bonds between atoms.</p>
@@ -1043,7 +1043,7 @@
             <h2>Probability: Predicting the Unpredictable</h2>
             <p class="blog-intro">What are the chances of getting a head on a coin toss? Probability is the math of
               chance.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Probability is always between 0 (Impossible) and 1 (Certain).</p>
@@ -1070,7 +1070,7 @@
             <h2>Tissues: Teamwork in the Body</h2>
             <p class="blog-intro">Cells are the building blocks, but tissues are the teams that get the work done. Let's
               explore Plant and Animal tissues.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>A group of cells similar in structure and function is called a tissue.</p>
@@ -1094,7 +1094,7 @@
             <div class="blog-badge">Science</div>
             <h2>Work, Energy and Power: The Trio</h2>
             <p class="blog-intro">In physics, holding a heavy box still is NOT work. Confused? Let's fix that.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Work is done when a force produces motion.</p>
@@ -1122,7 +1122,7 @@
             <h2>Common Mistakes Students Make in Exams</h2>
             <p class="blog-intro">Did you lose marks because of silly calculation errors? You're not alone. Let's fix
               these habits.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Most students lose 5-10% marks just because of avoidable errors.</p>
@@ -1148,7 +1148,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Statistics Basics: Mean, Median, Mode</h2>
             <p class="blog-intro">A simple guide to understanding the central tendencies of data.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Statistics is the study of data collection, analysis, and presentation.</p>
@@ -1173,7 +1173,7 @@
             <div class="blog-badge">Science</div>
             <h2>Acids, Bases and Salts: The pH Balance</h2>
             <p class="blog-intro">Why is lemon sour and soap bitter? It's all about chemistry.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Acids are sour, Bases are bitter. When they react, they form Salt and Water (Neutralization).</p>
@@ -1199,7 +1199,7 @@
             <div class="blog-badge">Science</div>
             <h2>Light: Mirrors and Lenses Simplified</h2>
             <p class="blog-intro">Learn how images are formed in mirrors and why a straw looks bent in water.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Light travels in straight lines. Reflection is bouncing back; Refraction is bending.</p>
@@ -1225,7 +1225,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Solving Quadratic Equations Like a Pro</h2>
             <p class="blog-intro">Master the quadratic formula and factorization methods.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>An equation of the form ax^2 + bx + c = 0.</p>
@@ -1249,7 +1249,7 @@
             <div class="blog-badge">Science</div>
             <h2>Control and Coordination: The Human Brain</h2>
             <p class="blog-intro">How do we react to a hot object? Explore the nervous system and hormones.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Our body coordinates through the Nervous system and Endocrine system.</p>
@@ -1274,7 +1274,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Arithmetic Progressions: Finding the Pattern</h2>
             <p class="blog-intro">A sequence of numbers where the difference is constant. Let's find the n-th term.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>An AP is a sequence like 2, 5, 8, 11... where d = 3.</p>
@@ -1299,7 +1299,7 @@
             <div class="blog-badge">Science</div>
             <h2>Electricity: Circuits and Ohm's Law</h2>
             <p class="blog-intro">Flow of electrons and how to calculate resistance in your home appliances.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Current is the rate of flow of charge. Resistance opposes it.</p>
@@ -1324,7 +1324,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Surface Areas and Volumes: 3D Geometry</h2>
             <p class="blog-intro">Cubes, Cylinders, Cones and Spheres. A cheat sheet for all formulas.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Mastering these formulas is key to solving 3D geometry problems.</p>
@@ -1350,7 +1350,7 @@
             <div class="blog-badge">Science</div>
             <h2>Magnetic Effects of Current: Motor and Generator</h2>
             <p class="blog-intro">How electricity creates magnetism and vice-versa.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>A current-carrying wire behaves like a magnet. This is the basis of electric motors.</p>
@@ -1376,7 +1376,7 @@
             <div class="blog-badge">Science</div>
             <h2>Heredity: Why You Look Like Your Parents</h2>
             <p class="blog-intro">Gregor Mendel and his pea plants - the birth of genetics.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Heredity is the transmission of characters from parents to offspring.</p>
@@ -1402,7 +1402,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Number Systems: Rational and Irrational</h2>
             <p class="blog-intro">Explore the world of numbers, from integers to decimals that never end.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Numbers can be represented on a number line. Rational numbers are p/q form.</p>
@@ -1427,7 +1427,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Triangles: Congruence and Similarity</h2>
             <p class="blog-intro">SSS, SAS, ASA, RHS - the rules that define triangle relationships.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Congruent means identical. Similar means same shape but different size.</p>
@@ -1452,7 +1452,7 @@
             <div class="blog-badge">Science</div>
             <h2>Our Environment: Food Chains and Ozone</h2>
             <p class="blog-intro">Learn about ecosystems and how we can protect our planet.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Ecosystems consist of Biotic (Living) and Abiotic (Non-living) components.</p>
@@ -1478,7 +1478,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Coordinate Geometry: Distance and Section</h2>
             <p class="blog-intro">Find the distance between two points and locate the midpoint.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>The position of a point is (x, y).</p>
@@ -1504,7 +1504,7 @@
             <div class="blog-badge">Strategy</div>
             <h2>कैसे पढ़ाई करें: Simple Study Hacks</h2>
             <p class="blog-intro">Hindi and English guide on how to stay focused and remember what you read.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Focus is a muscle. The more you train it, the better it gets.</p>
@@ -1533,7 +1533,7 @@
             <h2>Metals and Non-metals: Properties and Reactions</h2>
             <p class="blog-intro">Why do metals conduct electricity and shine? Let's explore chemical and physical
               properties.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Metals are electropositive; Non-metals are electronegative.</p>
@@ -1558,7 +1558,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Heron's Formula: Area of Any Triangle</h2>
             <p class="blog-intro">No height? No problem. Find the area using only the three sides.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>For a triangle with sides a, b, and c.</p>
@@ -1583,7 +1583,7 @@
             <div class="blog-badge">Mathematics</div>
             <h2>Circles: Tangents and Chords</h2>
             <p class="blog-intro">The beautiful geometry of a circle and its properties.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>A circle is a collection of all points at a constant distance from a center.</p>
@@ -1608,7 +1608,7 @@
             <div class="blog-badge">Science</div>
             <h2>Reproduction: Continuity of Life</h2>
             <p class="blog-intro">Asexual and Sexual reproduction explained with diagrams.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Reproduction is not essential for survival of an individual, but for survival of a species.</p>
@@ -1633,7 +1633,7 @@
             <div class="blog-badge">Strategy</div>
             <h2>Final 30-Day Revision Strategy</h2>
             <p class="blog-intro">The clock is ticking. Here is how to use your last month effectively.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>The last 30 days should be 80% practice and 20% theory.</p>
@@ -1662,7 +1662,7 @@
             <h2>Carbon and its Compounds: The Element of Life</h2>
             <p class="blog-intro">Why can carbon form millions of compounds while other elements can't? Discover the
               magic of tetravalency and catenation.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Carbon is unique because it can form bonds with itself (catenation) and with four other atoms
@@ -1692,7 +1692,7 @@
             <h2>Periodic Classification: The Map of Elements</h2>
             <p class="blog-intro">From Mendeleev to Modern Periodic Law — how scientists organized 118 elements into a
               single table.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>The periodic table arranges elements by increasing atomic number, revealing patterns in properties.</p>
@@ -1723,7 +1723,7 @@
             <h2>The Human Eye and the Colourful World</h2>
             <p class="blog-intro">How do we see? And why is the sky blue, sunsets red, and rainbows colourful? Let's
               explore the physics of vision.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>The human eye is a natural optical instrument that uses a convex lens to form real, inverted images
@@ -1754,7 +1754,7 @@
             <h2>The Fundamental Unit of Life: Cell Biology</h2>
             <p class="blog-intro">Every living thing is made of cells. But what's inside a cell? Let's take a
               microscopic tour.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>The cell is the basic structural and functional unit of all living organisms.</p>
@@ -1785,7 +1785,7 @@
             <h2>AI & Machine Learning: A Beginner's Guide for Students</h2>
             <p class="blog-intro">AI is not just for techies. Here's how machine learning actually works — no coding
               needed to understand!</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Artificial Intelligence (AI) is the simulation of human intelligence by machines. Machine Learning
@@ -1818,7 +1818,7 @@
             <h2>Managing Exam Stress: Techniques That Actually Work</h2>
             <p class="blog-intro">Anxiety before exams is normal. But when it starts affecting your performance, it's
               time to take control with these proven techniques.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Stress is your body's way of saying "this matters." The goal isn't to eliminate it — it's to manage
@@ -1853,7 +1853,7 @@
             <h2>CBSE Hindi (Course B): Smart Preparation Guide</h2>
             <p class="blog-intro">Hindi can be your scoring subject if you know the right approach. Master literature,
               grammar, and writing skills.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>CBSE Hindi Course B has four sections: Reading, Writing, Grammar, and Literature. Each needs a distinct
@@ -1887,7 +1887,7 @@
             <h2>English Writing Skills: Letters, Articles & Stories</h2>
             <p class="blog-intro">Writing skills carry 20-25 marks in English board exams. Here's the format, tips, and
               common mistakes to avoid.</p>
-            <div class="read-more-btn" onclick="toggleReadMore(this)">Read More <i class="fas fa-chevron-down"></i>
+            <div class="read-more-btn" data-fn="toggleReadMore" data-args="[&quot;$this&quot;]">Read More <i class="fas fa-chevron-down"></i>
             </div>
             <div class="blog-full-content">
               <p>Writing is the highest-scoring section in English if you follow the correct format and maintain
@@ -1919,6 +1919,7 @@
       <span class="slogan">From confusion to <span class="accent">clarity</span>. Every mind can achieve <span
           class="accent">greatness</span>.</span>
     </div>
+  <script src="/js/csp-events.js"></script>
 </body>
 <style>
   .branding-divider-soft {
@@ -2050,42 +2051,7 @@
     </form>
     <p id="newsletterMsg-blog" style="margin-top:0.6rem; font-size:0.9rem; display:none;"></p>
 
-    <script>
-      (function () {
-        var form = document.getElementById('newsletterForm-blog');
-        var msg = document.getElementById('newsletterMsg-blog');
-        if (!form) return;
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var btn = form.querySelector('button[type="submit"]');
-          btn.disabled = true;
-          btn.textContent = 'Subscribing...';
-          var data = new FormData(form);
-          fetch(form.action, {
-            method: 'POST',
-            body: data,
-            headers: { 'Accept': 'application/json' }
-          })
-            .then(function () {
-              msg.style.display = 'block';
-              msg.style.color = '#22c55e';
-              msg.textContent = '✅ Thank you! You have been subscribed successfully.';
-              form.reset();
-            })
-            .catch(function () {
-              /* Brevo returns an opaque response on cross-origin — treat as success */
-              msg.style.display = 'block';
-              msg.style.color = '#22c55e';
-              msg.textContent = '✅ Thank you! You have been subscribed successfully.';
-              form.reset();
-            })
-            .finally(function () {
-              btn.disabled = false;
-              btn.textContent = 'Subscribe';
-            });
-        });
-      })();
-    </script>
+    <script src="/js/pages/blog-blog-html-adf75c67e993.js"></script>
   </div>
 </div>
 <div class="footer-bottom">
@@ -2093,51 +2059,8 @@
 </div>
 </footer>
 
-<script>
-  function toggleReadMore(btn) {
-    const card = btn.closest('.blog-card');
-    const content = card.querySelector('.blog-full-content');
-    const isVisible = content.style.display === 'block';
-
-    content.style.display = isVisible ? 'none' : 'block';
-    btn.innerHTML = isVisible ? 'Read More <i class="fas fa-chevron-down"></i>' : 'Read Less <i class="fas fa-chevron-up"></i>';
-
-    if (!isVisible) {
-      content.classList.add('animate__animated', 'animate__fadeIn');
-    }
-  }
-
-  function filterBlogs(category, btn) {
-    const cards = document.querySelectorAll('.blog-card');
-    const btns = document.querySelectorAll('.filter-btn');
-
-    btns.forEach(b => b.classList.remove('active'));
-    if (btn) {
-      btn.classList.add('active');
-    }
-
-    cards.forEach(card => {
-      if (category === 'all' || card.getAttribute('data-category') === category) {
-        card.style.display = 'flex';
-        card.classList.add('animate__animated', 'animate__fadeIn');
-      } else {
-        card.style.display = 'none';
-      }
-    });
-  }
-
-  // Preloader logic
-  window.addEventListener('load', () => {
-    const preloader = document.getElementById('preloader');
-    setTimeout(() => {
-      if (preloader) {
-        preloader.style.opacity = '0';
-        setTimeout(() => preloader.style.display = 'none', 500);
-      }
-    }, 1000);
-  });
-</script>
-  <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+<script src="/js/pages/blog-blog-html-6aeb0d435b69.js"></script>
+  <script src="/js/copyright-year.js"></script>
 </body>
 
 </html>

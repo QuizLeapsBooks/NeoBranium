@@ -21,9 +21,11 @@ test('shared warning UI includes the low-budget threshold, close control, and ti
 
 test('NeoBot checks low quota for signed-in accounts and guest allowances', async () => {
   const html = await readFile(new URL('NeoBot/index.html', root), 'utf8');
-  assert.match(html, /checkSignedInQuotaWarning\(user\)/);
-  assert.match(html, /weeklyNeoBot/);
-  assert.match(html, /dailyChat/);
-  assert.match(html, /weeklyOtherAi/);
-  assert.match(html, /aiQuotaWarningDismissed/);
+  const scriptSrc = html.match(/src="\/(js\/pages\/neobot-index-html-[^"]+\.js)"/)?.[1];
+  const source = scriptSrc ? await readFile(new URL(scriptSrc, root), 'utf8') : html;
+  assert.match(source, /checkSignedInQuotaWarning\(user\)/);
+  assert.match(source, /weeklyNeoBot/);
+  assert.match(source, /dailyChat/);
+  assert.match(source, /weeklyOtherAi/);
+  assert.match(source, /aiQuotaWarningDismissed/);
 });

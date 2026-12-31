@@ -96,7 +96,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -271,8 +271,8 @@
            </div>
         </div>
         <div style="text-align:center; margin-top:1rem;">
-           <button onclick="startSwing()" style="background:#10b981;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-weight:bold;">▶ Start Swing</button>
-           <button onclick="stopSwing()" style="background:#64748b;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-weight:bold;margin-left:0.5rem;">⏹ Stop</button>
+           <button data-fn="startSwing" style="background:#10b981;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-weight:bold;">▶ Start Swing</button>
+           <button data-fn="stopSwing" style="background:#64748b;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-weight:bold;margin-left:0.5rem;">⏹ Stop</button>
         </div>
       </div>
 
@@ -355,31 +355,10 @@
     </div>
   </footer>
 
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
 
-  <script>
-    let swingInterval;
-    function startSwing() {
-      if(swingInterval) clearInterval(swingInterval);
-      let t = 0;
-      swingInterval = setInterval(()=>{
-        t += 0.08;
-        // Cosine wave for PE (max at ends, min at center)
-        let pe = (Math.cos(t) + 1) * 50;
-        document.getElementById('peBar').style.height = pe + '%';
-        document.getElementById('keBar').style.height = (100 - pe) + '%';
-      }, 50);
-    }
+  <script src="/js/pages/notes-9-ph4-html-96c1b69e375f.js"></script>
 
-    function stopSwing() {
-      if(swingInterval) clearInterval(swingInterval);
-    }
-  </script>
-
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

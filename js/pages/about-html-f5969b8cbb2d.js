@@ -1,0 +1,2 @@
+document.querySelector('footer p:first-child').innerHTML = `© ${new Date().getFullYear()} NeoBranium — Learn Smarter, Grow Further. Made with 🧠 for Class 9 & 10 students by <a href="/founder.html" style="color: inherit; text-decoration: underline;">Shubham Singh</a> (Founder, Aevorin).`;
+  

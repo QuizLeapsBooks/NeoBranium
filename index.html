@@ -17,16 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
   <link rel="stylesheet" href="index_css.css">
   <link rel="stylesheet" href="brand-intro.css">
-  <script>
-    // This lightweight check prevents the legacy loader from flashing before
-    // the optional intro. Storage-restricted browsers retain normal loading.
-    try {
-      if (localStorage.getItem('neobranium.brandIntro.v1.completed') !== '1' &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('brand-intro-pending');
-      }
-    } catch (_) { /* Use the normal page if storage is unavailable. */ }
-  </script>
+  <script src="/js/pages/index-html-7534bcae8e8f.js"></script>
   <script defer src="js/brand-intro.js"></script>
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -75,13 +66,7 @@
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-002PB7F4H4"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-002PB7F4H4');
-  </script>
+  <script src="/js/gtag-init.js"></script>
 
   <!-- Structured Data: WebSite, EducationalOrganization, ParentOrganization -->
   <script type="application/ld+json">
@@ -185,7 +170,7 @@
   </section>
   <a href="#main-content"
     style="position:absolute;left:-9999px;top:0;z-index:9999;padding:8px 16px;background:#1a2233;color:white;border-radius:4px;font-size:14px;"
-    onfocus="this.style.left='0'" onblur="this.style.left='-9999px'">Skip to main content</a>
+    data-focus-left="0" data-blur-left="-9999px">Skip to main content</a>
   <div class="free-access-banner">
     <span class="badge"><i class="fas fa-sparkles"></i> 100% Free Access</span>
     <span class="banner-text">All Class 9 & 10 Notes, Solved Questions, and Study Blogs are fully open — No Sign-In
@@ -203,29 +188,7 @@
       <img src="/online-graduation_16847316.png" alt="NeoBranium loading" class="preloader-logo" />
       <div class="loader"></div>
     </div>
-    <script>
-      // Hide the preloader once the page has fully loaded (all assets ready).
-      // A 300ms grace period ensures the CSS transition feels smooth.
-      (function () {
-        function hidePreloader() {
-          var el = document.getElementById('preloader');
-          if (!el) return;
-          el.style.opacity = '0';
-          setTimeout(function () {
-            if (el && el.parentNode) el.parentNode.removeChild(el);
-          }, 500);
-        }
-        if (document.readyState === 'complete') {
-          setTimeout(hidePreloader, 300);
-        } else {
-          window.addEventListener('load', function () {
-            setTimeout(hidePreloader, 300);
-          });
-        }
-        // Hard fallback: never leave the preloader up for more than 4 seconds
-        setTimeout(hidePreloader, 4000);
-      })();
-    </script>
+    <script src="/js/pages/index-html-8587ce6843cb.js"></script>
 
     <header>
       <div class="header-container">
@@ -1170,11 +1133,11 @@
     <!-- Question Modal -->
     <div id="questionModal" class="modal">
       <div class="modal-content">
-        <span class="close-modal" onclick="closeQuestionModal()">&times;</span>
+        <span class="close-modal" data-fn="closeQuestionModal">&times;</span>
         <div id="modalQuestionTitle" class="modal-q-title"></div>
         <div id="modalQuestionAnswer" class="modal-q-answer"></div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" onclick="closeQuestionModal()">Close</button>
+          <button class="btn btn-secondary" data-fn="closeQuestionModal">Close</button>
           <a href="htmls/sign.html" class="btn btn-primary">Ask Follow up</a>
         </div>
       </div>
@@ -1185,7 +1148,7 @@
       <div class="modal-content">
         <h2 id="warning-title">Sign In Required</h2>
         <p>Please sign in to access these features. 🙌</p>
-        <button onclick="closeWarning()" class="btn btn-primary">Got It!</button>
+        <button data-fn="closeWarning" class="btn btn-primary">Got It!</button>
       </div>
     </div>
 
@@ -1258,48 +1221,7 @@
           </form>
           <p id="newsletterMsg-index" style="margin-top:0.6rem; font-size:0.9rem; display:none;"></p>
 
-          <script>
-            (function () {
-              var form = document.getElementById('newsletterForm-index');
-              var msg = document.getElementById('newsletterMsg-index');
-              if (!form) return;
-              form.addEventListener('submit', function (e) {
-                e.preventDefault();
-                var btn = form.querySelector('button[type="submit"]');
-                btn.disabled = true;
-                btn.textContent = 'Subscribing...';
-                var data = new FormData(form);
-                fetch(form.action, {
-                  method: 'POST',
-                  body: data,
-                  headers: { 'Accept': 'application/json' }
-                })
-                  .then(function (res) {
-                    msg.style.display = 'block';
-                    if (res.ok || res.status === 0 || res.type === 'opaque') {
-                      msg.style.color = '#22c55e';
-                      msg.textContent = '✅ Thank you! You have been subscribed successfully.';
-                      form.reset();
-                    } else {
-                      msg.style.color = '#22c55e';
-                      msg.textContent = '✅ Thank you! You have been subscribed successfully.';
-                      form.reset();
-                    }
-                  })
-                  .catch(function () {
-                    /* Brevo returns an opaque response on cross-origin — treat as success */
-                    msg.style.display = 'block';
-                    msg.style.color = '#22c55e';
-                    msg.textContent = '✅ Thank you! You have been subscribed successfully.';
-                    form.reset();
-                  })
-                  .finally(function () {
-                    btn.disabled = false;
-                    btn.textContent = 'Subscribe';
-                  });
-              });
-            })();
-          </script>
+          <script src="/js/pages/index-html-087ee4632034.js"></script>
         </div>
         <div class="footer-bottom">
           <p>&copy; <span id="copyright-year">2026</span> NeoBranium. All rights reserved. • Founded by <a
@@ -1506,43 +1428,7 @@
       </div>
     </div>
 
-    <script>
-      (function () {
-        const banner = document.getElementById('cookieConsentBanner');
-        const acceptBtn = document.getElementById('btnAcceptCookies');
-        const rejectBtn = document.getElementById('btnRejectCookies');
-
-        if (!banner || !acceptBtn || !rejectBtn) return;
-
-        const consent = localStorage.getItem('cookieConsent');
-
-        if (!consent) {
-          setTimeout(() => {
-            banner.style.display = 'block';
-            // Force layout reflow
-            banner.offsetHeight;
-            banner.classList.add('show');
-          }, 1500);
-        }
-
-        acceptBtn.addEventListener('click', () => {
-          localStorage.setItem('cookieConsent', 'accepted');
-          hideBanner();
-        });
-
-        rejectBtn.addEventListener('click', () => {
-          localStorage.setItem('cookieConsent', 'rejected');
-          hideBanner();
-        });
-
-        function hideBanner() {
-          banner.classList.remove('show');
-          setTimeout(() => {
-            banner.style.display = 'none';
-          }, 400);
-        }
-      })();
-    </script>
+    <script src="/js/pages/index-html-05157cdd8a63.js"></script>
 
     <!-- ═══ NEOBOOK INTRODUCTION MODAL DIALOG (OPENS UP TO 5 TIMES) ═══ -->
     <style id="neobook-modal-styles">
@@ -1865,83 +1751,9 @@
     </div>
 
     <!-- NeoBook Dialog Counter & Controller (Opens up to 5 times per user) -->
-    <script>
-      (function () {
-        const STORAGE_KEY = 'neobook_intro_shown_count';
-        const MAX_OPENS = 5;
-
-        const overlay = document.getElementById('neobookIntroOverlay');
-        const closeBtn = document.getElementById('neobookModalClose');
-        const dismissBtn = document.getElementById('neobookModalDismiss');
-        const exploreBtn = document.getElementById('neobookModalExplore');
-
-        if (!overlay || !closeBtn) return;
-
-        function getViews() {
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? parseInt(raw, 10) || 0 : 0;
-          } catch (_) {
-            return 0;
-          }
-        }
-
-        function setViews(count) {
-          try {
-            localStorage.setItem(STORAGE_KEY, String(count));
-          } catch (_) {}
-        }
-
-        function showModal() {
-          overlay.removeAttribute('hidden');
-          overlay.style.display = 'flex';
-          overlay.offsetHeight; // Force layout reflow
-          overlay.classList.add('nb-show');
-        }
-
-        function hideModal() {
-          overlay.classList.remove('nb-show');
-          setTimeout(() => {
-            overlay.style.display = 'none';
-            overlay.setAttribute('hidden', '');
-          }, 320);
-        }
-
-        // Check if user has seen it fewer than 5 times
-        const currentCount = getViews();
-        if (currentCount < MAX_OPENS) {
-          setViews(currentCount + 1);
-
-          // Give a short delay so the user sees the page first
-          // If brand intro overlay is actively displaying, wait until it finishes
-          const brandIntro = document.getElementById('brand-intro');
-          const isBrandIntroActive = brandIntro && !brandIntro.hasAttribute('hidden');
-          const delay = isBrandIntroActive ? 6800 : 1400;
-
-          setTimeout(showModal, delay);
-        }
-
-        // Close actions
-        closeBtn.addEventListener('click', hideModal);
-        if (dismissBtn) dismissBtn.addEventListener('click', hideModal);
-        if (exploreBtn) exploreBtn.addEventListener('click', hideModal);
-
-        // Click outside the modal card (backdrop click)
-        overlay.addEventListener('click', function (e) {
-          if (e.target === overlay) {
-            hideModal();
-          }
-        });
-
-        // Press Escape to dismiss
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && overlay.classList.contains('nb-show')) {
-            hideModal();
-          }
-        });
-      })();
-    </script>
-    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+    <script src="/js/pages/index-html-f1df6868b5c9.js"></script>
+    <script src="/js/copyright-year.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 
 </html>

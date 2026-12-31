@@ -102,7 +102,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -370,7 +370,7 @@
         <div class="controls">
           <div class="control-group"><label>Force: <span id="fVal">20</span> N</label><input type="range" id="fRange" min="5" max="100" value="20"></div>
           <div class="control-group"><label>Mass: <span id="mVal">5</span> kg</label><input type="range" id="mRange" min="1" max="20" value="5"></div>
-          <button onclick="animateBlock()" style="background:#2563eb;color:white;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:bold;">Apply Force</button>
+          <button data-fn="animateBlock" style="background:#2563eb;color:white;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:bold;">Apply Force</button>
           <div style="text-align:center;font-weight:bold;margin-top:10px;">Acceleration: <span id="aCalc">4</span> m/s²</div>
         </div>
       </div>
@@ -458,45 +458,10 @@
     </div>
   </footer>
   
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
   
   <!-- Newton's 2nd Law Simulator Script -->
-  <script>
-    function animateBlock() {
-      let f = parseInt(document.getElementById('fRange').value);
-      let m = parseInt(document.getElementById('mRange').value);
-      let a = f/m;
-      document.getElementById('aCalc').innerText = a.toFixed(1);
-      let block = document.getElementById('block');
-      
-      // Reset position
-      block.style.transition = 'none';
-      block.style.left = '0';
-      
-      // Trigger reflow
-      void block.offsetWidth; 
-      
-      // Animate based on acceleration
-      let time = Math.sqrt(2 * 400 / (a * 10)); // Simulated time for s=400px
-      block.style.transition = `left ${time}s cubic-bezier(0.4, 0, 1, 1)`; // Constant acceleration curve approximation
-      block.style.left = '400px';
-    }
-    
-    document.getElementById('fRange').oninput = function(){
-      document.getElementById('fVal').innerText = this.value; 
-      document.getElementById('aCalc').innerText = (this.value/document.getElementById('mRange').value).toFixed(1);
-    };
-    
-    document.getElementById('mRange').oninput = function(){
-      document.getElementById('mVal').innerText = this.value; 
-      document.getElementById('block').innerText = this.value + ' kg'; 
-      document.getElementById('aCalc').innerText = (document.getElementById('fRange').value/this.value).toFixed(1);
-    };
-  </script>
+  <script src="/js/pages/notes-9-ph2-html-a57da44a86b1.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

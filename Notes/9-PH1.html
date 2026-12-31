@@ -106,7 +106,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -439,7 +439,7 @@
             <div class="control-group"><label>a (m/s²):</label><input type="number" id="calcA" value="2" style="width: 100px; padding: 0.3rem;"></div>
             <div class="control-group"><label>t (s):</label><input type="number" id="calcT" value="5" style="width: 100px; padding: 0.3rem;"></div>
             <div class="control-group"><label>s (m):</label><input type="number" id="calcS" value="" style="width: 100px; padding: 0.3rem;" placeholder="?"></div>
-            <button onclick="solveMotion()" style="padding: 0.6rem; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Solve</button>
+            <button data-fn="solveMotion" style="padding: 0.6rem; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Solve</button>
             <div id="calcResult" style="background: #f0fdf4; padding: 0.8rem; border-radius: 8px; text-align: center; font-weight: 600; color: #166534;">Enter values and click Solve</div>
           </div>
         </div>
@@ -526,182 +526,16 @@
     </div>
   </footer>
   
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
   
   <!-- V-T Graph Script -->
-  <script>
-    const canvas = document.getElementById('vtCanvas');
-    const ctx = canvas.getContext('2d');
-    const uRange = document.getElementById('uRange');
-    const aRange = document.getElementById('aRange');
-    const uVal = document.getElementById('uVal');
-    const aVal = document.getElementById('aVal');
-    
-    function draw() {
-      ctx.clearRect(0,0,500,300);
-      let u = parseInt(uRange.value);
-      let a = parseInt(aRange.value);
-      uVal.innerText = u; aVal.innerText = a;
-      
-      // Draw grid
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 1;
-      for(let i=0; i<500; i+=50) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 300); ctx.stroke(); }
-      for(let i=0; i<300; i+=50) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(500, i); ctx.stroke(); }
-      
-      // Draw axes
-      ctx.strokeStyle = "black";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(50, 10); ctx.lineTo(50, 250); ctx.lineTo(490, 250);
-      ctx.stroke();
-      
-      // Draw line
-      ctx.beginPath();
-      ctx.moveTo(50, 250 - u*2);
-      ctx.lineTo(450, 250 - (u + a*10)*2);
-      ctx.strokeStyle = "#2563eb";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      
-      // Labels
-      ctx.fillStyle = "black";
-      ctx.font = "14px Arial";
-      ctx.fillText("Time (t) →", 200, 280);
-      ctx.save();
-      ctx.translate(20, 180);
-      ctx.rotate(-Math.PI/2);
-      ctx.fillText("Velocity (v)", 0, 0);
-      ctx.restore();
-    }
-    uRange.oninput = draw; aRange.oninput = draw;
-    draw();
-  </script>
+  <script src="/js/pages/notes-9-ph1-html-ca41f40bbbb6.js"></script>
 
   <!-- Circular Motion Script -->
-  <script>
-    const circCanvas = document.getElementById('circularCanvas');
-    const circCtx = circCanvas.getContext('2d');
-    const speedRange = document.getElementById('speedRange');
-    const speedVal = document.getElementById('speedVal');
-    let angle = 0;
-    
-    function drawCircular() {
-      const speed = parseFloat(speedRange.value);
-      speedVal.innerText = speed;
-      
-      circCtx.clearRect(0, 0, 400, 300);
-      
-      const cx = 200, cy = 150, radius = 100;
-      
-      // Draw circle path
-      circCtx.beginPath();
-      circCtx.arc(cx, cy, radius, 0, 2 * Math.PI);
-      circCtx.strokeStyle = "#cbd5e1";
-      circCtx.lineWidth = 2;
-      circCtx.stroke();
-      
-      // Draw center
-      circCtx.beginPath();
-      circCtx.arc(cx, cy, 4, 0, 2 * Math.PI);
-      circCtx.fillStyle = "#64748b";
-      circCtx.fill();
-      
-      // Position on circle
-      const px = cx + radius * Math.cos(angle);
-      const py = cy + radius * Math.sin(angle);
-      
-      // Draw velocity vector (tangent)
-      const vx = -Math.sin(angle) * 30;
-      const vy = Math.cos(angle) * 30;
-      
-      circCtx.beginPath();
-      circCtx.moveTo(px, py);
-      circCtx.lineTo(px + vx, py + vy);
-      circCtx.strokeStyle = "#dc2626";
-      circCtx.lineWidth = 3;
-      circCtx.stroke();
-      
-      // Arrow head
-      circCtx.beginPath();
-      circCtx.arc(px + vx, py + vy, 4, 0, 2 * Math.PI);
-      circCtx.fillStyle = "#dc2626";
-      circCtx.fill();
-      
-      // Draw object
-      circCtx.beginPath();
-      circCtx.arc(px, py, 8, 0, 2 * Math.PI);
-      circCtx.fillStyle = "#2563eb";
-      circCtx.fill();
-      
-      // Labels
-      circCtx.fillStyle = "#1e293b";
-      circCtx.font = "12px Arial";
-      circCtx.fillText("v (velocity)", px + vx + 10, py + vy);
-      circCtx.fillText("Constant speed, changing direction", 80, 280);
-      
-      angle += speed * 0.02;
-      requestAnimationFrame(drawCircular);
-    }
-    
-    speedRange.oninput = () => {};
-    drawCircular();
-  </script>
+  <script src="/js/pages/notes-9-ph1-html-3e261377ffd1.js"></script>
 
   <!-- Motion Calculator Script -->
-  <script>
-    function solveMotion() {
-      const eq = document.getElementById('eqSelect').value;
-      const u = document.getElementById('calcU').value !== '' ? parseFloat(document.getElementById('calcU').value) : null;
-      const v = document.getElementById('calcV').value !== '' ? parseFloat(document.getElementById('calcV').value) : null;
-      const a = document.getElementById('calcA').value !== '' ? parseFloat(document.getElementById('calcA').value) : null;
-      const t = document.getElementById('calcT').value !== '' ? parseFloat(document.getElementById('calcT').value) : null;
-      const s = document.getElementById('calcS').value !== '' ? parseFloat(document.getElementById('calcS').value) : null;
-      const resultDiv = document.getElementById('calcResult');
-      
-      let result = '';
-      
-      try {
-        if (eq === 'vuat') {
-          if (u !== null && a !== null && t !== null && v === null) {
-            result = `v = ${u} + ${a} × ${t} = <strong>${(u + a * t).toFixed(2)} m/s</strong>`;
-          } else if (v !== null && a !== null && t !== null && u === null) {
-            result = `u = ${v} − ${a} × ${t} = <strong>${(v - a * t).toFixed(2)} m/s</strong>`;
-          } else if (v !== null && u !== null && t !== null && a === null) {
-            result = `a = (${v} − ${u}) / ${t} = <strong>${((v - u) / t).toFixed(2)} m/s²</strong>`;
-          } else if (v !== null && u !== null && a !== null && t === null) {
-            result = `t = (${v} − ${u}) / ${a} = <strong>${((v - u) / a).toFixed(2)} s</strong>`;
-          } else {
-            result = 'Please fill exactly 3 values and leave the unknown empty.';
-          }
-        } else if (eq === 'sut') {
-          if (u !== null && a !== null && t !== null && s === null) {
-            const val = u * t + 0.5 * a * t * t;
-            result = `s = ${u}×${t} + ½×${a}×${t}² = <strong>${val.toFixed(2)} m</strong>`;
-          } else {
-            result = 'For s = ut + ½at², provide u, a, and t. Leave s empty.';
-          }
-        } else if (eq === 'vuas') {
-          if (u !== null && v !== null && a !== null && s === null) {
-            result = `s = (${v}² − ${u}²) / (2×${a}) = <strong>${((v*v - u*u) / (2*a)).toFixed(2)} m</strong>`;
-          } else if (u !== null && a !== null && s !== null && v === null) {
-            const vv = Math.sqrt(u*u + 2*a*s);
-            result = `v = √(${u}² + 2×${a}×${s}) = <strong>${vv.toFixed(2)} m/s</strong>`;
-          } else {
-            result = 'For v² = u² + 2as, provide any 3 of u, v, a, s.';
-          }
-        }
-      } catch(e) {
-        result = 'Error in calculation. Check your inputs.';
-      }
-      
-      resultDiv.innerHTML = result;
-    }
-  </script>
+  <script src="/js/pages/notes-9-ph1-html-5494000dbc3b.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

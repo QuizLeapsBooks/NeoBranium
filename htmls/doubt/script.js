@@ -1129,7 +1129,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p><i class="fa-solid fa-triangle-exclamation"></i>
                        <strong> NeoLens couldn't complete this request right now. Please try again.</strong></p>
                     <p style="font-size:0.88rem; margin-top:8px;">Ensure you have a clear image and try generating the quiz again.</p>
-                    <button class="quiz-retry-btn" onclick="document.getElementById('createQuizBtn').click()">
+                    <button class="quiz-retry-btn" data-action="click-target" data-target="createQuizBtn">
                         <i class="fa-solid fa-rotate-right"></i> Try Again
                     </button>
                 </div>`;

@@ -165,7 +165,7 @@
 
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'">
+      <div class="logo" data-href="../index.html">
         <img src="/online-graduation_16847316.png" alt="NeoBranium Logo">
         <span>NeoBranium</span>
       </div>
@@ -219,10 +219,10 @@
     </div>
 
     <div class="tabs-container">
-      <button class="tab-btn" onclick="openTab('class9')">Class 9</button>
-      <button class="tab-btn active" onclick="openTab('class10')">Class 10</button>
-      <button class="tab-btn" onclick="openTab('class11')">Class 11</button>
-      <button class="tab-btn" onclick="openTab('class12')">Class 12</button>
+      <button class="tab-btn" data-fn="openTab" data-args="[&quot;class9&quot;]">Class 9</button>
+      <button class="tab-btn active" data-fn="openTab" data-args="[&quot;class10&quot;]">Class 10</button>
+      <button class="tab-btn" data-fn="openTab" data-args="[&quot;class11&quot;]">Class 11</button>
+      <button class="tab-btn" data-fn="openTab" data-args="[&quot;class12&quot;]">Class 12</button>
     </div>
 
     <!-- Class 9 Tab -->
@@ -346,23 +346,7 @@
   </main>
 
 
-  <script>
-    function openTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      event.target.classList.add('active');
-    }
-    
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      setTimeout(() => {
-        if (preloader) {
-          preloader.style.opacity = '0';
-          setTimeout(() => preloader.style.display = 'none', 500);
-        }
-      }, 800);
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

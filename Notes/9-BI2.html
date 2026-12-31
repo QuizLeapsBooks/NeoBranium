@@ -123,7 +123,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -327,7 +327,7 @@
         <div style="display:flex; justify-content:space-around; flex-wrap:wrap; gap:1rem;">
             
             <!-- Card 1 -->
-            <div class="flip-card" onclick="this.classList.toggle('flipped')" style="width: 200px; height: 150px; perspective: 1000px; cursor: pointer;">
+            <div class="flip-card" data-toggle-class="flipped" style="width: 200px; height: 150px; perspective: 1000px; cursor: pointer;">
                 <div class="flip-card-inner" style="position:relative; width:100%; height:100%; text-align:center; transition: transform 0.6s; transform-style: preserve-3d;">
                     <div class="flip-card-front" style="position:absolute; width:100%; height:100%; backface-visibility:hidden; background:#e0f2fe; border-radius:12px; display:flex; align-items:center; justify-content:center; border:2px solid #bae6fd; font-weight:bold; color:#0369a1; padding:10px;">
                         What tissue makes up the husk of a coconut?
@@ -339,7 +339,7 @@
             </div>
 
             <!-- Card 2 -->
-            <div class="flip-card" onclick="this.classList.toggle('flipped')" style="width: 200px; height: 150px; perspective: 1000px; cursor: pointer;">
+            <div class="flip-card" data-toggle-class="flipped" style="width: 200px; height: 150px; perspective: 1000px; cursor: pointer;">
                 <div class="flip-card-inner" style="position:relative; width:100%; height:100%; text-align:center; transition: transform 0.6s; transform-style: preserve-3d;">
                     <div class="flip-card-front" style="position:absolute; width:100%; height:100%; backface-visibility:hidden; background:#fef3c7; border-radius:12px; display:flex; align-items:center; justify-content:center; border:2px solid #fde68a; font-weight:bold; color:#b45309; padding:10px;">
                         Which tissue helps grass regrow after grazing?
@@ -351,7 +351,7 @@
             </div>
 
             <!-- Card 3 -->
-            <div class="flip-card" onclick="this.classList.toggle('flipped')" style="width: 200px; height: 150px; perspective: 1000px; cursor: pointer;">
+            <div class="flip-card" data-toggle-class="flipped" style="width: 200px; height: 150px; perspective: 1000px; cursor: pointer;">
                 <div class="flip-card-inner" style="position:relative; width:100%; height:100%; text-align:center; transition: transform 0.6s; transform-style: preserve-3d;">
                     <div class="flip-card-front" style="position:absolute; width:100%; height:100%; backface-visibility:hidden; background:#fce7f3; border-radius:12px; display:flex; align-items:center; justify-content:center; border:2px solid #fbcfe8; font-weight:bold; color:#9d174d; padding:10px;">
                         What makes up the gritty texture of pear fruit?
@@ -539,48 +539,48 @@
         
         <div id="quiz-container">
           <p><strong>Q1. Which tissue has dead cells at maturity?</strong></p>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">A</span> Parenchyma
           </div>
-          <div class="quiz-option" data-correct="true" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="true" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">B</span> Sclerenchyma
           </div>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">C</span> Collenchyma
           </div>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">D</span> Epithelial tissue
           </div>
         </div>
 
         <div id="quiz-container-2" style="margin-top: 1.5rem;">
           <p><strong>Q2. Which muscle tissue is involuntary but shows striations?</strong></p>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">A</span> Skeletal muscle
           </div>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">B</span> Smooth muscle
           </div>
-          <div class="quiz-option" data-correct="true" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="true" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">C</span> Cardiac muscle
           </div>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">D</span> Striated muscle
           </div>
         </div>
 
         <div id="quiz-container-3" style="margin-top: 1.5rem;">
           <p><strong>Q3. Ligament connects:</strong></p>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">A</span> Muscle to bone
           </div>
-          <div class="quiz-option" data-correct="true" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="true" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">B</span> Bone to bone
           </div>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">C</span> Nerve to muscle
           </div>
-          <div class="quiz-option" data-correct="false" onclick="checkAnswer(this)">
+          <div class="quiz-option" data-correct="false" data-fn="checkAnswer" data-args="[&quot;$this&quot;]">
             <span class="option-letter">D</span> Cartilage to bone
           </div>
         </div>
@@ -669,56 +669,11 @@
     </div>
   </footer>
 
-  <script>
-    // Preloader
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-
-    // Quiz Logic
-    let score = 0;
-    let answered = 0;
-
-    function checkAnswer(element) {
-      const parent = element.parentElement;
-      
-      // Prevent multiple clicks on same question
-      if (parent.querySelector('.correct') || parent.querySelector('.wrong')) {
-        return;
-      }
-      
-      const isCorrect = element.dataset.correct === 'true';
-      
-      if (isCorrect) {
-        element.classList.add('correct');
-        score++;
-      } else {
-        element.classList.add('wrong');
-        // Highlight correct answer
-        parent.querySelectorAll('.quiz-option').forEach(opt => {
-          if (opt.dataset.correct === 'true') opt.classList.add('correct');
-        });
-      }
-      
-      answered++;
-      
-      // Show score after all answered
-      if (answered === 3) {
-        const scoreDiv = document.getElementById('quiz-score');
-        document.getElementById('score-display').textContent = score;
-        scoreDiv.style.display = 'block';
-        
-        // Also highlight correct answers in all questions
-        document.querySelectorAll('.quiz-option').forEach(opt => {
-          if (opt.dataset.correct === 'true') opt.classList.add('correct');
-        });
-      }
-    }
-  </script>
+  <script src="/js/pages/notes-9-bi2-html-7fe82bc88f1e.js"></script>
   
   <style>
       .flipped .flip-card-inner { transform: rotateY(180deg); }
   </style>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

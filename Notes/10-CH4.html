@@ -151,7 +151,7 @@
 
     <header class="notes-header">
         <div class="header-container">
-            <div class="logo" onclick="window.location.href='../index.html'">
+            <div class="logo" data-href="../index.html">
                 <img src="/online-graduation_16847316.png" alt="NeoBranium Logo">
                 <span>NeoBranium</span>
             </div>
@@ -399,13 +399,9 @@
         </div>
     </footer>
 
-    <script>
-        window.addEventListener('load', () => {
-            const preloader = document.getElementById('preloader');
-            if (preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-        });
-    </script>
+    <script src="/js/preloader.js"></script>
     <script src="/search.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 
 </html>

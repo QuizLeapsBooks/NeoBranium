@@ -79,7 +79,7 @@
         </ul>
         <a href="https://forms.gle/ZJzVq7LR8rkdw27g6">
             <div class="plus-btn">
-                <button class="btn btn-primary rounded-circle" onclick="openUploadModal()"><i class="bi bi-plus-lg"></i></button>
+                <button class="btn btn-primary rounded-circle" data-fn="openUploadModal"><i class="bi bi-plus-lg"></i></button>
             </div>
         </a>
     </div>
@@ -114,7 +114,7 @@
                     placeholder="Type your message..." 
                     required 
                     class="flex-1 p-3 sm:p-4 bg-gray-800/50 text-white rounded-2xl border border-indigo-500/30 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-300 placeholder-gray-500 hover:bg-gray-800/70"
-                    oninput="document.getElementById('typing-indicator').style.display = this.value ? 'block' : 'none';"
+                    data-typing-target="typing-indicator"
                 >
                 <button 
                     type="submit" 
@@ -534,5 +534,6 @@
             }
         }
     </style>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

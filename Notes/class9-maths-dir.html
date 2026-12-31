@@ -133,7 +133,7 @@
 
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'">
+      <div class="logo" data-href="../index.html">
         <img src="/online-graduation_16847316.png" alt="NeoBranium Logo">
         <span>NeoBranium</span>
       </div>
@@ -285,17 +285,8 @@
     </div>
   </main>
 
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      setTimeout(() => {
-        if (preloader) { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }
-      }, 800);
-    });
-    const menuToggle = document.querySelector('.menu-toggle');
-    const navMenu = document.querySelector('.nav-menu');
-    if (menuToggle) menuToggle.addEventListener('click', () => { navMenu.classList.toggle('active'); menuToggle.setAttribute('aria-expanded', navMenu.classList.contains('active')); });
-  </script>
+  <script src="/js/preloader.js"></script>
   <script src="/search.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

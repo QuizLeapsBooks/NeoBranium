@@ -192,7 +192,7 @@
     const suggestions = getNextSuggestions(rv.correct, rv.total);
     const suggHtml = suggestions.map(s => {
       if (s.action === "change-level") {
-        return '<button class="nb-next-card nb-next-card--btn" onclick="document.getElementById(\'levelSelect\')?.scrollIntoView({behavior:\'smooth\'})">' +
+        return '<button class="nb-next-card nb-next-card--btn" data-action="scroll-to" data-target="levelSelect">' +
           '<i class="bi ' + esc(s.icon) + '" style="color:' + esc(s.color) + '"></i>' +
           '<div><strong>' + esc(s.label) + '</strong><p>' + esc(s.desc) + '</p></div></button>';
       }

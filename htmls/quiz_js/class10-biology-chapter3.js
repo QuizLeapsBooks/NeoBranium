@@ -473,7 +473,7 @@ function checkAnswers(level) {
         <h3>Your Score: ${score}/${totalQuestions}</h3>
         <p>Percentage: ${percentage}%</p>
         <p>${feedback}</p>
-        <button class="btn btn-secondary mt-3" onclick="location.reload()">Try Again 🔄</button>
+        <button class="btn btn-secondary mt-3" data-action="reload">Try Again 🔄</button>
       </div>
     `;
         resultDiv.className = "result animate__animated animate__bounceIn";

@@ -148,32 +148,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
   <script type="module" src="/js/auth.js"></script>
   <script src="/js/card_func.js"></script>
-  <script>
-
-    // Toggle the existing sidebar on mobile.
-    const sidebarToggle = document.getElementById('contactSidebarToggle');
-    const sidebar = document.getElementById('contactSidebar');
-    const sidebarBackdrop = document.getElementById('contactSidebarBackdrop');
-    const closeSidebar = () => {
-      sidebar.classList.remove('active');
-      sidebarBackdrop.hidden = true;
-      sidebarToggle.setAttribute('aria-expanded', 'false');
-    };
-    sidebarToggle.addEventListener('click', () => {
-      const isOpen = sidebar.classList.toggle('active');
-      sidebarBackdrop.hidden = !isOpen;
-      sidebarToggle.setAttribute('aria-expanded', String(isOpen));
-      if (isOpen) sidebar.querySelector('a')?.focus();
-    });
-    sidebarBackdrop.addEventListener('click', closeSidebar);
-    sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeSidebar));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && sidebar.classList.contains('active')) {
-        closeSidebar();
-        sidebarToggle.focus();
-      }
-    });
-  </script>
+  <script src="/js/pages/htmls-contactus-html-9f8ff9369839.js"></script>
   <script src="/js/dark_mode.js"></script>
 </body>
 

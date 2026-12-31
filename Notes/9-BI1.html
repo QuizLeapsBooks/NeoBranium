@@ -101,7 +101,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -344,18 +344,18 @@
         <div style="display:flex; justify-content:center; gap: 2rem; align-items:center; flex-wrap:wrap;">
             <div style="position:relative; width: 250px; height: 250px; background:#e0f2fe; border: 4px solid #3b82f6; border-radius: 50%; box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.3);">
                 <!-- Nucleus -->
-                <div class="organelle" onmouseover="showInfo('Nucleus: The brain of the cell. Contains DNA. Controls all cell activities.')" style="position:absolute; top:80px; left:90px; width:60px; height:60px; background:#8b5cf6; border-radius:50%; cursor:pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Nucleus: The brain of the cell. Contains DNA. Controls all cell activities.&quot;]" style="position:absolute; top:80px; left:90px; width:60px; height:60px; background:#8b5cf6; border-radius:50%; cursor:pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);"></div>
                 <!-- Mitochondria -->
-                <div class="organelle" onmouseover="showInfo('Mitochondria: Powerhouse of the cell. Produces ATP (energy currency).')" style="position:absolute; top:40px; left:50px; width:40px; height:20px; background:#ef4444; border-radius:10px; cursor:pointer; transform: rotate(45deg);"></div>
-                <div class="organelle" onmouseover="showInfo('Mitochondria: Powerhouse of the cell. Produces ATP (energy currency).')" style="position:absolute; top:170px; left:160px; width:40px; height:20px; background:#ef4444; border-radius:10px; cursor:pointer; transform: rotate(-30deg);"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Mitochondria: Powerhouse of the cell. Produces ATP (energy currency).&quot;]" style="position:absolute; top:40px; left:50px; width:40px; height:20px; background:#ef4444; border-radius:10px; cursor:pointer; transform: rotate(45deg);"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Mitochondria: Powerhouse of the cell. Produces ATP (energy currency).&quot;]" style="position:absolute; top:170px; left:160px; width:40px; height:20px; background:#ef4444; border-radius:10px; cursor:pointer; transform: rotate(-30deg);"></div>
                 <!-- Lysosome -->
-                <div class="organelle" onmouseover="showInfo('Lysosome: Suicide bag. Contains digestive enzymes to break down waste.')" style="position:absolute; top:150px; left:40px; width:25px; height:25px; background:#10b981; border-radius:50%; cursor:pointer;"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Lysosome: Suicide bag. Contains digestive enzymes to break down waste.&quot;]" style="position:absolute; top:150px; left:40px; width:25px; height:25px; background:#10b981; border-radius:50%; cursor:pointer;"></div>
                 <!-- Golgi -->
-                <div class="organelle" onmouseover="showInfo('Golgi Apparatus: Packaging and dispatching unit. Modifies and sorts proteins.')" style="position:absolute; top:70px; left:170px; width:30px; height:40px; background:#f59e0b; border-radius:8px; cursor:pointer;"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Golgi Apparatus: Packaging and dispatching unit. Modifies and sorts proteins.&quot;]" style="position:absolute; top:70px; left:170px; width:30px; height:40px; background:#f59e0b; border-radius:8px; cursor:pointer;"></div>
                 <!-- Ribosome -->
-                <div class="organelle" onmouseover="showInfo('Ribosome: Protein factory. Synthesizes proteins.')" style="position:absolute; top:180px; left:80px; width:12px; height:12px; background:#ec4899; border-radius:50%; cursor:pointer;"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Ribosome: Protein factory. Synthesizes proteins.&quot;]" style="position:absolute; top:180px; left:80px; width:12px; height:12px; background:#ec4899; border-radius:50%; cursor:pointer;"></div>
                 <!-- Vacuole -->
-                <div class="organelle" onmouseover="showInfo('Vacuole: Storage organelle. Stores water, nutrients, and waste.')" style="position:absolute; top:30px; left:130px; width:35px; height:35px; background:#06b6d4; border-radius:50%; cursor:pointer;"></div>
+                <div class="organelle" data-hover-fn="showInfo" data-hover-args="[&quot;Vacuole: Storage organelle. Stores water, nutrients, and waste.&quot;]" style="position:absolute; top:30px; left:130px; width:35px; height:35px; background:#06b6d4; border-radius:50%; cursor:pointer;"></div>
             </div>
             <div style="background:#fff; border:2px dashed #cbd5e1; padding: 1.5rem; border-radius: 12px; max-width: 250px; min-height: 120px;">
                 <h4 style="margin-top:0; color:#334155;">Organelle Info</h4>
@@ -456,19 +456,9 @@
     </div>
   </footer>
   
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
   
-  <script>
-    function showInfo(text) {
-        document.getElementById('orgInfo').innerText = text;
-        document.getElementById('orgInfo').style.color = '#0f172a';
-        document.getElementById('orgInfo').style.fontWeight = '500';
-    }
-  </script>
+  <script src="/js/pages/notes-9-bi1-html-cdda59e7bf50.js"></script>
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>

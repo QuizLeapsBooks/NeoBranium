@@ -97,7 +97,7 @@
   <div id="preloader"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo" class="preloader-logo" /><div class="loader"></div></div>
   <header>
     <div class="header-container">
-      <div class="logo" onclick="window.location.href='../index.html'"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
+      <div class="logo" data-href="../index.html"><img src="/online-graduation_16847316.png" alt="NeoBranium Logo"><span>NeoBranium</span></div>
       <div class="header-search"><i class="fas fa-search"></i><input type="text" id="globalSearchInput" placeholder="Search notes..." autocomplete="off"></div>
       <nav class="nav-menu">
         <a href="../index.html">Home</a>
@@ -451,29 +451,10 @@
     </div>
   </footer>
 
-  <script>
-    window.addEventListener('load', () => {
-      const preloader = document.getElementById('preloader');
-      if(preloader) { setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => preloader.style.display = 'none', 500); }, 800); }
-    });
-  </script>
+  <script src="/js/preloader.js"></script>
 
-  <script>
-    function calcMole() {
-      let M = parseFloat(document.getElementById('substSelect').value);
-      let m = parseFloat(document.getElementById('massRange').value);
-      document.getElementById('massVal').innerText = m;
+  <script src="/js/pages/notes-9-ch3-html-83b866618331.js"></script>
 
-      let moles = (m / M);
-      document.getElementById('moleCalc').innerText = moles.toFixed(2);
-
-      let particles = moles * 6.022;
-      document.getElementById('partCalc').innerText = particles.toFixed(3) + " × 10²³";
-    }
-    document.getElementById('substSelect').onchange = calcMole;
-    document.getElementById('massRange').oninput = calcMole;
-    calcMole();
-  </script>
-
+  <script src="/js/csp-events.js"></script>
 </body>
 </html>
