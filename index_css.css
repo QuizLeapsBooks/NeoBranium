@@ -393,6 +393,108 @@ header {
   box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
 }
 
+/* From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/breezy-zebra-94
+   MIT License, Copyright (c) dexter-st */
+.hero-liquid-cta {
+  --hero-liquid-radius: 32px;
+  --hero-liquid-wrapper-border: #fff;
+  --hero-liquid-btn-bg: #f00;
+  --hero-liquid-btn-text: #000;
+  --hero-liquid-btn-text-shadow: #fff;
+  --hero-liquid-btn-inset-shadow: #558;
+  --hero-liquid-layer-a: #fff;
+  --hero-liquid-layer-b: #00f;
+  --hero-liquid-overlay-text: #000;
+  --hero-liquid-overlay-glow: #fff;
+  --hero-liquid-overlay-shadow: #0004;
+  --hero-liquid-overlay-highlight: #fff5;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  padding: 0;
+  border: 2px solid var(--hero-liquid-wrapper-border);
+  border-radius: var(--hero-liquid-radius);
+  font-family: Inter, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  filter: saturate(.65) brightness(1.8);
+}
+.hero-liquid-cta:hover { background: transparent; transform: none; box-shadow: none; }
+.hero-liquid-button,
+.hero-liquid-overlay {
+  padding: 12px 36px;
+  border-radius: var(--hero-liquid-radius);
+  font: inherit;
+  letter-spacing: .08rem;
+  white-space: nowrap;
+}
+.hero-liquid-button {
+  position: relative;
+  z-index: 0;
+  color: var(--hero-liquid-btn-text);
+  background: var(--hero-liquid-btn-bg);
+  box-shadow: inset 0 0 10px 9px var(--hero-liquid-btn-inset-shadow);
+  text-shadow: 0 1px 3px var(--hero-liquid-btn-text-shadow);
+  mix-blend-mode: color-dodge;
+  transition: color .3s ease, text-shadow .3s ease;
+}
+.hero-liquid-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-size: 200% 200%;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+.hero-liquid-layer {
+  position: absolute;
+  z-index: -1;
+  left: -160px;
+  width: 500%;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse at 65% 180%, var(--hero-liquid-layer-a), var(--hero-liquid-layer-b), var(--hero-liquid-layer-a), var(--hero-liquid-layer-b), var(--hero-liquid-layer-a), var(--hero-liquid-layer-b), var(--hero-liquid-layer-a), var(--hero-liquid-layer-b), var(--hero-liquid-layer-a), var(--hero-liquid-layer-b), var(--hero-liquid-layer-a));
+  mix-blend-mode: difference;
+  animation: hero-liquid-rotate var(--liquid-duration, 8s) linear var(--liquid-delay, 0s) infinite;
+  pointer-events: none;
+}
+.hero-liquid-layer:last-of-type { mix-blend-mode: color-dodge; }
+@keyframes hero-liquid-rotate { to { transform: rotate(360deg); } }
+.hero-liquid-overlay {
+  position: absolute;
+  z-index: 2;
+  color: var(--hero-liquid-overlay-text);
+  text-shadow: 0 0 4px var(--hero-liquid-overlay-glow);
+  box-shadow: inset 0 -4px 4px 0 var(--hero-liquid-overlay-shadow), inset 0 4px 4px 0 var(--hero-liquid-overlay-highlight);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: hero-liquid-opacity-pulse 5s ease infinite;
+  transition: transform .3s ease;
+}
+.hero-liquid-cta:hover .hero-liquid-overlay { transform: scale(1.1); }
+.hero-liquid-cta:active .hero-liquid-overlay { transform: scale(.95); }
+.hero-liquid-light {
+  position: absolute;
+  z-index: 1;
+  width: 80%;
+  height: 1.9rem;
+  border-radius: 50px;
+  background: #fff5;
+  filter: blur(5px);
+  animation: hero-liquid-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hero-liquid-pulse { 50% { opacity: .1; } }
+@keyframes hero-liquid-opacity-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-liquid-layer, .hero-liquid-light, .hero-liquid-overlay { animation: none; }
+  .hero-liquid-overlay, .hero-liquid-button { transition: none; }
+}
+
 .btn-secondary {
   background: transparent;
   border: 2px solid var(--primary);
