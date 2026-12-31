@@ -288,8 +288,8 @@ service cloud.firestore {
         && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 1000))
         && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 32))
         && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 320))
-        && (!('photoURL' in request.resource.data) || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2048))
-        && (!('profilePhotoUrl' in request.resource.data) || (request.resource.data.profilePhotoUrl is string && request.resource.data.profilePhotoUrl.size() <= 2048))
+        && (!('photoURL' in request.resource.data) || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2048 && (request.resource.data.photoURL == '' || request.resource.data.photoURL.matches('^https://.*'))))
+        && (!('profilePhotoUrl' in request.resource.data) || (request.resource.data.profilePhotoUrl is string && request.resource.data.profilePhotoUrl.size() <= 2048 && (request.resource.data.profilePhotoUrl == '' || request.resource.data.profilePhotoUrl.matches('^https://.*'))))
         && (!('notificationPref' in request.resource.data) || request.resource.data.notificationPref in ['all', 'important', 'none'])
         && (!('messagePrivacy' in request.resource.data) || request.resource.data.messagePrivacy in ['everyone', 'learning_only', 'none'])
         && (!('readReceipts' in request.resource.data) || request.resource.data.readReceipts is bool)
@@ -867,6 +867,7 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 100
         && request.resource.data.profilePhotoUrl is string
         && request.resource.data.profilePhotoUrl.size() <= 2048
+        && (request.resource.data.profilePhotoUrl == '' || request.resource.data.profilePhotoUrl.matches('^https://.*'))
         && request.resource.data.thoughtOfTheDay is string
         && request.resource.data.thoughtOfTheDay.size() <= 280
         && request.resource.data.createdAt is timestamp

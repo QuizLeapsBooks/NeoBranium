@@ -28,7 +28,11 @@ export function getPaperIpHash(req) {
   } else {
     rawIp = '127.0.0.1';
   }
-  const secret = process.env.IP_QUOTA_HMAC_KEY || process.env.SESSION_SECRET || 'neobranium_guest';
+  const isTestEnv = process.env.NODE_ENV === 'test' || process.argv.some(arg => arg.includes('--test') || arg.endsWith('.test.js'));
+  const secret = process.env.IP_QUOTA_HMAC_KEY || process.env.SESSION_SECRET || (isTestEnv ? 'neobranium_test_only_paper_hmac_key' : null);
+  if (!secret) {
+    throw new Error('Server misconfiguration: IP_QUOTA_HMAC_KEY or SESSION_SECRET must be set.');
+  }
   return crypto.createHmac('sha256', secret).update(rawIp).digest('hex').slice(0, 32);
 }
 

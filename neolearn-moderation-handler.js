@@ -25,94 +25,179 @@ export function createNeoLearnModerationHandlers({
     admin,
     invalidateFeedCache
 }) {
-    async function authenticate(req, res) {
+    async function authenticate(req, res, options = undefined) {
         try {
-            const decodedToken = await verifyAuthToken(req);
+            const decodedToken = await verifyAuthToken(req, options);
             if (!validUserId(decodedToken?.uid)) throw new Error('Unauthorized');
             return decodedToken.uid;
         } catch (error) {
             const unavailable = error.message?.startsWith('Service Unavailable');
+            const revoked = error.code === 'auth/id-token-revoked' || error.message?.includes('revoked');
             res.status(unavailable ? 503 : 401).json({
                 success: false,
-                error: unavailable ? 'Authentication service is unavailable.' : 'Please sign in to continue.'
+                error: unavailable
+                    ? 'Authentication service is unavailable.'
+                    : revoked
+                        ? 'Session has been revoked. Please sign in again.'
+                        : 'Please sign in to continue.'
             });
             return null;
         }
     }
 
     async function deleteProfile(req, res) {
-        const userId = await authenticate(req, res);
+        const userId = await authenticate(req, res, { checkRevoked: true });
         if (!userId) return;
         if (!db || !rtdb) return res.status(503).json({ success: false, error: 'NeoLearn data is unavailable.' });
 
+        const POST_BATCH_SIZE = 50;
+        const RTDB_PAGE_SIZE = 100;
+
+        async function paginateRtdbChildren(refPath, onPage) {
+            const baseRef = rtdb.ref(refPath);
+            if (typeof baseRef.orderByKey === 'function') {
+                let lastKey = null;
+                while (true) {
+                    let query = baseRef.orderByKey();
+                    if (lastKey !== null) {
+                        query = typeof query.startAfter === 'function'
+                            ? query.startAfter(lastKey)
+                            : query.startAt(lastKey);
+                    }
+                    const snap = await query.limitToFirst(RTDB_PAGE_SIZE).get();
+                    const entries = Object.entries(snap?.val?.() || {});
+                    const filtered = lastKey !== null && typeof baseRef.orderByKey().startAfter !== 'function'
+                        ? entries.filter(([k]) => k !== lastKey)
+                        : entries;
+                    if (filtered.length === 0) break;
+                    lastKey = filtered[filtered.length - 1][0];
+                    await onPage(filtered);
+                    if (entries.length < RTDB_PAGE_SIZE) break;
+                }
+                return;
+            }
+            const snap = await baseRef.get();
+            const val = snap?.val?.() || null;
+            if (val && typeof val === 'object') {
+                await onPage(Object.entries(val));
+            }
+        }
+
         try {
-            const [allPosts, outgoingRelationships, incomingRelationships, outgoingBlocks, incomingBlocks] = await Promise.all([
-                db.collection('neolearn_posts').get(),
+            const ownedPostIds = new Set();
+
+            // 1. Paginated, UID-scoped deletion of owned posts and their Cloudinary assets
+            while (true) {
+                const postQuery = db.collection('neolearn_posts').where('userId', '==', userId);
+                const postSnap = typeof postQuery.limit === 'function'
+                    ? await postQuery.limit(POST_BATCH_SIZE).get()
+                    : await postQuery.get();
+                const batchPosts = (postSnap?.docs || []).filter((post) => post.data()?.userId === userId && !ownedPostIds.has(post.id));
+                if (batchPosts.length === 0) break;
+
+                const assets = batchPosts.map((post) => post.data()?.cloudinaryPublicId).filter(Boolean);
+                if (assets.length && (!isCloudinaryConfigured?.() || !cloudinary?.uploader?.destroy)) {
+                    return res.status(503).json({ success: false, error: 'Image storage is unavailable; profile removal can be retried later.' });
+                }
+
+                for (const post of batchPosts) {
+                    ownedPostIds.add(post.id);
+                    const publicId = post.data()?.cloudinaryPublicId;
+                    if (publicId) {
+                        await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true });
+                    }
+                    await rtdb.ref('neolearn_realtime').update({
+                        [`post_likes/${post.id}`]: null,
+                        [`post_comments/${post.id}`]: null
+                    });
+                    await post.ref.delete();
+                }
+
+                if (batchPosts.length < POST_BATCH_SIZE) break;
+            }
+
+            // 2. Paginated cleanup of likes and comments on other users' posts
+            const likesRef = rtdb.ref('neolearn_realtime/post_likes');
+            if (typeof likesRef.orderByKey === 'function') {
+                await paginateRtdbChildren('neolearn_realtime/post_likes', async (entries) => {
+                    const updates = {};
+                    for (const [postId, likes] of entries) {
+                        if (ownedPostIds.has(postId)) updates[`post_likes/${postId}`] = null;
+                        else if (likes?.[userId]) updates[`post_likes/${postId}/${userId}`] = null;
+                    }
+                    if (Object.keys(updates).length) {
+                        await rtdb.ref('neolearn_realtime').update(updates);
+                    }
+                });
+                await paginateRtdbChildren('neolearn_realtime/post_comments', async (entries) => {
+                    const updates = {};
+                    for (const [postId, comments] of entries) {
+                        if (ownedPostIds.has(postId)) {
+                            updates[`post_comments/${postId}`] = null;
+                            continue;
+                        }
+                        for (const [commentId, comment] of Object.entries(comments || {})) {
+                            if (comment?.userId === userId) updates[`post_comments/${postId}/${commentId}`] = null;
+                        }
+                    }
+                    if (Object.keys(updates).length) {
+                        await rtdb.ref('neolearn_realtime').update(updates);
+                    }
+                });
+            } else {
+                const realtimeSnapshot = await rtdb.ref('neolearn_realtime').get();
+                const realtimeData = realtimeSnapshot.val() || {};
+                const realtimeUpdates = {};
+                for (const [postId, likes] of Object.entries(realtimeData.post_likes || {})) {
+                    if (ownedPostIds.has(postId)) realtimeUpdates[`post_likes/${postId}`] = null;
+                    else if (likes?.[userId]) realtimeUpdates[`post_likes/${postId}/${userId}`] = null;
+                }
+                for (const [postId, comments] of Object.entries(realtimeData.post_comments || {})) {
+                    if (ownedPostIds.has(postId)) {
+                        realtimeUpdates[`post_comments/${postId}`] = null;
+                        continue;
+                    }
+                    for (const [commentId, comment] of Object.entries(comments || {})) {
+                        if (comment?.userId === userId) realtimeUpdates[`post_comments/${postId}/${commentId}`] = null;
+                    }
+                }
+                if (Object.keys(realtimeUpdates).length) {
+                    await rtdb.ref('neolearn_realtime').update(realtimeUpdates);
+                }
+            }
+
+            // 3. Direct removal of own notifications, plus paginated cleanup of actor notifications
+            await rtdb.ref(`neolearn_notifications/${userId}`).remove();
+            await paginateRtdbChildren('neolearn_notifications', async (entries) => {
+                for (const [recipientId, items] of entries) {
+                    if (recipientId === userId) continue;
+                    const updates = Object.fromEntries(Object.entries(items || {})
+                        .filter(([, item]) => item?.actorUserId === userId || item?.postOwnerUserId === userId || ownedPostIds.has(item?.postId))
+                        .map(([notificationId]) => [notificationId, null]));
+                    if (Object.keys(updates).length) {
+                        await rtdb.ref(`neolearn_notifications/${recipientId}`).update(updates);
+                    }
+                }
+            });
+
+            // 4. Direct removal of own DM root, plus paginated cleanup of peer-keyed DMs (peerId < userId)
+            await rtdb.ref(`neolearn_direct_messages/${userId}`).remove();
+            await paginateRtdbChildren('neolearn_direct_messages', async (entries) => {
+                for (const [firstUserId, peers] of entries) {
+                    if (firstUserId === userId || firstUserId > userId) continue;
+                    if (peers && Object.hasOwn(peers, userId)) {
+                        await rtdb.ref(`neolearn_direct_messages/${firstUserId}/${userId}`).remove();
+                    }
+                }
+            });
+
+            // 5. UID-scoped relationship and block cleanup
+            const [outgoingRelationships, incomingRelationships, outgoingBlocks, incomingBlocks] = await Promise.all([
                 db.collection('neolearn_learning').where('learnerUserId', '==', userId).get(),
                 db.collection('neolearn_learning').where('targetUserId', '==', userId).get(),
                 db.collection('neolearn_blocks').where('blockerId', '==', userId).get(),
                 db.collection('neolearn_blocks').where('blockedUserId', '==', userId).get()
             ]);
-            const ownedPosts = allPosts.docs.filter((post) => post.data()?.userId === userId);
-            const assets = ownedPosts.map((post) => post.data()?.cloudinaryPublicId).filter(Boolean);
-            if (assets.length && (!isCloudinaryConfigured?.() || !cloudinary?.uploader?.destroy)) {
-                return res.status(503).json({ success: false, error: 'Image storage is unavailable; profile removal can be retried later.' });
-            }
-
-            for (const post of ownedPosts) {
-                const publicId = post.data()?.cloudinaryPublicId;
-                if (publicId) {
-                    await cloudinary.uploader.destroy(publicId, { resource_type: 'image', invalidate: true });
-                }
-            }
-
-            const realtimeSnapshot = await rtdb.ref('neolearn_realtime').get();
-            const realtimeData = realtimeSnapshot.val() || {};
-            const realtimeUpdates = {};
-            const ownedPostIds = new Set(ownedPosts.map((post) => post.id));
-            for (const [postId, likes] of Object.entries(realtimeData.post_likes || {})) {
-                if (ownedPostIds.has(postId)) realtimeUpdates[`post_likes/${postId}`] = null;
-                else if (likes?.[userId]) realtimeUpdates[`post_likes/${postId}/${userId}`] = null;
-            }
-            for (const [postId, comments] of Object.entries(realtimeData.post_comments || {})) {
-                if (ownedPostIds.has(postId)) {
-                    realtimeUpdates[`post_comments/${postId}`] = null;
-                    continue;
-                }
-                for (const [commentId, comment] of Object.entries(comments || {})) {
-                    if (comment?.userId === userId) realtimeUpdates[`post_comments/${postId}/${commentId}`] = null;
-                }
-            }
-            if (Object.keys(realtimeUpdates).length) {
-                await rtdb.ref('neolearn_realtime').update(realtimeUpdates);
-            }
-
-            const notificationsSnapshot = await rtdb.ref('neolearn_notifications').get();
-            const notifications = notificationsSnapshot.val() || {};
-            for (const [recipientId, items] of Object.entries(notifications)) {
-                if (recipientId === userId) {
-                    await rtdb.ref(`neolearn_notifications/${recipientId}`).remove();
-                    continue;
-                }
-                const updates = Object.fromEntries(Object.entries(items || {})
-                    .filter(([, item]) => item?.actorUserId === userId || item?.postOwnerUserId === userId || ownedPostIds.has(item?.postId))
-                    .map(([notificationId]) => [notificationId, null]));
-                if (Object.keys(updates).length) {
-                    await rtdb.ref(`neolearn_notifications/${recipientId}`).update(updates);
-                }
-            }
-
-            const conversationsSnapshot = await rtdb.ref('neolearn_direct_messages').get();
-            const conversations = conversationsSnapshot.val() || {};
-            for (const [firstUserId, peers] of Object.entries(conversations)) {
-                if (firstUserId === userId) {
-                    await rtdb.ref(`neolearn_direct_messages/${firstUserId}`).remove();
-                    continue;
-                }
-                if (peers && Object.hasOwn(peers, userId)) {
-                    await rtdb.ref(`neolearn_direct_messages/${firstUserId}/${userId}`).remove();
-                }
-            }
 
             const relationships = new Map([...outgoingRelationships.docs, ...incomingRelationships.docs].map((relationship) => [relationship.id, relationship]));
             for (const relationship of relationships.values()) {
@@ -121,7 +206,6 @@ export function createNeoLearnModerationHandlers({
             }
             const blocks = new Map([...outgoingBlocks.docs, ...incomingBlocks.docs].map((block) => [block.id, block]));
             for (const block of blocks.values()) await block.ref.delete();
-            for (const post of ownedPosts) await post.ref.delete();
 
             const userRef = db.collection('users').doc(userId);
             if (admin?.firestore?.FieldValue?.delete) {
@@ -132,6 +216,9 @@ export function createNeoLearnModerationHandlers({
                 }, { merge: true });
             }
             await db.collection('neolearn_profiles').doc(userId).delete();
+            if (typeof invalidateFeedCache === 'function') {
+                invalidateFeedCache();
+            }
             return res.json({ success: true, message: 'NeoLearn profile and related data were removed.' });
         } catch (error) {
             console.error('NeoLearn profile removal failed:', error.message);

@@ -99,7 +99,7 @@ export async function checkAndTrackUsageByUID(uid, category = 'chat', dailyLimit
  * @param {import('express').Request} req
  * @returns {Promise<admin.auth.DecodedIdToken>}
  */
-export async function verifyAuthToken(req) {
+export async function verifyAuthToken(req, { checkRevoked = false } = {}) {
   const authHeader = req.headers?.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     throw new Error('Unauthorized: Missing or invalid Authorization header');
@@ -111,7 +111,7 @@ export async function verifyAuthToken(req) {
   if (!admin.apps.length) {
     throw new Error('Service Unavailable: Firebase Admin is not initialized');
   }
-  return await admin.auth().verifyIdToken(token);
+  return await admin.auth().verifyIdToken(token, checkRevoked);
 }
 
 /**

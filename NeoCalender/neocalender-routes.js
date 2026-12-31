@@ -18,6 +18,22 @@ import { recordLearningActivity } from '../services/learningActivityService.js';
 
 export const neocalenderRouter = express.Router();
 
+const SAFE_CLIENT_ERROR_PATTERNS = [
+  /is required\.?$/i,
+  /are required\.?$/i,
+  /not found\.?$/i,
+  /^Cannot delete default list$/i,
+  /^Invalid /i
+];
+
+function safeClientErrorMessage(err, fallback = 'Invalid request parameters.') {
+  const msg = typeof err?.message === 'string' ? err.message.trim() : '';
+  if (msg && msg.length <= 140 && SAFE_CLIENT_ERROR_PATTERNS.some((pattern) => pattern.test(msg))) {
+    return msg;
+  }
+  return fallback;
+}
+
 const neocalenderAiLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 30,
@@ -64,7 +80,7 @@ neocalenderRouter.get('/tasks', async (req, res) => {
     res.json({ success: true, tasks });
   } catch (err) {
     console.error('[NeoCalender] getTasks error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -75,7 +91,7 @@ neocalenderRouter.post('/tasks', async (req, res) => {
     res.status(201).json({ success: true, task });
   } catch (err) {
     console.error('[NeoCalender] createTask error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -87,7 +103,7 @@ neocalenderRouter.get('/tasks/:taskId', async (req, res) => {
     res.json({ success: true, task });
   } catch (err) {
     console.error('[NeoCalender] getTask error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -98,7 +114,7 @@ neocalenderRouter.put('/tasks/:taskId', async (req, res) => {
     res.json({ success: true, task });
   } catch (err) {
     console.error('[NeoCalender] updateTask error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -109,7 +125,7 @@ neocalenderRouter.delete('/tasks/:taskId', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteTask error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -120,7 +136,7 @@ neocalenderRouter.post('/tasks/:taskId/toggle', async (req, res) => {
     res.json({ success: true, task });
   } catch (err) {
     console.error('[NeoCalender] toggleTask error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -133,7 +149,7 @@ neocalenderRouter.get('/lists', async (req, res) => {
     res.json({ success: true, lists });
   } catch (err) {
     console.error('[NeoCalender] getLists error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -144,7 +160,7 @@ neocalenderRouter.post('/lists', async (req, res) => {
     res.status(201).json({ success: true, list });
   } catch (err) {
     console.error('[NeoCalender] createList error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -155,7 +171,7 @@ neocalenderRouter.put('/lists/:listId', async (req, res) => {
     res.json({ success: true, list });
   } catch (err) {
     console.error('[NeoCalender] updateList error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -166,7 +182,7 @@ neocalenderRouter.delete('/lists/:listId', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteList error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -179,7 +195,7 @@ neocalenderRouter.get('/settings', async (req, res) => {
     res.json({ success: true, settings });
   } catch (err) {
     console.error('[NeoCalender] getSettings error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -190,7 +206,7 @@ neocalenderRouter.put('/settings', async (req, res) => {
     res.json({ success: true, settings });
   } catch (err) {
     console.error('[NeoCalender] updateSettings error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -203,7 +219,7 @@ neocalenderRouter.get('/stats', async (req, res) => {
     res.json({ success: true, stats });
   } catch (err) {
     console.error('[NeoCalender] getStats error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -215,7 +231,7 @@ neocalenderRouter.get('/schedule', async (req, res) => {
     res.json({ success: true, schedule });
   } catch (err) {
     console.error('[NeoCalender] getSchedule error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -227,7 +243,7 @@ neocalenderRouter.post('/reschedule-incomplete', async (req, res) => {
     res.json({ success: true, ...result });
   } catch (err) {
     console.error('[NeoCalender] rescheduleIncomplete error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -240,7 +256,7 @@ neocalenderRouter.get('/habits', async (req, res) => {
     res.json({ success: true, habits });
   } catch (err) {
     console.error('[NeoCalender] getHabits error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -251,7 +267,7 @@ neocalenderRouter.get('/habits/stats', async (req, res) => {
     res.json({ success: true, stats });
   } catch (err) {
     console.error('[NeoCalender] getHabitStats error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -262,7 +278,7 @@ neocalenderRouter.post('/habits', async (req, res) => {
     res.status(201).json({ success: true, habit });
   } catch (err) {
     console.error('[NeoCalender] createHabit error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -273,7 +289,7 @@ neocalenderRouter.put('/habits/:id', async (req, res) => {
     res.json({ success: true, habit });
   } catch (err) {
     console.error('[NeoCalender] updateHabit error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -284,7 +300,7 @@ neocalenderRouter.post('/habits/:id/toggle', async (req, res) => {
     res.json({ success: true, ...result });
   } catch (err) {
     console.error('[NeoCalender] toggleHabit error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -295,7 +311,7 @@ neocalenderRouter.delete('/habits/:id', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteHabit error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -308,7 +324,7 @@ neocalenderRouter.get('/routines', async (req, res) => {
     res.json({ success: true, routines });
   } catch (err) {
     console.error('[NeoCalender] getRoutines error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -319,7 +335,7 @@ neocalenderRouter.post('/routines', async (req, res) => {
     res.status(201).json({ success: true, routine });
   } catch (err) {
     console.error('[NeoCalender] createRoutine error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -330,7 +346,7 @@ neocalenderRouter.put('/routines/:id', async (req, res) => {
     res.json({ success: true, routine });
   } catch (err) {
     console.error('[NeoCalender] updateRoutine error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -341,7 +357,7 @@ neocalenderRouter.delete('/routines/:id', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteRoutine error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -352,7 +368,7 @@ neocalenderRouter.post('/routines/:id/convert-to-tasks', async (req, res) => {
     res.json({ success: true, ...result });
   } catch (err) {
     console.error('[NeoCalender] convertRoutineToTasks error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -365,7 +381,7 @@ neocalenderRouter.get('/goals', async (req, res) => {
     res.json({ success: true, goals });
   } catch (err) {
     console.error('[NeoCalender] getGoals error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -378,7 +394,7 @@ neocalenderRouter.get('/goals/:id', async (req, res) => {
     res.json({ success: true, goal, milestones });
   } catch (err) {
     console.error('[NeoCalender] getGoal error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -389,7 +405,7 @@ neocalenderRouter.post('/goals', async (req, res) => {
     res.status(201).json({ success: true, goal });
   } catch (err) {
     console.error('[NeoCalender] createGoal error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -419,7 +435,7 @@ neocalenderRouter.put('/goals/:id', async (req, res) => {
     res.json({ success: true, goal });
   } catch (err) {
     console.error('[NeoCalender] updateGoal error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -430,7 +446,7 @@ neocalenderRouter.delete('/goals/:id', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteGoal error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -441,7 +457,7 @@ neocalenderRouter.get('/goals/:id/milestones', async (req, res) => {
     res.json({ success: true, milestones });
   } catch (err) {
     console.error('[NeoCalender] getMilestones error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -452,7 +468,7 @@ neocalenderRouter.post('/milestones', async (req, res) => {
     res.status(201).json({ success: true, milestone });
   } catch (err) {
     console.error('[NeoCalender] createMilestone error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -463,7 +479,7 @@ neocalenderRouter.put('/milestones/:id', async (req, res) => {
     res.json({ success: true, milestone });
   } catch (err) {
     console.error('[NeoCalender] updateMilestone error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -474,7 +490,7 @@ neocalenderRouter.delete('/milestones/:id', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteMilestone error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -488,7 +504,7 @@ neocalenderRouter.get('/focus/sessions', async (req, res) => {
     res.json({ success: true, sessions });
   } catch (err) {
     console.error('[NeoCalender] getFocusSessions error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -499,7 +515,7 @@ neocalenderRouter.get('/focus/stats', async (req, res) => {
     res.json({ success: true, stats });
   } catch (err) {
     console.error('[NeoCalender] getFocusStats error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -510,7 +526,7 @@ neocalenderRouter.post('/focus/start', async (req, res) => {
     res.status(201).json({ success: true, session });
   } catch (err) {
     console.error('[NeoCalender] startFocus error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -542,7 +558,7 @@ neocalenderRouter.post('/focus/complete/:id', async (req, res) => {
     res.json({ success: true, session });
   } catch (err) {
     console.error('[NeoCalender] completeFocus error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -555,7 +571,7 @@ neocalenderRouter.get('/time-blocks', async (req, res) => {
     res.json({ success: true, blocks });
   } catch (err) {
     console.error('[NeoCalender] getTimeBlocks error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -566,7 +582,7 @@ neocalenderRouter.post('/time-blocks', async (req, res) => {
     res.status(201).json({ success: true, block });
   } catch (err) {
     console.error('[NeoCalender] createTimeBlock error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -577,7 +593,7 @@ neocalenderRouter.put('/time-blocks/:id', async (req, res) => {
     res.json({ success: true, block });
   } catch (err) {
     console.error('[NeoCalender] updateTimeBlock error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -588,7 +604,7 @@ neocalenderRouter.delete('/time-blocks/:id', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[NeoCalender] deleteTimeBlock error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -603,7 +619,7 @@ neocalenderRouter.get('/time-blocks/available-slots', async (req, res) => {
     res.json({ success: true, slots });
   } catch (err) {
     console.error('[NeoCalender] getAvailableSlots error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
@@ -615,7 +631,7 @@ neocalenderRouter.post('/time-blocks/detect-conflicts', async (req, res) => {
     res.json({ success: true, hasConflicts: conflicts.length > 0, conflicts });
   } catch (err) {
     console.error('[NeoCalender] detectConflicts error:', err);
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: safeClientErrorMessage(err) });
   }
 });
 
@@ -628,7 +644,7 @@ neocalenderRouter.get('/weekly-review', async (req, res) => {
     res.json({ success: true, review });
   } catch (err) {
     console.error('[NeoCalender] weeklyReview error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Unable to process NeoCalender request.' });
   }
 });
 
