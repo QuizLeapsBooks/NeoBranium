@@ -151,3 +151,16 @@ test('planResponseStrategy keeps simple questions concise and selects appropriat
   assert.ok(richWithPlan.includes('```simulation'));
   assert.ok(richWithPlan.includes('```quiz'));
 });
+
+
+test('planResponseStrategy selects chem-lab for educational chemical reaction queries', () => {
+  const znPlan = planResponseStrategy('Explain the reaction between zinc and dilute hydrochloric acid.', 'science');
+  assert.ok(znPlan.suggestedComponents.includes('chem-lab'));
+
+  const neutPlan = planResponseStrategy('Explain neutralization of HCl and NaOH', 'science');
+  assert.ok(neutPlan.suggestedComponents.includes('chem-lab'));
+
+  const rich = buildNsxSystemInstruction({ richVisuals: true, queryType: 'science', responsePlan: znPlan });
+  assert.ok(rich.includes('```chem-lab'));
+  assert.ok(rich.includes('zn_hcl'));
+});

@@ -44,6 +44,9 @@ export function planResponseStrategy(message, queryType = 'general') {
     suggested.push('simulation(atom)');
   } else if (/\b(balance\s+(this\s+)?(chemical\s+)?equation|balancing\s+equations?)\b/i.test(lower)) {
     suggested.push('simulation(chemical_equation)');
+  } else if (/\b(reaction\s+between|reacts?\s+with|neutrali[sz]ation|precipitat|thermal\s+decomposition|single\s+displacement|double\s+displacement)\b/i.test(lower)
+    || (/\b(zinc|zn|silver\s+nitrate|iron|copper\s+sulfate|hydrochloric|sodium\s+hydroxide|calcium\s+carbonate|potassium\s+iodide|lead\s+nitrate|baking\s+soda)\b/i.test(lower) && /\b(acid|base|salt|reaction|experiment|lab|heat|solution)\b/i.test(lower))) {
+    suggested.push('chem-lab');
   } else if (/\b(periodic\s+table)\b/i.test(lower)) {
     suggested.push('simulation(periodic_table)');
   } else if (/\b(cell|organ|heart|nephron|leaf|chloroplast|mitochondria|human\s+eye|brain|digestive)\b/i.test(lower)) {
@@ -220,6 +223,12 @@ Available fenced blocks (output valid JSON inside the fence):
    - \`checklist\`: \`{"title":"...","items":[{"label":"Task","detail":"..."}]}\`
    - \`cards\`: \`{"title":"Formulas","cards":[{"title":"Ohm's Law","tag":"Physics","formula":"V = I \\\\cdot R","body":"..."}]}\`
    - \`code-compare\`: \`{"title":"...","tabs":[{"label":"Python","language":"python","code":"...","note":"..."}]}\`
+
+13. **Virtual Chemistry Lab** (\`\`\`chem-lab) — interactive virtual experiment for reviewed educational reactions:
+   - Reviewed \`reactionId\` values: \`"zn_hcl"\`, \`"agno3_nacl"\`, \`"fe_cuso4"\`, \`"hcl_naoh"\`, \`"caco3_heat"\`, \`"nahco3_ch3cooh"\`, \`"ki_pbno3"\`, \`"cuso4_hydration"\`, \`"caco3_hcl"\`.
+   - Format: \`{"reactionId":"zn_hcl","title":"Zinc + Dilute HCl"}\`
+   - For other safe educational reactions not in the list above, output \`{"title":"...","equation":"...","explanation":"..."}\` (renders as a safe conceptual overview).
+   - SAFETY RULE: Never provide actionable quantities, concentrations, temperatures, or procedures for hazardous substances. Always clearly treat the lab as a virtual educational model.
 
 Never output raw HTML or \`<script>\` tags.${planHint}`;
 }

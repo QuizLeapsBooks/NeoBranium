@@ -3,6 +3,8 @@
  * Pure, dependency-free module shared between browser rendering and Node tests.
  */
 
+import { resolveChemLabSpec } from './chem-lab-data.js';
+
 export const SUPPORTED_INTERACTIVE_TYPES = new Set([
   'chart',
   'mindmap',
@@ -18,7 +20,8 @@ export const SUPPORTED_INTERACTIVE_TYPES = new Set([
   'compare',
   'checklist',
   'cards',
-  'code-compare'
+  'code-compare',
+  'chem-lab'
 ]);
 
 export const SUPPORTED_SIMULATION_TYPES = new Set([
@@ -442,6 +445,10 @@ export function validateComponentSpec(type, rawText) {
           params: (parsed.params && typeof parsed.params === 'object') ? parsed.params : {}
         }
       };
+    }
+
+    case 'chem-lab': {
+      return resolveChemLabSpec(parsed);
     }
 
     case 'diagram': {

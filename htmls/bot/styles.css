@@ -2798,3 +2798,197 @@ textarea:focus-visible {
     width: 120px;
   }
 }
+
+
+/* ==========================================================================
+   NeoMind Virtual Chemistry Laboratory
+   ========================================================================== */
+
+.nsx-cl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nsx-cl-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nsx-cl-view-tabs,
+.nsx-cl-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.nsx-cl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--nsx-border);
+  background: var(--nsx-bg-elevated);
+  color: var(--nsx-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--nsx-transition);
+}
+
+.nsx-cl-tab .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.nsx-cl-tab.active {
+  background: var(--nsx-accent);
+  border-color: var(--nsx-accent);
+  color: #ffffff;
+}
+
+.nsx-cl-tools .nsx-visual-tool-btn.active {
+  background: var(--nsx-accent-soft);
+  border-color: var(--nsx-accent);
+  color: var(--nsx-accent-text);
+}
+
+.nsx-cl-canvas-wrap {
+  border-radius: var(--nsx-radius-sm);
+  border: 1px solid var(--nsx-border);
+  background: radial-gradient(circle at 50% 20%, rgba(139, 110, 243, 0.08), var(--nsx-bg-elevated));
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.nsx-cl-svg,
+.nsx-cl-mol-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--nsx-text);
+  transition: transform 0.25s ease;
+}
+
+.nsx-cl-canvas-wrap.angled .nsx-cl-svg {
+  transform: rotateX(10deg) rotateY(-8deg) scale(0.96);
+}
+
+.nsx-cl-mol-svg {
+  border-radius: var(--nsx-radius-sm);
+  border: 1px solid var(--nsx-border);
+  background: var(--nsx-bg-elevated);
+  margin-bottom: 10px;
+}
+
+.nsx-cl-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.nsx-cl-inv-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--nsx-text-muted);
+}
+
+.nsx-cl-sample-chip {
+  font-size: 0.75rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--nsx-border);
+  background: var(--nsx-bg-elevated);
+  color: var(--nsx-text);
+}
+
+.nsx-cl-drag-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--nsx-text-muted);
+}
+
+.nsx-cl-eq-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--nsx-radius-sm);
+  border: 1px solid var(--nsx-border);
+  background: var(--nsx-bg-elevated);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.nsx-cl-eq-part,
+.nsx-cl-eq-arrow {
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all var(--nsx-transition);
+}
+
+.nsx-eq-glow {
+  background: var(--nsx-accent-soft);
+  color: var(--nsx-accent-text);
+  box-shadow: 0 0 0 1px var(--nsx-accent);
+}
+
+.nsx-cl-eq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.nsx-cl-timeline {
+  border-top: 1px solid var(--nsx-border);
+  padding-top: 12px;
+}
+
+.nsx-cl-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--nsx-radius-sm);
+  background: var(--nsx-bg-elevated);
+  border: 1px solid var(--nsx-border);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--nsx-text-muted);
+}
+
+.nsx-cl-safety .material-symbols-rounded {
+  font-size: 16px;
+  color: var(--nsx-accent);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.nsx-cl-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nsx-cl-progress-track {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.nsx-cl-states-legend {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--nsx-text-muted);
+  margin-bottom: 10px;
+}

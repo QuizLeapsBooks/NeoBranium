@@ -21,6 +21,7 @@ import {
   buildDiagramCard,
   buildSimulationCard
 } from './interactive-components.js';
+import { buildChemLabCard } from './chem-lab-component.js';
 
 export { evaluateMathExpression, parseResponseSegments };
 
@@ -796,7 +797,8 @@ const STREAMING_LABELS = {
   compare: 'Structuring comparison…',
   checklist: 'Creating interactive checklist…',
   cards: 'Formatting concept cards…',
-  'code-compare': 'Preparing code comparison…'
+  'code-compare': 'Preparing code comparison…',
+  'chem-lab': 'Setting up Virtual Chemistry Lab…'
 };
 
 export async function renderRichResponse(container, text, { isStreaming = false, isDark = false, onFullscreen = null } = {}) {
@@ -871,6 +873,9 @@ export async function renderRichResponse(container, text, { isStreaming = false,
         break;
       case 'code-compare':
         fragment.appendChild(buildCodeCompareCard(spec));
+        break;
+      case 'chem-lab':
+        fragment.appendChild(buildChemLabCard(spec));
         break;
       default: {
         const fallbackMd = buildTextFallback(seg.type, seg.raw);
