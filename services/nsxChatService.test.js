@@ -4,7 +4,8 @@ import zlib from 'node:zlib';
 import {
   buildNsxSystemInstruction,
   extractDocumentText,
-  extractTextFromDocxBuffer
+  extractTextFromDocxBuffer,
+  planResponseStrategy
 } from './nsxChatService.js';
 
 function createMinimalDocxBuffer(xmlText) {
@@ -117,4 +118,36 @@ test('extractDocumentText rejects invalid PDF, invalid DOCX, and unsupported typ
     () => extractDocumentText({ base64: Buffer.from('abc').toString('base64'), fileName: 'archive.exe', mimeType: 'application/octet-stream' }),
     /Unsupported document format/
   );
+});
+
+
+test('planResponseStrategy keeps simple questions concise and selects appropriate components for complex ones', () => {
+  const simpleMath = planResponseStrategy('What is 2 + 2?', 'math');
+  assert.equal(simpleMath.mode, 'concise_text');
+  assert.equal(simpleMath.suggestedComponents.length, 0);
+
+  const simpleDef = planResponseStrategy('Define democracy', 'general');
+  assert.equal(simpleDef.mode, 'concise_text');
+  assert.equal(simpleDef.suggestedComponents.length, 0);
+
+  const plotPlan = planResponseStrategy('Plot y = x^2 - 4x + 3', 'math');
+  assert.equal(plotPlan.mode, 'interactive');
+  assert.ok(plotPlan.suggestedComponents.includes('chart(function with params)'));
+
+  const ohmPlan = planResponseStrategy("Explain Ohm's law with voltage and resistance", 'science');
+  assert.ok(ohmPlan.suggestedComponents.includes('simulation(ohms_law)'));
+
+  const bioPlan = planResponseStrategy('Explain the structure of a plant cell', 'science');
+  assert.ok(bioPlan.suggestedComponents.includes('diagram'));
+
+  const historyPlan = planResponseStrategy('Explain World War I events timeline', 'general');
+  assert.ok(historyPlan.suggestedComponents.includes('timeline'));
+
+  const comparePlan = planResponseStrategy('Compare metals and non-metals', 'science');
+  assert.ok(comparePlan.suggestedComponents.includes('compare'));
+
+  const richWithPlan = buildNsxSystemInstruction({ richVisuals: true, queryType: 'math', responsePlan: plotPlan });
+  assert.ok(richWithPlan.includes('RESPONSE PLANNING GUIDANCE'));
+  assert.ok(richWithPlan.includes('```simulation'));
+  assert.ok(richWithPlan.includes('```quiz'));
 });

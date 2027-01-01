@@ -25,6 +25,7 @@ class NsxWorkspace {
     this.pendingDeleteId = null;
     this.searchQuery = '';
     this.autoScrollEnabled = true;
+    this.latestInteractiveContext = null;
 
     this.aiHistory = new AiHistorySDK({
       feature: 'ai_assistant',
@@ -224,6 +225,17 @@ class NsxWorkspace {
         window.location.href = buildSignInUrl();
       } else {
         window.location.href = buildSignInUrl();
+      }
+    });
+
+    // Local interactive component state tracking (zero network calls)
+    this.chatBodyEl.addEventListener('nsx:interaction', e => {
+      if (e.detail && typeof e.detail.stateSummary === 'string') {
+        this.latestInteractiveContext = {
+          componentType: e.detail.componentType || 'visual',
+          title: e.detail.title || '',
+          stateSummary: e.detail.stateSummary
+        };
       }
     });
 
@@ -1433,7 +1445,8 @@ class NsxWorkspace {
           message: userText,
           history: historyPayload,
           images: imagesToSend.map(i => ({ base64: i.dataUrl, mimeType: i.mimeType })),
-          documentContext: docToSend ? { fileName: docToSend.fileName, text: docToSend.text } : null
+          documentContext: docToSend ? { fileName: docToSend.fileName, text: docToSend.text } : null,
+          interactiveContext: this.latestInteractiveContext
         })
       });
 
@@ -1493,6 +1506,7 @@ class NsxWorkspace {
       isDark: this.isDark(),
       onFullscreen: (title, svgEl) => this.openVisualModal(title, svgEl)
     });
+    this.attachFollowupChips(renderTarget, actionsEl);
     actionsEl.hidden = false;
     this.bindAiActions(actionsEl, msgIndex);
 
@@ -1609,6 +1623,34 @@ class NsxWorkspace {
     this.chatBodyEl.appendChild(msgEl);
 
     return { msgEl, renderTarget, actionsEl };
+  }
+
+  attachFollowupChips(renderTarget, actionsEl) {
+    if (!renderTarget || !actionsEl) return;
+    const existing = actionsEl.parentElement?.querySelector('.nsx-followup-bar');
+    if (existing) existing.remove();
+    if (!renderTarget.querySelector('.nsx-visual-card')) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'nsx-followup-bar';
+    const prompts = [
+      'Explain this visual',
+      'Show another example',
+      'Give me a practice question',
+      'Make it simpler'
+    ];
+    for (const text of prompts) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nsx-followup-chip';
+      btn.textContent = text;
+      btn.addEventListener('click', () => {
+        if (this.isStreaming) return;
+        this.handleSend(text);
+      });
+      bar.appendChild(btn);
+    }
+    actionsEl.parentElement.insertBefore(bar, actionsEl);
   }
 
   bindAiActions(actionsEl, msgIndex) {

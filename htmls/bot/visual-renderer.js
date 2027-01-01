@@ -1,5 +1,28 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import {
+  evaluateMathExpression,
+  parseResponseSegments,
+  validateComponentSpec,
+  buildTextFallback
+} from './component-validator.js';
+import {
+  emitInteraction,
+  buildExpandableCard,
+  buildStepsCard,
+  buildFlashcardsCard,
+  buildQuizCard,
+  buildTimelineCard,
+  buildTableCard,
+  buildCompareCard,
+  buildChecklistCard,
+  buildCardsGrid,
+  buildCodeCompareCard,
+  buildDiagramCard,
+  buildSimulationCard
+} from './interactive-components.js';
+
+export { evaluateMathExpression, parseResponseSegments };
 
 marked.setOptions({
   breaks: true,
@@ -10,205 +33,6 @@ const CHART_PALETTE = [
   '#6d4bd1', '#0891b2', '#ec4899', '#16a34a',
   '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6'
 ];
-
-const VISUAL_FENCE_TYPES = new Set(['chart', 'mindmap', 'mermaid']);
-
-/* ── Safe Math Expression Evaluator (No eval / Function) ────────────────── */
-
-export function evaluateMathExpression(expr, xValue) {
-  const tokens = tokenizeMath(String(expr || ''));
-  let pos = 0;
-
-  function peek() { return tokens[pos]; }
-  function consume() { return tokens[pos++]; }
-
-  function parseExpression() {
-    let left = parseTerm();
-    while (peek() && (peek().value === '+' || peek().value === '-')) {
-      const op = consume().value;
-      const right = parseTerm();
-      left = op === '+' ? left + right : left - right;
-    }
-    return left;
-  }
-
-  function parseTerm() {
-    let left = parsePower();
-    while (peek() && (peek().value === '*' || peek().value === '/')) {
-      const op = consume().value;
-      const right = parsePower();
-      left = op === '*' ? left * right : (right === 0 ? NaN : left / right);
-    }
-    return left;
-  }
-
-  function parsePower() {
-    let base = parseUnary();
-    if (peek() && peek().value === '^') {
-      consume();
-      const exp = parsePower(); // right-associative
-      return Math.pow(base, exp);
-    }
-    return base;
-  }
-
-  function parseUnary() {
-    if (peek() && (peek().value === '+' || peek().value === '-')) {
-      const op = consume().value;
-      const val = parseUnary();
-      return op === '-' ? -val : val;
-    }
-    return parsePrimary();
-  }
-
-  function parsePrimary() {
-    const tok = peek();
-    if (!tok) throw new Error('Unexpected end of expression');
-
-    if (tok.type === 'number') {
-      consume();
-      return tok.value;
-    }
-
-    if (tok.type === 'ident') {
-      consume();
-      const name = tok.value.toLowerCase();
-      if (name === 'x') return xValue;
-      if (name === 'pi') return Math.PI;
-      if (name === 'e') return Math.E;
-
-      if (peek() && peek().value === '(') {
-        consume(); // '('
-        const arg = parseExpression();
-        if (!peek() || peek().value !== ')') throw new Error('Missing )');
-        consume(); // ')'
-        switch (name) {
-          case 'sin': return Math.sin(arg);
-          case 'cos': return Math.cos(arg);
-          case 'tan': return Math.tan(arg);
-          case 'sqrt': return arg < 0 ? NaN : Math.sqrt(arg);
-          case 'abs': return Math.abs(arg);
-          case 'log': return arg <= 0 ? NaN : Math.log10(arg);
-          case 'ln': return arg <= 0 ? NaN : Math.log(arg);
-          case 'exp': return Math.exp(arg);
-          default: throw new Error(`Unsupported function: ${name}`);
-        }
-      }
-      throw new Error(`Unknown identifier: ${name}`);
-    }
-
-    if (tok.value === '(') {
-      consume();
-      const val = parseExpression();
-      if (!peek() || peek().value !== ')') throw new Error('Missing )');
-      consume();
-      return val;
-    }
-
-    throw new Error(`Unexpected token: ${tok.value}`);
-  }
-
-  const result = parseExpression();
-  if (pos < tokens.length) throw new Error('Unexpected trailing tokens');
-  return Number.isFinite(result) ? result : null;
-}
-
-function tokenizeMath(input) {
-  const tokens = [];
-  let i = 0;
-  while (i < input.length) {
-    const ch = input[i];
-    if (/\s/.test(ch)) { i++; continue; }
-    if (/[0-9.]/.test(ch)) {
-      let numStr = '';
-      while (i < input.length && /[0-9.]/.test(input[i])) numStr += input[i++];
-      const num = Number.parseFloat(numStr);
-      if (Number.isNaN(num)) throw new Error(`Invalid number: ${numStr}`);
-      tokens.push({ type: 'number', value: num });
-      continue;
-    }
-    if (/[a-zA-Z]/.test(ch)) {
-      let ident = '';
-      while (i < input.length && /[a-zA-Z0-9]/.test(input[i])) ident += input[i++];
-      tokens.push({ type: 'ident', value: ident });
-      continue;
-    }
-    if ('+-*/^()'.includes(ch)) {
-      tokens.push({ type: 'op', value: ch });
-      i++;
-      continue;
-    }
-    throw new Error(`Invalid character in math expression: ${ch}`);
-  }
-  return tokens;
-}
-
-/* ── Response Segment Parser ────────────────────────────────────────────── */
-
-export function parseResponseSegments(text, isStreaming = false) {
-  const source = String(text || '');
-  const lines = source.split('\n');
-  const segments = [];
-  let mdBuffer = [];
-  let activeVisual = null;
-
-  const flushMd = () => {
-    const joined = mdBuffer.join('\n');
-    if (joined.trim()) {
-      segments.push({ type: 'markdown', content: joined });
-    }
-    mdBuffer = [];
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const trimmed = line.trim();
-
-    if (!activeVisual) {
-      const openMatch = trimmed.match(/^```(chart|mindmap|mermaid)\s*$/i);
-      if (openMatch) {
-        flushMd();
-        activeVisual = {
-          type: openMatch[1].toLowerCase(),
-          lines: []
-        };
-        continue;
-      }
-      mdBuffer.push(line);
-    } else {
-      if (trimmed === '```') {
-        segments.push({
-          type: activeVisual.type,
-          raw: activeVisual.lines.join('\n'),
-          complete: true
-        });
-        activeVisual = null;
-      } else {
-        activeVisual.lines.push(line);
-      }
-    }
-  }
-
-  if (activeVisual) {
-    if (isStreaming) {
-      segments.push({
-        type: activeVisual.type,
-        raw: activeVisual.lines.join('\n'),
-        complete: false
-      });
-    } else {
-      // Unclosed fence after stream ended: still attempt render if non-empty
-      segments.push({
-        type: activeVisual.type,
-        raw: activeVisual.lines.join('\n'),
-        complete: true
-      });
-    }
-  }
-
-  flushMd();
-  return segments;
-}
 
 /* ── Markdown + KaTeX + Code Block Renderer ─────────────────────────────── */
 
@@ -412,22 +236,9 @@ function downloadSvgElement(svgEl, filename) {
 
 /* ── Chart.js Renderer ──────────────────────────────────────────────────── */
 
-function buildChartCard(rawJson, isDark) {
+function buildChartCard(spec, isDark) {
   const card = document.createElement('div');
   card.className = 'nsx-visual-card';
-
-  let spec;
-  try {
-    spec = JSON.parse(rawJson);
-  } catch {
-    card.innerHTML = `<div class="nsx-visual-error">Could not parse chart data.</div>`;
-    return card;
-  }
-
-  if (!spec || typeof spec !== 'object') {
-    card.innerHTML = `<div class="nsx-visual-error">Invalid chart specification.</div>`;
-    return card;
-  }
 
   const rawType = String(spec.type || 'bar').toLowerCase();
   const titleText = typeof spec.title === 'string' && spec.title.trim() ? spec.title.trim() : 'Interactive Chart';
@@ -467,9 +278,18 @@ function buildChartCard(rawJson, isDark) {
   const textColor = isDark ? '#cbd5e1' : '#334155';
   const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
 
+  const paramDefs = rawType === 'function' && Array.isArray(spec.params)
+    ? spec.params.filter(p => p && typeof p.name === 'string' && p.name.trim())
+    : [];
+  const paramValues = {};
+  for (const p of paramDefs) {
+    const defVal = Number(p.default ?? p.value ?? 1);
+    paramValues[p.name.trim()] = Number.isFinite(defVal) ? defVal : 1;
+  }
+
   let chartConfig;
   try {
-    chartConfig = buildValidatedChartConfig(spec, rawType, textColor, gridColor);
+    chartConfig = buildValidatedChartConfig(spec, rawType, textColor, gridColor, paramValues);
   } catch (err) {
     const errEl = document.createElement('div');
     errEl.className = 'nsx-visual-error';
@@ -487,10 +307,82 @@ function buildChartCard(rawJson, isDark) {
     a.click();
   });
 
+  if (rawType === 'function' && paramDefs.length > 0) {
+    const infoBar = document.createElement('div');
+    infoBar.className = 'nsx-chart-math-info';
+    const slidersWrap = document.createElement('div');
+    slidersWrap.className = 'nsx-sim-controls';
+
+    const updateMathSummary = () => {
+      const a = paramValues.a;
+      const b = paramValues.b;
+      const c = paramValues.c;
+      if (Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) && Math.abs(a) > 1e-9) {
+        const vx = -b / (2 * a);
+        const vy = a * vx * vx + b * vx + c;
+        const disc = b * b - 4 * a * c;
+        let rootsText = 'No real roots';
+        if (disc > 1e-9) {
+          const r1 = (-b - Math.sqrt(disc)) / (2 * a);
+          const r2 = (-b + Math.sqrt(disc)) / (2 * a);
+          rootsText = `Roots: x = ${r1.toFixed(2)}, ${r2.toFixed(2)}`;
+        } else if (Math.abs(disc) <= 1e-9) {
+          rootsText = `Double root: x = ${vx.toFixed(2)}`;
+        }
+        infoBar.textContent = `y = ${a}x² ${b >= 0 ? '+' : '−'} ${Math.abs(b)}x ${c >= 0 ? '+' : '−'} ${Math.abs(c)}   •   Vertex: (${vx.toFixed(2)}, ${vy.toFixed(2)})   •   ${rootsText}`;
+      } else {
+        const pStr = Object.entries(paramValues).map(([k, v]) => `${k} = ${v}`).join(', ');
+        infoBar.textContent = `Parameters: ${pStr}`;
+      }
+    };
+
+    for (const p of paramDefs.slice(0, 5)) {
+      const name = p.name.trim();
+      const min = Number.isFinite(Number(p.min)) ? Number(p.min) : -10;
+      const max = Number.isFinite(Number(p.max)) ? Number(p.max) : 10;
+      const step = Number.isFinite(Number(p.step)) && Number(p.step) > 0 ? Number(p.step) : 0.5;
+      const row = document.createElement('label');
+      row.className = 'nsx-slider-row';
+      const top = document.createElement('div');
+      top.className = 'nsx-slider-top';
+      const lbl = document.createElement('span');
+      lbl.textContent = p.label || name;
+      const valOut = document.createElement('strong');
+      valOut.textContent = String(paramValues[name]);
+      top.append(lbl, valOut);
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = String(min);
+      slider.max = String(max);
+      slider.step = String(step);
+      slider.value = String(paramValues[name]);
+      slider.addEventListener('input', () => {
+        paramValues[name] = Number(slider.value);
+        valOut.textContent = String(paramValues[name]);
+        const updated = buildValidatedChartConfig(spec, rawType, textColor, gridColor, paramValues);
+        chart.data.datasets = updated.data.datasets;
+        chart.update('none');
+        updateMathSummary();
+        emitInteraction(card, {
+          componentType: 'chart',
+          title: titleText,
+          stateSummary: `Adjusted function graph parameters: ${infoBar.textContent}`
+        });
+      });
+
+      row.append(top, slider);
+      slidersWrap.appendChild(row);
+    }
+
+    updateMathSummary();
+    body.append(infoBar, slidersWrap);
+  }
+
   return card;
 }
 
-function buildValidatedChartConfig(spec, rawType, textColor, gridColor) {
+function buildValidatedChartConfig(spec, rawType, textColor, gridColor, paramValues = {}) {
   let chartType = rawType;
   let data = { labels: [], datasets: [] };
   let isLinearX = false;
@@ -513,7 +405,7 @@ function buildValidatedChartConfig(spec, rawType, textColor, gridColor) {
       const points = [];
       for (let x = xMin; x <= xMax + step * 0.5; x += step) {
         const roundedX = Math.round(x * 10000) / 10000;
-        const y = evaluateMathExpression(fn.expr, roundedX);
+        const y = evaluateMathExpression(fn.expr, roundedX, paramValues);
         if (y !== null && Math.abs(y) < 1e6) {
           points.push({ x: roundedX, y: Math.round(y * 10000) / 10000 });
         }
@@ -600,24 +492,12 @@ function buildValidatedChartConfig(spec, rawType, textColor, gridColor) {
 
 /* ── Interactive SVG Mind Map Renderer ──────────────────────────────────── */
 
-function buildMindMapCard(rawJson, isDark, { onFullscreen } = {}) {
+function buildMindMapCard(spec, isDark, { onFullscreen } = {}) {
   const card = document.createElement('div');
   card.className = 'nsx-visual-card';
 
-  let spec;
-  try {
-    spec = JSON.parse(rawJson);
-  } catch {
-    card.innerHTML = `<div class="nsx-visual-error">Could not parse mind map structure.</div>`;
-    return card;
-  }
-
   const titleText = typeof spec?.title === 'string' && spec.title.trim() ? spec.title.trim() : 'Mind Map';
   const branches = Array.isArray(spec?.branches) ? spec.branches : [];
-  if (!branches.length) {
-    card.innerHTML = `<div class="nsx-visual-error">Mind map has no branches.</div>`;
-    return card;
-  }
 
   const header = document.createElement('div');
   header.className = 'nsx-visual-header';
@@ -643,10 +523,21 @@ function buildMindMapCard(rawJson, isDark, { onFullscreen } = {}) {
   const stage = document.createElement('div');
   stage.className = 'nsx-diagram-stage';
 
-  const svg = renderMindMapSvg(titleText, branches, isDark);
+  const detailBar = document.createElement('div');
+  detailBar.className = 'nsx-mindmap-detail';
+  detailBar.textContent = 'Click any node to inspect details. Drag to pan, scroll to zoom.';
+
+  const svg = renderMindMapSvg(titleText, branches, isDark, (nodeTitle, nodeNote) => {
+    detailBar.textContent = nodeNote ? `${nodeTitle}: ${nodeNote}` : `${nodeTitle}`;
+    emitInteraction(card, {
+      componentType: 'mindmap',
+      title: titleText,
+      stateSummary: `Selected mind map node "${nodeTitle}"${nodeNote ? ` (${nodeNote})` : ''}`
+    });
+  });
   stage.appendChild(svg);
   viewport.appendChild(stage);
-  card.append(header, viewport);
+  card.append(header, viewport, detailBar);
 
   const controls = attachZoomPan(viewport, stage);
   zoomInBtn.addEventListener('click', controls.zoomIn);
@@ -660,7 +551,7 @@ function buildMindMapCard(rawJson, isDark, { onFullscreen } = {}) {
   return card;
 }
 
-function renderMindMapSvg(rootTitle, branches, isDark) {
+function renderMindMapSvg(rootTitle, branches, isDark, onSelectNode = null) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
 
@@ -724,6 +615,13 @@ function renderMindMapSvg(rootTitle, branches, isDark) {
     txt.textContent = text;
 
     g.append(rect, txt);
+    if (onSelectNode) {
+      g.style.cursor = 'pointer';
+      g.addEventListener('click', e => {
+        e.stopPropagation();
+        onSelectNode(String(label || ''), opts.note || '');
+      });
+    }
     svg.appendChild(g);
     return { rectX, boxW, centerY: y };
   };
@@ -753,7 +651,8 @@ function renderMindMapSvg(rootTitle, branches, isDark) {
       drawCurve(centerX, centerY, branchX, branchY, branch.color);
       const bBox = drawTextBox(branchX, branchY, branch.title, {
         align: dir > 0 ? 'left' : 'right',
-        color: branch.color
+        color: branch.color,
+        note: branch.note || `${children.length} sub-topics`
       });
 
       const bEdgeX = dir > 0 ? bBox.rectX + bBox.boxW : bBox.rectX;
@@ -764,7 +663,8 @@ function renderMindMapSvg(rootTitle, branches, isDark) {
         const childLabel = child.note ? `${child.title}` : child.title;
         drawTextBox(childX, childY, childLabel, {
           align: dir > 0 ? 'left' : 'right',
-          color: noteColor
+          color: noteColor,
+          note: child.note || `Part of ${branch.title}`
         });
         childY += nodeH + rowGap;
       }
@@ -881,6 +781,24 @@ function makeToolBtn(iconName, label, title) {
 
 /* ── Main Entry: Render Full AI Response ────────────────────────────────── */
 
+const STREAMING_LABELS = {
+  chart: 'Generating interactive chart…',
+  mindmap: 'Building interactive mind map…',
+  mermaid: 'Drawing diagram…',
+  expandable: 'Structuring expandable explanation…',
+  steps: 'Preparing step-by-step guide…',
+  flashcards: 'Creating flashcards…',
+  quiz: 'Preparing knowledge check…',
+  timeline: 'Building interactive timeline…',
+  table: 'Formatting interactive table…',
+  simulation: 'Loading interactive simulation…',
+  diagram: 'Building labelled diagram…',
+  compare: 'Structuring comparison…',
+  checklist: 'Creating interactive checklist…',
+  cards: 'Formatting concept cards…',
+  'code-compare': 'Preparing code comparison…'
+};
+
 export async function renderRichResponse(container, text, { isStreaming = false, isDark = false, onFullscreen = null } = {}) {
   const segments = parseResponseSegments(text, isStreaming);
   const fragment = document.createDocumentFragment();
@@ -888,21 +806,76 @@ export async function renderRichResponse(container, text, { isStreaming = false,
   for (const seg of segments) {
     if (seg.type === 'markdown') {
       renderMarkdownInto(fragment, seg.content);
-    } else if (!seg.complete) {
+      continue;
+    }
+
+    if (!seg.complete) {
       const loadingCard = document.createElement('div');
       loadingCard.className = 'nsx-visual-card';
-      const label = seg.type === 'chart' ? 'Generating interactive chart…'
-        : seg.type === 'mindmap' ? 'Building mind map…'
-          : 'Drawing diagram…';
+      const label = STREAMING_LABELS[seg.type] || 'Loading interactive component…';
       loadingCard.innerHTML = `<div class="nsx-visual-streaming"><div class="nsx-thinking-dots"><span></span><span></span><span></span></div><span>${label}</span></div>`;
       fragment.appendChild(loadingCard);
-    } else if (seg.type === 'chart') {
-      fragment.appendChild(buildChartCard(seg.raw, isDark));
-    } else if (seg.type === 'mindmap') {
-      fragment.appendChild(buildMindMapCard(seg.raw, isDark, { onFullscreen }));
-    } else if (seg.type === 'mermaid') {
-      const card = await buildMermaidCard(seg.raw, isDark, { onFullscreen });
-      fragment.appendChild(card);
+      continue;
+    }
+
+    const validation = validateComponentSpec(seg.type, seg.raw);
+    if (!validation.valid) {
+      const fallbackMd = buildTextFallback(seg.type, seg.raw);
+      if (fallbackMd) renderMarkdownInto(fragment, fallbackMd);
+      continue;
+    }
+
+    const spec = validation.spec;
+    switch (seg.type) {
+      case 'chart':
+        fragment.appendChild(buildChartCard(spec, isDark));
+        break;
+      case 'mindmap':
+        fragment.appendChild(buildMindMapCard(spec, isDark, { onFullscreen }));
+        break;
+      case 'mermaid':
+        fragment.appendChild(await buildMermaidCard(spec.code, isDark, { onFullscreen }));
+        break;
+      case 'expandable':
+        fragment.appendChild(buildExpandableCard(spec));
+        break;
+      case 'steps':
+        fragment.appendChild(buildStepsCard(spec));
+        break;
+      case 'flashcards':
+        fragment.appendChild(buildFlashcardsCard(spec));
+        break;
+      case 'quiz':
+        fragment.appendChild(buildQuizCard(spec));
+        break;
+      case 'timeline':
+        fragment.appendChild(buildTimelineCard(spec));
+        break;
+      case 'table':
+        fragment.appendChild(buildTableCard(spec));
+        break;
+      case 'simulation':
+        fragment.appendChild(buildSimulationCard(spec));
+        break;
+      case 'diagram':
+        fragment.appendChild(buildDiagramCard(spec));
+        break;
+      case 'compare':
+        fragment.appendChild(buildCompareCard(spec));
+        break;
+      case 'checklist':
+        fragment.appendChild(buildChecklistCard(spec));
+        break;
+      case 'cards':
+        fragment.appendChild(buildCardsGrid(spec));
+        break;
+      case 'code-compare':
+        fragment.appendChild(buildCodeCompareCard(spec));
+        break;
+      default: {
+        const fallbackMd = buildTextFallback(seg.type, seg.raw);
+        if (fallbackMd) renderMarkdownInto(fragment, fallbackMd);
+      }
     }
   }
 

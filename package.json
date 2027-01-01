@@ -6,7 +6,7 @@
     "node": "24.22.1"
   },
   "scripts": {
-    "test": "node --test *.test.js services/*.test.js utils/*.test.js routes/*.test.js NeoBoard/*.test.js js/ai-usage-dashboard-model.test.js js/dashboard-canvas-model.test.js NeoCalender/*.test.js",
+    "test": "node --test *.test.js services/*.test.js utils/*.test.js routes/*.test.js NeoBoard/*.test.js js/ai-usage-dashboard-model.test.js js/dashboard-canvas-model.test.js NeoCalender/*.test.js htmls/bot/*.test.js",
     "test:firebase-rules": "firebase emulators:exec --project demo-neobranium-rules --only firestore,storage \"node --test firebase-rules-emulator.test.js\"",
     "ai-usage:reconcile": "node scripts/reconcile-ai-usage-outbox.js",
     "test:live-ai": "node NeoBot/test-frontend.js && node NeoBot/test-server.js",
